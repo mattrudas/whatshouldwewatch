@@ -1,0 +1,93 @@
+// Looks up one title on TMDB and returns its poster and backdrop paths.
+// GET /api/tmdb?title=Dig&type=tv[&year=2026]   or   /api/tmdb?id=tv/123456
+// The TMDB token stays on the server (Vercel env var TMDB_TOKEN).
+
+const API = 'https://api.themoviedb.org/3';
+
+const norm = s => String(s || '')
+  .toLowerCase()
+  .replace(/&/g, 'and')
+  .replace(/[–—]/g, '-')
+  .replace(/[^a-z0-9]+/g, ' ')
+  .trim();
+
+async function tmdb(path, token) {
+  const r = await fetch(API + path, {
+    headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
+  });
+  if (!r.ok) throw new Error(`TMDB ${r.status}`);
+  return r.json();
+}
+
+// Best match: exact title with a poster, then any result with a poster, then the first result.
+function pick(results, title) {
+  const want = norm(title);
+  const withArt = results.filter(x => x.poster_path || x.backdrop_path);
+  return (
+    withArt.find(x => norm(x.title || x.name) === want) ||
+    withArt[0] ||
+    results[0] ||
+    null
+  );
+}
+
+async function search(type, title, year, token) {
+  const q = new URLSearchParams({ query: title, include_adult: 'false', language: 'en-US' });
+  if (year) q.set(type === 'tv' ? 'first_air_date_year' : 'year', year);
+  const j = await tmdb(`/search/${type}?${q}`, token);
+  return j.results || [];
+}
+
+export default async function handler(req, res) {
+  const token = process.env.TMDB_TOKEN;
+  if (!token) {
+    res.status(500).json({ error: 'TMDB_TOKEN is not set' });
+    return;
+  }
+
+  const u = new URL(req.url, 'http://localhost');
+  const title = (u.searchParams.get('title') || '').trim().slice(0, 120);
+  const type = u.searchParams.get('type') === 'tv' ? 'tv' : 'movie';
+  const yearRaw = u.searchParams.get('year') || '';
+  const year = /^\d{4}$/.test(yearRaw) ? yearRaw : '';
+  const id = u.searchParams.get('id') || '';
+
+  try {
+    let hit = null;
+    let hitType = type;
+
+    if (/^(movie|tv)\/\d{1,9}$/.test(id)) {
+      hitType = id.split('/')[0];
+      hit = await tmdb(`/${id}?language=en-US`, token);
+    } else {
+      if (!title) {
+        res.status(400).json({ error: 'title is required' });
+        return;
+      }
+      let results = await search(type, title, year, token);
+      if (!results.length && year) results = await search(type, title, '', token);
+      if (!results.length) {
+        // Some charts mix up films and series; try the other kind once.
+        const other = type === 'tv' ? 'movie' : 'tv';
+        results = await search(other, title, '', token);
+        if (results.length) hitType = other;
+      }
+      hit = pick(results, title);
+    }
+
+    res.setHeader('Cache-Control', 'public, s-maxage=604800, stale-while-revalidate=86400');
+    res.status(200).json(
+      hit
+        ? {
+            id: `${hitType}/${hit.id}`,
+            title: hit.title || hit.name || null,
+            poster: hit.poster_path || null,
+            backdrop: hit.backdrop_path || null,
+          }
+        : { id: null, title: null, poster: null, backdrop: null }
+    );
+  } catch (e) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(502).json({ error: 'Lookup failed' });
+  }
+}

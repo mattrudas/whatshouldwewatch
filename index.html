@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whatshouldwewatch.com</title>
+<meta name="description" content="The top movies and shows on every streaming service, in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic and calm, like a streaming app's home screen.
+   IDEA: a featured title up top, then trending, then every service's chart.
+   PICTURE: full-bleed featured hero; service colour is the only colour.
+   COLOUR and TYPE: charcoal #1c1c1c ground, white type, Inter 400/500.
+   LAYOUT: nav over hero, trending strip, filters, genres, service columns. */
+:root{color-scheme:dark;--bg:#1c1c1c;--panel:#252525;--line:#333;--ink:#f5f5f5;--dim:#a3a3a3;--inv:#1c1c1c;--hov:rgba(255,255,255,.05);--track:#2f2f2f;--cellrgb:245,245,245;--cellz:#222;--zink:#444;--hi:#fff;--shadow:none}
+:root.lt{color-scheme:light;--bg:#f4f5f7;--panel:#fff;--line:#e1e4ea;--ink:#111318;--dim:#5b6170;--inv:#fff;--hov:rgba(0,0,0,.04);--track:#e8eaef;--cellrgb:17,19,24;--cellz:#f2f3f6;--zink:#c2c6cf;--hi:#111318;--shadow:0 1px 2px rgba(17,19,24,.06)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,b,strong{font-weight:500}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="fx" aria-label="New on each service" aria-roledescription="carousel">
+  <nav class="nav">
+    <div class="wrap">
+      <a class="brand" href="#" aria-label="Whatshouldwewatch.com home">
+        <svg viewBox="0 0 54 30" aria-hidden="true"><g stroke="#9a9a9a" stroke-width="1"><circle cx="15" cy="15" r="13.5" fill="#d9d9d9"/><circle cx="27" cy="15" r="13.5" fill="#e3e3e3"/><circle cx="39" cy="15" r="13.5" fill="#ededed"/></g></svg>
+        <span>Whatshouldwewatch.com</span>
+      </a>
+    </div>
+  </nav>
+  <div class="slides" id="slides" tabindex="0" aria-live="polite"></div>
+  <div class="fxctl"><div class="wrap">
+    <div class="dots" id="dots" role="group" aria-label="Choose slide"></div>
+    <button class="arw" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="arw" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div></div>
+</section>
+
+<style>
+.trend{padding-top:clamp(28px,4vw,48px);padding-bottom:8px}
+.trend h2{font-size:24px;font-weight:500;margin-bottom:4px}
+.trend p{color:var(--dim);margin:0 0 14px;font-size:14px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.rl{font:500 15px/1 Inter,system-ui,sans-serif;color:var(--dim);margin:6px 0 10px}
+.strip+.rl{margin-top:18px}
+.tile{scroll-snap-align:start;background:var(--c);color:var(--t);border-radius:14px;padding:14px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;position:relative;overflow:hidden;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .n{font:500 64px/0.85 Inter,system-ui,sans-serif;opacity:.9}
+.tile .ti{font:500 18px/1.15 Inter,system-ui,sans-serif;margin-top:10px}
+.tile .sv{font:500 12px/1 Inter,system-ui,sans-serif;margin-top:10px;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.28);align-self:flex-start}
+.tile.light .sv{background:rgba(0,0,0,.12)}
+.tile .ty{font-size:12px;opacity:.85;margin-top:4px}
+.mot{position:relative;isolation:isolate}
+.mot::before{content:'';position:absolute;inset:0;background-image:var(--mi);background-size:var(--ms,48px);background-position:var(--mp,0 0);z-index:-1;pointer-events:none}
+
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0;transition:opacity .45s;pointer-events:none}
+.art.on{opacity:1}
+.tile.has-art,.cvr.has-art{color:#fff}
+.tile.has-art::after,.cvr.has-art::after{background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.05) 32%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.88) 100%)}
+.tile.has-art .sv,.tile.has-art.light .sv,.cvr.has-art .ctop span,.cvr.has-art.light .ctop span{background:var(--c);color:var(--t)}
+.th.has-art::after{background:none}
+.slide .bg.has-art .art{object-position:right center}
+.mot::after{content:'';position:absolute;inset:0;background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%,rgba(0,0,0,.24));z-index:-1;pointer-events:none}
+</style>
+<section class="band trend">
+  <div class="wrap">
+    <h2 id="hh">Trending this week</h2>
+    <p id="hs"></p>
+    <div id="strip"></div>
+  </div>
+</section>
+
+<style>
+.fx{position:relative;color:#fff;background:#0b0b0b;overflow:hidden}
+.nav{position:absolute;top:0;left:0;right:0;z-index:3;border-bottom:1px solid rgba(255,255,255,.14);padding:20px max(4vw,16px)}
+.brand{display:inline-flex;align-items:center;gap:16px;color:#fff;text-decoration:none}
+.brand svg{width:54px;height:30px;flex:none}
+.brand span{font:500 17px/1.2 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{position:relative;flex:0 0 100%;scroll-snap-align:start;min-height:clamp(520px,66vh,620px);display:flex;flex-direction:column;justify-content:flex-end}
+.slide .bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 78% 35%,var(--c) 0,color-mix(in srgb,var(--c) 28%,#0b0b0b) 40%,#0b0b0b 78%);--ms:150px}
+.slide .bg::after{background:linear-gradient(90deg,rgba(11,11,11,.94) 0,rgba(11,11,11,.7) 42%,rgba(11,11,11,.12) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 45%)}
+.slide .body{position:relative;padding:110px max(4vw,16px) clamp(84px,9vw,100px)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--c);color:var(--t);border-radius:999px;padding:4px 10px 4px 5px;font:500 14px/1 Inter,system-ui,sans-serif}
+.pill i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.92);display:block}
+.pill.dk i{background:rgba(0,0,0,.75)}
+.slide h1,.slide h2{font-size:clamp(44px,6.4vw,72px);font-weight:500;letter-spacing:-.02em;margin:14px 0 16px;line-height:1.02}
+.slide p{max-width:590px;margin:0;font-size:15px;line-height:1.45;color:rgba(255,255,255,.86)}
+.slide p a{text-underline-offset:3px}
+.watch{display:inline-block;margin-top:26px;background:rgba(28,28,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;font:500 15px/1 Inter,system-ui,sans-serif;text-decoration:none;color:#fff}
+.watch:hover{background:#2a2a2a}
+.fxctl{position:absolute;left:0;right:0;bottom:clamp(26px,3vw,34px);z-index:3;padding:0 max(4vw,16px);pointer-events:none}
+.fxctl .wrap{display:flex;align-items:center;justify-content:flex-end;gap:14px}
+.dots{display:flex;gap:2px;pointer-events:auto}
+.dots button{width:24px;height:24px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.dots button::after{content:'';width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.38);transition:width .2s}
+.dots button[aria-current=true]::after{width:22px;border-radius:4px;background:#fff}
+.arw{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(28,28,28,.8);color:#fff;cursor:pointer;display:grid;place-items:center}
+.arw:hover{background:#2a2a2a}
+.arw svg{width:18px;height:18px}
+@media(max-width:600px){.fxctl .wrap{justify-content:space-between}}
+header.band{padding-top:clamp(20px,3vw,36px);padding-bottom:12px}
+header h2{font-size:24px;font-weight:500}
+.sub{color:var(--dim);margin:8px 0 0;font-size:15px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px;font-weight:500;font-size:14px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--inv)}
+#q{flex:1 1 220px;max-width:340px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 18px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:2px solid var(--c);background:var(--c);color:var(--t);border-radius:8px;padding:7px 12px;min-height:40px;cursor:pointer;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;transition:opacity .15s}
+.chip[aria-pressed=false]{background:transparent;color:var(--dim);border-color:var(--line)}
+.chip.all{--c:var(--ink);--t:var(--inv)}
+.gl{font-size:13px;color:var(--dim);margin:16px 0 0}
+.gchips{margin-top:8px;gap:6px}
+.gchip{border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer;font:500 13px/1 Inter,system-ui,sans-serif}
+.gchip[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.gchip span{opacity:.6;margin-left:5px}
+</style>
+<header class="band">
+  <div class="wrap">
+    <h2>Browse every service</h2>
+    <p class="sub">Top movies and shows on each service, from charts dated Dec 1–5, 2026. Every title wears its service's colour.</p>
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="View">
+        <button id="v-svc" aria-pressed="true">By service</button>
+        <button id="v-mix" aria-pressed="false">Mixed feed</button>
+      </div>
+      <div class="seg" role="group" aria-label="Type">
+        <button data-k="all" aria-pressed="true">All</button>
+        <button data-k="movie" aria-pressed="false">Movies</button>
+        <button data-k="tv" aria-pressed="false">Shows</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button data-m="auto" aria-pressed="true">Auto</button>
+        <button data-m="light" aria-pressed="false">Light</button>
+        <button data-m="dark" aria-pressed="false">Dark</button>
+      </div>
+      <input id="q" type="search" placeholder="Search titles" aria-label="Search titles">
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="gl">Genre</p>
+    <div class="chips gchips" id="gchips" role="group" aria-label="Genre"></div>
+  </div>
+</header>
+
+
+
+<style>
+.gen{padding-top:8px}
+.gen h2{font-size:22px;font-weight:500;margin-bottom:4px}
+.gen>.wrap>p{color:var(--dim);margin:0 0 16px;font-size:14px}
+.gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start}
+@media(max-width:860px){.gcols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.box h3{font-size:16px;font-weight:500;margin-bottom:12px}
+.bar{all:unset;box-sizing:border-box;display:grid;grid-template-columns:118px minmax(0,1fr) 54px;gap:10px;align-items:center;width:100%;padding:5px 4px;border-radius:6px;cursor:pointer;font-size:14px}
+.bar:hover{background:var(--hov)}
+.bar:focus-visible{outline:2px solid var(--hi)}
+.bar .tr{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.bar .tr b{display:block;height:100%;background:var(--ink);border-radius:5px}
+.bar.on .tr b{background:var(--hi)}
+.bar.dim{opacity:.45}
+.bar .v{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx{overflow-x:auto}
+.mx table{border-collapse:separate;border-spacing:3px;width:100%;min-width:640px;font-size:12px}
+.mx th{font-weight:500;color:var(--dim);text-align:left;padding:4px 6px;white-space:nowrap}
+.mx thead th{writing-mode:vertical-rl;transform:rotate(180deg);height:132px;vertical-align:bottom;text-align:left;cursor:pointer}
+.mx thead th.on{color:var(--ink)}
+.mx td{height:30px;min-width:30px;text-align:center;border-radius:5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mx td.z{color:var(--zink)}
+.mx .sv{display:inline-block;padding:4px 8px;border-radius:6px;font-weight:500;white-space:nowrap}
+.mx .lead{color:var(--dim);font-size:12px;padding-left:10px;white-space:nowrap}
+.gnote{font-size:12px;color:var(--dim);margin:12px 0 0}
+</style>
+<section class="band gen" id="genres">
+  <div class="wrap">
+    <h2>Genres</h2>
+    <p id="gs">What the charts are made of, across all services and on each one. Click a genre to filter every list on the page.</p>
+    <div class="gcols">
+      <div class="box"><h3 id="guh">All services combined</h3><div id="gu"></div></div>
+      <div class="box"><h3>By service</h3><div class="mx" id="gm"></div><p class="gnote">Each cell counts that service's charted titles whose main genre is that column; darker means a bigger share of the service's list.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;align-items:start}
+.ch{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.ch-h{background:var(--c);color:var(--t);padding:14px 16px 12px}
+.ch-h h3{font-size:24px;font-weight:500;letter-spacing:-.01em}
+.ch-h small{display:block;font-size:12px;opacity:.85;margin-top:4px}
+.ch h4{margin:0;padding:12px 16px 4px;font:500 12px/1 Inter,sans-serif;color:var(--dim)}
+.ch ol{list-style:none;margin:0;padding:0 8px 10px}
+.ch li a{display:grid;grid-template-columns:26px 34px minmax(0,1fr);gap:10px;align-items:center;padding:7px 8px;border-radius:8px;text-decoration:none}
+.ch li a:hover{background:var(--hov)}
+.ch li b{font:500 17px/1 Inter,system-ui,sans-serif;color:var(--cc);text-align:right}
+.ch li span{font-size:15px}
+.th{display:block;width:34px;height:48px;border-radius:5px;background:var(--c);overflow:hidden}
+.ch li i{display:block;font-style:normal;font-size:12px;color:var(--dim);margin-top:2px}
+.empty{color:var(--dim);padding:20px 4px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.cvr{background:var(--c);color:var(--t);aspect-ratio:4/3;padding:12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.cvr .ctop{display:flex;justify-content:space-between;align-items:center;font:500 13px/1 Inter,system-ui,sans-serif}
+.cvr .ctop span{padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.28)}
+.cvr.light .ctop span{background:rgba(0,0,0,.12)}
+.cvr .ctop i{font-style:normal;font-size:26px}
+.cvr strong{font:500 20px/1.15 Inter,system-ui,sans-serif;text-wrap:balance}
+.card .bd{padding:10px 12px 12px}
+.card .bd em{font-style:normal;font-size:13px;color:var(--dim)}
+</style>
+<main class="band" style="padding-top:8px">
+  <div class="wrap">
+    <div id="out"></div>
+  </div>
+</main>
+
+<style>
+footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+footer ul{margin:8px 0 0;padding-left:18px}
+footer p{margin:0}
+footer .tmdb{margin-top:14px}
+</style>
+<footer class="band">
+  <div class="wrap">
+    <p><strong style="color:var(--ink)">Where these charts come from.</strong> Rankings are daily or weekly top-10 snapshots and change constantly. Click any title to find where to watch it on JustWatch.</p>
+    <ul id="src"></ul>
+    <p class="tmdb">Posters and backdrops: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </div>
+</footer>
+
+<script>
+{
+const S={
+ netflix:{n:'Netflix',c:'#E50914',t:'#fff',cc:'#ff3b45',scope:'Movies: US · Dec 5 / Shows: worldwide · Dec 5',src:"Tom's Guide (US movies), FlixPatrol worldwide (shows)"},
+ max:{n:'HBO Max',c:'#6A3BFF',t:'#fff',cc:'#9a7bff',scope:'US · Dec 4',src:'FlixPatrol daily US chart'},
+ prime:{n:'Prime Video',c:'#00A8E1',t:'#04131c',cc:'#28c0f2',scope:'Shows: US · Dec 2 / Movies: worldwide · Dec 1',src:"Tom's Guide (US shows), FlixPatrol worldwide (movies)"},
+ disney:{n:'Disney+',c:'#0F1F63',t:'#fff',cc:'#3fd0f0',scope:'Worldwide · Dec 5',src:'FlixPatrol worldwide chart'},
+ hulu:{n:'Hulu',c:'#1CE783',t:'#06140c',cc:'#1CE783',scope:'US · Dec 5',src:'FlixPatrol daily US chart'},
+ apple:{n:'Apple TV',c:'#EDEDF0',t:'#000',cc:'#EDEDF0',scope:'Worldwide · Dec 5',src:'FlixPatrol worldwide chart'},
+ para:{n:'Paramount+',c:'#0064FF',t:'#fff',cc:'#4d93ff',scope:'Worldwide · Dec 5',src:'FlixPatrol worldwide chart'},
+ peacock:{n:'Peacock',c:'#000',t:'#fff',cc:'#f7b500',scope:'Popular now · early Dec (not a viewing chart)',src:'Rotten Tomatoes popularity sort (shows) and new releases (movies); no Peacock top 10 is published',bd:'linear-gradient(90deg,#f7b500,#ef3e36,#6e3bff,#0fb3e8,#2bc56b)'},
+ mgm:{n:'MGM+',c:'#C9A15A',t:'#14100a',cc:'#C9A15A'}
+};
+const D={
+ netflix:{movie:['The Super Mario Galaxy Movie','In a Holidaze','The Peanuts Movie','The Kitchen','The Good Liar','Shrek','The Three Burials of Melquiades Estrada','The Mosquito Bowl','All for Christmas','Steps'],
+  tv:['Trinity','Pride and Prejudice','The Hunting Wives',"Salish's 12 Games of Christmas",'Toos: The Van der Valk Kidnapping','World War II: Behind Enemy Lines','The Body','From','Fool Night','Always on Call']},
+ max:{movie:['The End of Oak Street','Elf',"National Lampoon's Christmas Vacation",'Tony','Seized','Christmas with the Kranks','The Polar Express','The Buffalo Miracle','Four Christmases','The Magic Faraway Tree'],
+  tv:['The Gilded Age','South Park','Deadly Women 2.0','Holiday Baking Championship','90 Day: Hunt for Love','90 Day Fiancé: The Other Way','My Big Fat Fabulous Life','Beat Bobby Flay','Andrew Tate: Toxic Empire','7 Little Johnstons']},
+ prime:{movie:['Clashing Through the Snow','The Mongoose','Perfect Liars','The Hunger Games: Catching Fire','Cash Out','The Hunger Games',"Harry Potter and the Philosopher's Stone",'Drive – The Pretenders','The Hunger Games: Mockingjay – Part 1'],
+  tv:['The Lord of the Rings: The Rings of Power','Blade Runner 2099','The Chosen','The Terminal List','The Boy Who Stole Billions','Reacher','Off Campus','When Calls the Heart','Neagley','The Greatest']},
+ disney:{movie:['The Dog Stars','Home Alone','Avengers: Endgame','Home Alone 2: Lost in New York','Despicable Me','Minions','Dasher','Toy Story 5','The Grinch','Spider-Man: No Way Home'],
+  tv:['Percy Jackson and the Olympians','The Kardashians',"All's Fair",'The Remarried Empress','VisionQuest','Loki','Charmed','Tracker','Rivals',"Grey's Anatomy"]},
+ hulu:{movie:['The Dog Stars','Home Alone 2: Lost in New York','Runner','The Hunger Games: Catching Fire','The Hunger Games','The Hunger Games: Mockingjay – Part 2','The Hunger Games: The Ballad of Songbirds & Snakes','The Hunger Games: Mockingjay – Part 1','The Holiday'],
+  tv:['The Kardashians','Abbott Elementary','Best Medicine','Doc','General Hospital',"All's Fair",'The Floor','Love Island Australia','Phony','The Circle']},
+ apple:{movie:['Way of the Warrior Kid','F1','Mayday','Matchbox the Movie','Wolfs','Minority Report','Men in Black','Tenzing','Snoopy Presents: 12 Days of Snoopy','Sunshine'],
+  tv:['Nocturne','12 12 12','Bad Monkey','Stick','Ted Lasso','Slow Horses','Silo','Dark Matter','Severance','Monarch: Legacy of Monsters']},
+ para:{movie:['The Unholy Trinity','Oscar Shaw','Thieves Highway','Scary Movie','Drive Through Fire','Off the Grid','Top Gun: Maverick','Tuner','One Mile: Chapter One','One Mile: Chapter Two'],
+  tv:['Tulsa King','South Park','MobLand','Dexter: Resurrection','Marshals','Dexter','Yellowstone','Lioness','From','Sabrina, the Teenage Witch']},
+ peacock:{movie:['Sense and Sensibility','One Night Only'],tv:['Dig','The Good Daughter','The Rainmaker','The Fall and Rise of Reggie Dinkins','Line of Fire','Crystal Lake','The Day of the Jackal','A Friend of the Family','Taboo','Heartland'],movieLabel:'New this week',tvLabel:'Popular shows'}
+};
+const X=[['Blade Runner 2099','prime','Series'],['The Mosquito Bowl','netflix','Movie'],['The Body','netflix','Series'],['Dig','peacock','Series'],['Way of the Warrior Kid','apple','Movie'],['The End of Oak Street','max','Movie'],['Planes, Trains & Automobiles','para','Movie'],['The Lord of the Rings: The Rings of Power','prime','Series'],['The Hunting Wives','netflix','Series'],['From','mgm','Series']];
+const XM=[['The Mosquito Bowl','netflix'],['Way of the Warrior Kid','apple'],['The End of Oak Street','max'],['Planes, Trains & Automobiles','para'],['Guarding Stars','netflix'],['Runner','hulu'],['Clashing Through the Snow','prime'],['Madden','prime'],['Elf','prime'],['The Man with the Bag','prime']].map(x=>[...x,'Movie']);
+const XT=[['Blade Runner 2099','prime'],['The Body','netflix'],['Dig','peacock'],['The Lord of the Rings: The Rings of Power','prime'],['The Hunting Wives','netflix'],['From','mgm'],['Nocturne','apple'],['Yellowjackets','para'],['The Gilded Age','max'],['The Altruists','netflix']].map(x=>[...x,'Series']);
+const GN=['Action','Comedy','Crime','Documentary','Drama','Family & Animation','Holiday','Horror','Reality & Game','Romance','Sci-Fi & Fantasy','Thriller'];
+const A='Action',C='Comedy',CR='Crime',DO='Documentary',DR='Drama',F='Family & Animation',H='Holiday',HO='Horror',R='Reality & Game',RO='Romance',SF='Sci-Fi & Fantasy',T='Thriller';
+const G={
+'The Super Mario Galaxy Movie':[F],'In a Holidaze':[H,RO],'The Peanuts Movie':[F],'The Kitchen':[CR],'The Good Liar':[T],'Shrek':[F,C],'The Three Burials of Melquiades Estrada':[DR],'The Mosquito Bowl':[DR],'All for Christmas':[H,RO],'Steps':[F,C],
+'Trinity':[DR],'Pride and Prejudice':[RO,DR],'The Hunting Wives':[T,DR],"Salish's 12 Games of Christmas":[R,H],'Toos: The Van der Valk Kidnapping':[CR,DR],'World War II: Behind Enemy Lines':[DO],'The Body':[HO,T],'From':[HO],'Fool Night':[SF],'Always on Call':[DR],
+'The End of Oak Street':[SF,T],'Elf':[H,C],"National Lampoon's Christmas Vacation":[H,C],'Tony':[DR,C],'Seized':[DO],'Christmas with the Kranks':[H,C],'The Polar Express':[H,F],'The Buffalo Miracle':[DO,H],'Four Christmases':[H,C],'The Magic Faraway Tree':[F,SF],
+'The Gilded Age':[DR],'South Park':[C],'Deadly Women 2.0':[DO,CR],'Holiday Baking Championship':[R,H],'90 Day: Hunt for Love':[R],'90 Day Fiancé: The Other Way':[R],'My Big Fat Fabulous Life':[R],'Beat Bobby Flay':[R],'Andrew Tate: Toxic Empire':[DO,CR],'7 Little Johnstons':[R],
+'Clashing Through the Snow':[H,RO],'The Mongoose':[A,T],'Perfect Liars':[T,RO],'The Hunger Games: Catching Fire':[SF,A],'Cash Out':[A,CR],'The Hunger Games':[SF,A],"Harry Potter and the Philosopher's Stone":[SF,F],'Drive – The Pretenders':[RO,DR],'The Hunger Games: Mockingjay – Part 1':[SF,A],
+'The Lord of the Rings: The Rings of Power':[SF],'Blade Runner 2099':[SF,T],'The Chosen':[DR],'The Terminal List':[A,T],'The Boy Who Stole Billions':[DO,CR],'Reacher':[A,CR],'Off Campus':[RO,DR],'When Calls the Heart':[DR,RO],'Neagley':[A,CR],'The Greatest':[DR],
+'The Dog Stars':[SF,DR],'Home Alone':[H,C],'Avengers: Endgame':[A,SF],'Home Alone 2: Lost in New York':[H,C],'Despicable Me':[F,C],'Minions':[F,C],'Dasher':[H,F],'Toy Story 5':[F],'The Grinch':[H,F],'Spider-Man: No Way Home':[A,SF],
+'Percy Jackson and the Olympians':[SF,F],'The Kardashians':[R],"All's Fair":[DR],'The Remarried Empress':[RO,SF],'VisionQuest':[A,SF],'Loki':[SF,A],'Charmed':[SF,DR],'Tracker':[CR,DR],'Rivals':[DR],"Grey's Anatomy":[DR],
+'Runner':[A,C],'The Hunger Games: Mockingjay – Part 2':[SF,A],'The Hunger Games: The Ballad of Songbirds & Snakes':[SF,A],'The Holiday':[H,RO],
+'Abbott Elementary':[C],'Best Medicine':[DR,C],'Doc':[DR],'General Hospital':[DR],'The Floor':[R],'Love Island Australia':[R],'Phony':[C,T],'The Circle':[R],
+'Way of the Warrior Kid':[DR,A],'F1':[DR,A],'Mayday':[A,C],'Matchbox the Movie':[A,F],'Wolfs':[A,C],'Minority Report':[SF,T],'Men in Black':[SF,C],'Tenzing':[DR,A],'Snoopy Presents: 12 Days of Snoopy':[H,F],'Sunshine':[SF,T],
+'Nocturne':[CR,T],'12 12 12':[CR,T],'Bad Monkey':[CR,C],'Stick':[C],'Ted Lasso':[C],'Slow Horses':[T],'Silo':[SF],'Dark Matter':[SF,T],'Severance':[SF,T],'Monarch: Legacy of Monsters':[SF,A],
+'The Unholy Trinity':[A],'Oscar Shaw':[A,CR],'Thieves Highway':[A,T],'Scary Movie':[C,HO],'Drive Through Fire':[T,A],'Off the Grid':[A,T],'Top Gun: Maverick':[A],'Tuner':[T,CR],'One Mile: Chapter One':[A,T],'One Mile: Chapter Two':[A,T],
+'Tulsa King':[CR,DR],'MobLand':[CR,DR],'Dexter: Resurrection':[CR,T],'Marshals':[DR,CR],'Dexter':[CR,T],'Yellowstone':[DR],'Lioness':[T,A],'Sabrina, the Teenage Witch':[C,SF],
+'Sense and Sensibility':[RO,DR],'One Night Only':[RO,C],'Dig':[C],'The Good Daughter':[T,DR],'The Rainmaker':[DR],'The Fall and Rise of Reggie Dinkins':[C],'Line of Fire':[DR,CR],'Crystal Lake':[HO],'The Day of the Jackal':[T],'A Friend of the Family':[CR,DR],'Taboo':[DR],'Heartland':[DR],
+'Guarding Stars':[H,RO],'Planes, Trains & Automobiles':[C],'Madden':[DR],'The Man with the Bag':[H,A],'Yellowjackets':[HO,DR],'The Altruists':[DR]
+};
+const gOf=t=>G[t]||[];
+const MOT={
+'Holiday':"<path d='M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M36 31v10M31 36h10M32.5 32.5l7 7M39.5 32.5l-7 7'/>",
+'Sci-Fi & Fantasy':"<g class='f'><circle cx='6' cy='8' r='1.4'/><circle cx='30' cy='5' r='1'/><circle cx='42' cy='20' r='1.4'/><circle cx='17' cy='26' r='1'/><circle cx='8' cy='42' r='1.2'/></g><circle cx='31' cy='35' r='5'/><ellipse cx='31' cy='35' rx='10' ry='3' transform='rotate(-20 31 35)'/>",
+'Action':"<path stroke-width='3' d='M-4 20 20-4M8 44 44 8M28 52 52 28'/>",
+'Comedy':"<g class='f'><circle cx='10' cy='10' r='3'/><circle cx='38' cy='32' r='2.2'/><circle cx='22' cy='24' r='1.5'/><rect x='30' y='7' width='7' height='3' transform='rotate(30 33 8)'/><rect x='10' y='33' width='3' height='8' transform='rotate(-25 11 37)'/></g>",
+'Crime':"<path d='M8 8l8 8M16 8l-8 8M32 32l8 8M40 32l-8 8'/><path stroke-dasharray='4 4' d='M0 27h48'/>",
+'Documentary':"<g class='f'><rect x='3' y='4' width='5' height='7' rx='1'/><rect x='3' y='20' width='5' height='7' rx='1'/><rect x='3' y='36' width='5' height='7' rx='1'/><rect x='40' y='4' width='5' height='7' rx='1'/><rect x='40' y='20' width='5' height='7' rx='1'/><rect x='40' y='36' width='5' height='7' rx='1'/></g><path d='M12 0v48M36 0v48'/>",
+'Drama':"<path d='M0 12q12-8 24 0t24 0M0 36q12-8 24 0t24 0'/>",
+'Family & Animation':"<circle cx='14' cy='14' r='7'/><circle cx='36' cy='33' r='5'/><path d='M4 41q4-6 8 0t8 0'/>",
+'Horror':"<g class='f'><path d='M5 0v16a3 3 0 0 0 6 0V0zM29 0v9a3 3 0 0 0 6 0V0z'/></g><path d='M20 36l4-6 4 6 4-6 4 6'/>",
+'Reality & Game':"<rect x='4' y='4' width='16' height='16' rx='2'/><g class='f'><rect x='28' y='28' width='16' height='16' rx='2'/></g>",
+'Romance':"<g class='f'><path d='M14 21l-6.5-6.2a3.8 3.8 0 0 1 6.5-4.4 3.8 3.8 0 0 1 6.5 4.4zM36 43l-5-4.8a3 3 0 0 1 5-3.4 3 3 0 0 1 5 3.4z'/></g>",
+'Thriller':"<circle cx='24' cy='24' r='4'/><circle cx='24' cy='24' r='11'/><circle cx='24' cy='24' r='18'/>"
+};
+const motSvg=(g,ink,op)=>`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='${ink}' stroke-opacity='${op}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><style>.f{fill:${ink};fill-opacity:${op};stroke:none}</style>${MOT[g]}</svg>`;
+{const el=document.createElement('style');el.textContent=GN.map((g,i)=>`.m${i}{--mi:url("data:image/svg+xml,${encodeURIComponent(motSvg(g,'#fff',.24))}")}.m${i}d{--mi:url("data:image/svg+xml,${encodeURIComponent(motSvg(g,'#000',.14))}")}`).join('');document.head.appendChild(el)}
+const mv=(t,k,sm)=>{const g=gOf(t)[0]||'Drama',h=[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return{c:`mot m${GN.indexOf(g)}${S[k].t!=='#fff'?'d':''}`,s:`--ms:${sm?24+h%10:40+h%28}px;--mp:${h%48}px ${(h>>5)%48}px`}};
+
+const order=['netflix','max','prime','disney','hulu','apple','para','peacock'];
+const st={view:'svc',kind:'all',q:'',genre:'all',on:new Set(order)};
+try{const s=JSON.parse(localStorage.getItem('stv')||'null');if(s){st.view=s.view||'svc';st.kind=s.kind||'all';if(GN.includes(s.genre))st.genre=s.genre;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jw=t=>'https://www.justwatch.com/us/search?q='+encodeURIComponent(t);
+const vars=k=>`--c:${S[k].c};--t:${S[k].t};--cc:${S[k].cc}`+(S[k].bd?`;background:${S[k].bd.replace('90deg','135deg')}`:'');
+const bg=k=>S[k].bd?`background:${S[k].c};box-shadow:inset 0 -5px 0 0 #f7b500,inset 0 -10px 0 0 #ef3e36`:'';
+
+const tile=([t,k,ty,i])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};${k==='peacock'?'background:#000;border:3px solid transparent;background-image:linear-gradient(#000,#000),'+S.peacock.bd+';background-origin:border-box;background-clip:padding-box,border-box':''}" href="${jw(t)}" target="_blank" rel="noopener"><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div><div class="ty">${ty}${gOf(t)[0]?' · '+gOf(t)[0]:''}</div><div class="sv">${S[k].n}</div></div></a>`};
+function drawStrip(){const hh=document.getElementById('hh'),hs=document.getElementById('hs'),box=document.getElementById('strip');let rows=[];
+ if(st.on.size===1){const k=[...st.on][0],kinds=st.kind==='all'?['movie','tv']:[st.kind];
+  hh.textContent=k==='peacock'?'Popular on Peacock':`Top 10 on ${S[k].n}`;hs.textContent=S[k].scope+' · '+S[k].src;
+  rows=kinds.map(kd=>{const lbl=kd==='movie'?(D[k].movieLabel||'Movies'):(D[k].tvLabel||'Shows');return[lbl,(D[k][kd]||[]).map((t,i)=>[t,k,kd==='movie'?'Movie':'Series',i]).filter(([t])=>match(t))]});
+ }else{const src=st.kind==='movie'?XM:st.kind==='tv'?XT:X;
+  hh.textContent=st.kind==='movie'?'Trending movies this week':st.kind==='tv'?'Trending shows this week':'Trending this week';
+  hs.textContent=(st.kind==='movie'?"Reelgood's cross-platform US movies chart":st.kind==='tv'?"Reelgood's cross-platform US shows chart":"Reelgood's cross-platform US chart")+', Nov 26 – Dec 2, 2026. Pick a single service below to see its own top 10.';
+  rows=[['',src.map((x,i)=>[...x,i]).filter(([t,k])=>(k==='mgm'||st.on.has(k))&&match(t))]]}
+ rows=rows.filter(r=>r[1].length);
+ document.querySelector('.trend').hidden=!rows.length;
+ box.innerHTML=rows.map(([l,xs])=>(l?`<h3 class="rl">${l}</h3>`:'')+`<div class="strip">${xs.map(tile).join('')}</div>`).join('')}
+
+function drawSrc(){document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; the breakdown counts each title\'s main genre once per chart it appears on</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
+
+const chips=document.getElementById('chips');
+function drawChips(){chips.innerHTML=`<button class="chip all" aria-pressed="${st.on.size===order.length}" data-s="*">All services</button>`+order.map(k=>`<button class="chip" style="--c:${S[k].c};--t:${S[k].t};${k==='peacock'&&st.on.has(k)?'border-image:'+S.peacock.bd+' 1;':''}" aria-pressed="${st.on.has(k)}" data-s="${k}">${S[k].n}</button>`).join('')}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
+ if(k==='*'){st.on=new Set(order)}else if(st.on.size===order.length){st.on=new Set([k])}else{st.on.has(k)?st.on.delete(k):st.on.add(k);if(!st.on.size)st.on=new Set(order)}
+ render()});
+
+const match=t=>(!st.q||t.toLowerCase().includes(st.q))&&(st.genre==='all'||gOf(t).includes(st.genre));
+const gl=t=>gOf(t).join(' · ');
+function list(k,kind){const d=D[k][kind];if(!d)return'';const items=d.map((t,i)=>[t,i]).filter(([t])=>match(t));if(!items.length)return'';
+ const lbl=kind==='movie'?(D[k].movieLabel||'Top movies'):(D[k].tvLabel||'Top shows');
+ return `<h4>${lbl}</h4><ol>${items.map(([t,i])=>`<li><a href="${jw(t)}" target="_blank" rel="noopener"><b>${i+1}</b>${(m=>`<span data-art="thumb" data-t="${esc(t)}" data-ty="${kind}" class="th ${m.c}" style="${m.s}${k==='peacock'?';box-shadow:inset 0 -3px 0 #f7b500':''}"></span>`)(mv(t,k,1))}<span>${esc(t)}<i>${esc(gl(t))}</i></span></a></li>`).join('')}</ol>`}
+
+function drawGenres(){
+ const kinds=st.kind==='all'?['movie','tv']:[st.kind];
+ const svcs=order.filter(k=>st.on.has(k));
+ const per={},tot={};GN.forEach(g=>tot[g]=0);let N=0;
+ svcs.forEach(k=>{per[k]={};GN.forEach(g=>per[k][g]=0);per[k].n=0;kinds.forEach(kd=>(D[k][kd]||[]).forEach(t=>{const g=gOf(t)[0];if(!g)return;per[k][g]++;per[k].n++;tot[g]++;N++}))});
+ const gc=document.getElementById('gchips');
+ gc.innerHTML=`<button class="gchip" data-g="all" aria-pressed="${st.genre==='all'}">All genres</button>`+GN.map(g=>`<button class="gchip" data-g="${esc(g)}" aria-pressed="${st.genre===g}">${esc(g)}<span>${tot[g]}</span></button>`).join('');
+ document.getElementById('guh').textContent=svcs.length===order.length?'All services combined':`${svcs.length} selected service${svcs.length>1?'s':''} combined`;
+ const sorted=GN.slice().sort((a,b)=>tot[b]-tot[a]);const mx=Math.max(1,...GN.map(g=>tot[g]));
+ document.getElementById('gu').innerHTML=sorted.map(g=>`<button class="bar${st.genre===g?' on':''}${st.genre!=='all'&&st.genre!==g?' dim':''}" data-g="${esc(g)}" aria-pressed="${st.genre===g}"><span>${esc(g)}</span><span class="tr"><b style="width:${(tot[g]/mx*100).toFixed(1)}%"></b></span><span class="v">${tot[g]} · ${N?Math.round(tot[g]/N*100):0}%</span></button>`).join('');
+ const cols=sorted.filter(g=>tot[g]>0);
+ document.getElementById('gm').innerHTML=svcs.length?`<table><thead><tr><th style="writing-mode:horizontal-tb;transform:none;height:auto;cursor:default"></th>${cols.map(g=>`<th class="${st.genre===g?'on':''}" data-g="${esc(g)}">${esc(g)}</th>`).join('')}<th style="writing-mode:horizontal-tb;transform:none;height:auto;cursor:default"></th></tr></thead><tbody>${svcs.map(k=>{const r=per[k],top=Math.max(...GN.map(g=>r[g])),lead=GN.filter(g=>top&&r[g]===top).join(' / ');
+  return `<tr><th><span class="sv" style="background:${k==='peacock'?'#000;box-shadow:inset 0 -3px 0 #f7b500':S[k].c};color:${S[k].t}">${S[k].n}</span></th>${cols.map(g=>{const v=r[g],sh=r.n?v/r.n:0;return `<td class="${v?'':'z'}" style="background:${v?`rgba(var(--cellrgb),${(0.08+sh*1.6).toFixed(2)})`:'var(--cellz)'};${sh>0.3?'color:var(--inv)':''}" title="${esc(S[k].n)}: ${v} of ${r.n} ${esc(g)}">${v||'·'}</td>`}).join('')}<td class="lead">${lead?'Leans '+esc(lead):''}</td></tr>`}).join('')}</tbody></table>`:'';
+}
+document.getElementById('genres').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;st.genre=st.genre===g?'all':g;render()});
+document.getElementById('gchips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;st.genre=b.dataset.g;render()});
+
+// ---- Real artwork from TMDB (via /api/tmdb on the same site) ----
+// YEAR helps TMDB pick the right title when a name is shared; PIN forces an exact TMDB id ("movie/123" or "tv/456").
+const YEAR={'Sunshine':'2007','Elf':'2003','Home Alone':'1990','Home Alone 2: Lost in New York':'1992','The Holiday':'2006','Shrek':'2001','The Kitchen':'2019','The Good Liar':'2019','Men in Black':'1997','Minority Report':'2002','Wolfs':'2024','F1':'2025','Top Gun: Maverick':'2022','The Grinch':'2018','Despicable Me':'2010','Minions':'2015','Four Christmases':'2008','Christmas with the Kranks':'2004','The Polar Express':'2004',"National Lampoon's Christmas Vacation":'1989','The Peanuts Movie':'2015','The Hunger Games':'2012','The Hunger Games: Catching Fire':'2013','The Hunger Games: Mockingjay – Part 1':'2014','The Hunger Games: Mockingjay – Part 2':'2015','Avengers: Endgame':'2019','Spider-Man: No Way Home':'2021','Planes, Trains & Automobiles':'1987','The Three Burials of Melquiades Estrada':'2005','Cash Out':'2024','Tony':'2026','Runner':'2026','Scary Movie':'2026','Steps':'2026','Dasher':'2026','The Dog Stars':'2026','The Mosquito Bowl':'2026','The End of Oak Street':'2026','Way of the Warrior Kid':'2026','Madden':'2026','Oscar Shaw':'2026','Dig':'2026','Doc':'2025','The Body':'2026','Trinity':'2026','Pride and Prejudice':'2026','Phony':'2026','Charmed':'2018','The Day of the Jackal':'2024','Taboo':'2017','Heartland':'2007','From':'2022','Sabrina, the Teenage Witch':'1996','The Greatest':'2026','Nocturne':'2026','Line of Fire':'2026','The Good Daughter':'2026','Crystal Lake':'2026','Sense and Sensibility':'2026'};
+const PIN={};
+const IMG='https://image.tmdb.org/t/p/',SZ={thumb:'w92',poster:'w342',backdrop:'w780',hero:'w1280'};
+const ART=new Map(),SHOWN=new Set();let active=0;const waiting=[];
+function slot(fn){return new Promise(r=>{const go=()=>{active++;fn().then(r,()=>r(null)).finally(()=>{active--;waiting.length&&waiting.shift()()})};active<6?go():waiting.push(go)})}
+function artFor(t,ty){const key=ty+'|'+t;if(!ART.has(key)){const q=new URLSearchParams(PIN[t]?{id:PIN[t]}:{title:t,type:ty});if(!PIN[t]&&YEAR[t])q.set('year',YEAR[t]);
+ ART.set(key,slot(()=>fetch('/api/tmdb?'+q).then(r=>r.ok?r.json():null).catch(()=>null)))}return ART.get(key)}
+function paint(el){const kind=el.dataset.art,t=el.dataset.t,ty=el.dataset.ty;
+ artFor(t,ty).then(d=>{if(!d||!el.isConnected||el.querySelector('.art'))return;const wide=kind==='backdrop'||kind==='hero';const p=wide?(d.backdrop||d.poster):(d.poster||d.backdrop);if(!p)return;
+  const src=IMG+SZ[kind]+p,img=new Image();img.className='art';img.alt='';img.decoding='async';
+  const show=()=>{img.classList.add('on');el.classList.add('has-art');SHOWN.add(src)};
+  if(SHOWN.has(src)){img.src=src;show()}else{img.onload=show;img.src=src}
+  el.prepend(img)})}
+const artObs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){artObs.unobserve(en.target);paint(en.target)}}),{rootMargin:'400px 600px'});
+function attachArt(root){(root||document).querySelectorAll('[data-art]:not([data-seen])').forEach(el=>{el.dataset.seen='1';(el.dataset.art==='hero'||el.closest('.strip'))?paint(el):artObs.observe(el)})}
+function render(){
+ try{localStorage.setItem('stv',JSON.stringify({view:st.view,kind:st.kind,genre:st.genre,on:[...st.on]}))}catch(e){}
+ drawChips();drawStrip();drawGenres();drawSrc();
+ document.getElementById('v-svc').setAttribute('aria-pressed',st.view==='svc');
+ document.getElementById('v-mix').setAttribute('aria-pressed',st.view==='mix');
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.kind));
+ const kinds=st.kind==='all'?['movie','tv']:[st.kind];
+ const svcs=order.filter(k=>st.on.has(k));
+ const out=document.getElementById('out');let h='';
+ if(st.view==='svc'){
+  h=svcs.map(k=>{const body=kinds.map(kd=>list(k,kd)).join('');if(!body)return'';
+   const peac=k==='peacock'?`style="--c:#000;--t:#fff;--cc:${S[k].cc};border-top:5px solid transparent;border-image:${S[k].bd} 1"`:`style="${`--c:${S[k].c};--t:${S[k].t};--cc:${S[k].cc}`}"`;
+   return `<section class="ch" ${peac}><div class="ch-h"><h3>${S[k].n}</h3><small>${esc(S[k].scope)}</small></div>${body}</section>`}).join('');
+  h=h?`<div class="grid">${h}</div>`:'';
+ }else{
+  const all=[];svcs.forEach(k=>kinds.forEach(kd=>(D[k][kd]||[]).forEach((t,i)=>{if(match(t))all.push({t,k,kd,i})})));
+  all.sort((a,b)=>a.i-b.i||order.indexOf(a.k)-order.indexOf(b.k));
+  h=all.length?`<div class="feed">${all.map(o=>{const m=mv(o.t,o.k);return `<a class="card" href="${jw(o.t)}" target="_blank" rel="noopener" style="--c:${S[o.k].c};--t:${S[o.k].t}"><div data-art="backdrop" data-t="${esc(o.t)}" data-ty="${o.kd}" class="cvr ${m.c}${S[o.k].t!=='#fff'?' light':''}" style="${m.s}${o.k==='peacock'?`;border-bottom:4px solid transparent;border-image:${S.peacock.bd} 1`:''}"><div class="ctop"><span>${S[o.k].n}</span><i>#${o.i+1}</i></div><strong>${esc(o.t)}</strong></div><div class="bd"><em>${o.kd==='movie'?'Movie':'Show'}${gOf(o.t).length?' · '+esc(gl(o.t)):''}</em></div></a>`}).join('')}</div>`:'';
+ }
+ out.innerHTML=h||`<p class="empty">Nothing matches${st.q?` "${esc(st.q)}"`:''}${st.genre!=='all'?` in ${esc(st.genre)}`:''} on the selected services.</p>`;
+ attachArt();
+}
+document.getElementById('v-svc').onclick=()=>{st.view='svc';render()};
+document.getElementById('v-mix').onclick=()=>{st.view='mix';render()};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;render()});
+document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render()});
+
+const BASE=JSON.parse(JSON.stringify(S));
+const LT={netflix:{cc:'#cf0812'},max:{cc:'#5a2be0'},prime:{cc:'#0080ad'},disney:{cc:'#0F1F63'},hulu:{cc:'#08924d'},apple:{c:'#1d1d1f',t:'#fff',cc:'#1d1d1f'},para:{cc:'#0055d4'},peacock:{cc:'#a87300'},mgm:{cc:'#85662b'}};
+let mode='auto';try{const m=localStorage.getItem('stv-theme');if(['auto','light','dark'].includes(m))mode=m}catch(e){}
+const mq=matchMedia('(prefers-color-scheme: light)');
+function isLight(){if(mode!=='auto')return mode==='light';const t=document.documentElement.getAttribute('data-theme');if(t==='light'||t==='dark')return t==='light';return mq.matches}
+function applyTheme(){const l=isLight();document.documentElement.classList.toggle('lt',l);
+ Object.keys(BASE).forEach(k=>Object.assign(S[k],BASE[k],l?(LT[k]||{}):{}));
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;try{localStorage.setItem('stv-theme',mode)}catch(e){}applyTheme();render()});
+mq.addEventListener('change',()=>{if(mode==='auto'){applyTheme();render()}});
+const themeObs=new MutationObserver(()=>{if(mode==='auto'){applyTheme();render()}});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+applyTheme();
+
+const FEAT=[
+ {t:'Blade Runner 2099',ty:'tv',svc:['prime'],btn:'Watch on Prime',d:' is a Prime Video limited series set fifty years after Blade Runner 2049. It premiered on November 25 and sits at #1 on Reelgood’s chart across every streaming service this week.'},
+ {t:'The Mosquito Bowl',ty:'movie',svc:['netflix'],btn:'Watch on Netflix',d:' is Peter Berg’s World War II drama about four college football stars who enlist as Marines, adapted from Buzz Bissinger’s book. It arrived on Netflix on November 25 and is the #1 movie on Reelgood’s chart across every service.'},
+ {t:'Dig',ty:'tv',svc:['peacock'],btn:'Watch on Peacock',d:' is Amy Poehler and Mike Schur’s new comedy about four women at an archaeological dig in Greece, co-starring Hugh Laurie. All 10 episodes arrived on Peacock on November 23.'},
+ {t:'Way of the Warrior Kid',ty:'movie',svc:['apple'],btn:'Watch on Apple TV',d:' stars Chris Pratt as a Navy SEAL uncle who helps his bullied nephew, in McG’s adaptation of Jocko Willink’s novel. It premiered on Apple TV on November 25 and is the service’s #1 movie.'},
+ {t:'The End of Oak Street',ty:'movie',svc:['max'],btn:'Watch on HBO Max',d:' is David Robert Mitchell’s dinosaur thriller starring Anne Hathaway and Ewan McGregor. It began streaming exclusively on HBO Max on November 13 and is the service’s #1 movie.'},
+ {t:'The Dog Stars',ty:'movie',svc:['hulu','disney'],btn:'Watch on Hulu',d:' is Ridley Scott’s post-apocalyptic thriller starring Jacob Elordi and Josh Brolin, based on Peter Heller’s novel. It arrived on December 3, on Hulu in the US and on Disney+ around the world, and is #1 on both.'},
+ {t:'The Unholy Trinity',ty:'movie',svc:['para'],btn:'Watch on Paramount+',d:' is a Western starring Samuel L. Jackson and Pierce Brosnan. After a quiet run in theaters, it arrived on Paramount+ in November and climbed to #1 on the service’s global chart.'}
+];
+const slidesEl=document.getElementById('slides'),dotsEl=document.getElementById('dots');
+slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const cls=m.c.replace(/(m\d+)d$/,'$1');
+ return `<article class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${FEAT.length}: ${esc(f.t)}"><div data-art="hero" data-t="${esc(f.t)}" data-ty="${f.ty}" class="bg ${cls}" style="--c:${B.c};--mp:${m.s.split('--mp:')[1]}"></div><div class="body"><div class="wrap">
+ <div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
+ ${i===0?'<h1>':'<h2>'}${esc(f.t)}${i===0?'</h1>':'</h2>'}
+ <p><a href="${jw(f.t)}" target="_blank" rel="noopener">${esc(f.t)}</a>${esc(f.d)}</p>
+ <a class="watch" href="${jw(f.t)}" target="_blank" rel="noopener" tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
+dotsEl.innerHTML=FEAT.map((f,i)=>`<button aria-label="${esc(BASE[f.svc[0]].n)}: ${esc(f.t)}" data-i="${i}"></button>`).join('');
+let cur=0;
+function setCur(i){cur=i;dotsEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));slidesEl.querySelectorAll('.watch').forEach((a,j)=>a.tabIndex=j===i?0:-1)}
+function go(i){i=(i+FEAT.length)%FEAT.length;target=i;slidesEl.scrollTo({left:i*slidesEl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setCur(i)}
+dotsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
+slidesEl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+let settle,target=null;slidesEl.addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(()=>{const n=Math.round(slidesEl.scrollLeft/slidesEl.clientWidth);if(target!==null&&n!==target)return;target=null;setCur(n)},140)},{passive:true});
+['pointerdown','wheel','touchstart'].forEach(ev=>slidesEl.addEventListener(ev,()=>{target=null},{passive:true}));
+addEventListener('resize',()=>slidesEl.scrollTo({left:cur*slidesEl.clientWidth}));
+setCur(0);
+attachArt(slidesEl);
+render();
+}
+</script>
+</body>
+</html>
