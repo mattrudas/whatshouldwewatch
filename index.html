@@ -361,7 +361,7 @@ addEventListener('resize',()=>slidesEl.scrollTo({left:cur*slidesEl.clientWidth})
 setCur(0);
 attachArt(slidesEl);
 render();
-fetch('/api/tmdb?providers=1').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;drawChips()}}).catch(()=>{});
+fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;drawChips()}}).catch(()=>{});
 }
 </script>
 </body>

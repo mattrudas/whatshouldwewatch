@@ -47,7 +47,7 @@ const PROVIDERS = {
   disney: [337, /^disney (plus|\+)$/i],
   hulu: [15, /^hulu$/i],
   apple: [350, /^apple tv\+?$/i],
-  para: [531, /^paramount(\+| plus)$/i],
+  para: [531, /^paramount(\+| plus)/i],
   peacock: [386, /^peacock( premium)?$/i],
 };
 
