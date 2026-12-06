@@ -1,5 +1,6 @@
 // Looks up one title on TMDB and returns its poster and backdrop paths.
 // GET /api/tmdb?title=Dig&type=tv[&year=2026]   or   /api/tmdb?id=tv/123456
+// GET /api/tmdb?providers=1  -> logo paths for the streaming services on the site.
 // The TMDB token stays on the server (Vercel env var TMDB_TOKEN).
 
 const API = 'https://api.themoviedb.org/3';
@@ -38,6 +39,32 @@ async function search(type, title, year, token) {
   return j.results || [];
 }
 
+// TMDB watch-provider ids for each service on the site (US), with name fallbacks.
+const PROVIDERS = {
+  netflix: [8, /^netflix$/i],
+  max: [1899, /^(hbo )?max$/i],
+  prime: [9, /^amazon prime video$/i],
+  disney: [337, /^disney (plus|\+)$/i],
+  hulu: [15, /^hulu$/i],
+  apple: [350, /^apple tv\+?$/i],
+  para: [531, /^paramount(\+| plus)$/i],
+  peacock: [386, /^peacock( premium)?$/i],
+};
+
+async function providers(token) {
+  const [m, t] = await Promise.all([
+    tmdb('/watch/providers/movie?watch_region=US&language=en-US', token),
+    tmdb('/watch/providers/tv?watch_region=US&language=en-US', token),
+  ]);
+  const all = [...(m.results || []), ...(t.results || [])];
+  const out = {};
+  for (const [k, [id, re]] of Object.entries(PROVIDERS)) {
+    const hit = all.find(p => p.provider_id === id) || all.find(p => re.test(p.provider_name || ''));
+    out[k] = hit && hit.logo_path ? hit.logo_path : null;
+  }
+  return out;
+}
+
 export default async function handler(req, res) {
   const token = process.env.TMDB_TOKEN;
   if (!token) {
@@ -51,6 +78,18 @@ export default async function handler(req, res) {
   const yearRaw = u.searchParams.get('year') || '';
   const year = /^\d{4}$/.test(yearRaw) ? yearRaw : '';
   const id = u.searchParams.get('id') || '';
+
+  if (u.searchParams.get('providers')) {
+    try {
+      const logos = await providers(token);
+      res.setHeader('Cache-Control', 'public, s-maxage=604800, stale-while-revalidate=86400');
+      res.status(200).json(logos);
+    } catch (e) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(502).json({ error: 'Lookup failed' });
+    }
+    return;
+  }
 
   try {
     let hit = null;
