@@ -119,6 +119,7 @@ header h2{font-size:24px;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--c);background:var(--c);color:var(--t);border-radius:8px;padding:7px 12px;min-height:40px;cursor:pointer;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;transition:opacity .15s}
 .chip[aria-pressed=false]{background:transparent;color:var(--dim);border-color:var(--line)}
+.chip[aria-pressed=false]:hover{color:var(--ink);border-color:var(--dim)}
 .chip.all{--c:var(--ink);--t:var(--inv)}
 .gl{font-size:13px;color:var(--dim);margin:16px 0 0}
 .gchips{margin-top:8px;gap:6px}
@@ -266,7 +267,7 @@ const tile=([t,k,ty,i])=>{const m=mv(t,k);return `<a data-art="poster" data-t="$
 function drawSrc(){document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
 
 const chips=document.getElementById('chips');
-function drawChips(){chips.innerHTML=`<button class="chip all" aria-pressed="${st.on.size===order.length}" data-s="*">All services</button>`+order.map(k=>`<button class="chip" style="--c:${S[k].c};--t:${S[k].t};${k==='peacock'&&st.on.has(k)?'border-image:'+S.peacock.bd+' 1;':''}" aria-pressed="${st.on.has(k)}" data-s="${k}">${S[k].n}</button>`).join('')}
+function drawChips(){const all=st.on.size===order.length,on=k=>!all&&st.on.has(k);chips.innerHTML=`<button class="chip all" aria-pressed="${all}" data-s="*">All services</button>`+order.map(k=>`<button class="chip" style="--c:${S[k].c};--t:${S[k].t};${k==='peacock'&&on(k)?'border-image:'+S.peacock.bd+' 1;':''}" aria-pressed="${on(k)}" data-s="${k}">${S[k].n}</button>`).join('')}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
  if(k==='*'){st.on=new Set(order)}else if(st.on.size===order.length){st.on=new Set([k])}else{st.on.has(k)?st.on.delete(k):st.on.add(k);if(!st.on.size)st.on=new Set(order)}
  render()});
