@@ -127,7 +127,9 @@ header h2{font-size:24px;font-weight:500}
 .chip .tk{border-radius:0}
 .bar-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar-f .chips{display:contents}
-.gsel{position:relative;flex:none}
+.gsel{display:flex;align-items:center;gap:10px;flex:none;margin-left:auto}
+.gl2{font:500 14px/1 Inter,system-ui,sans-serif;color:var(--dim)}
+.gbox{position:relative;display:block}
 .gsel select{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;min-height:40px;padding:0 38px 0 16px;cursor:pointer}
 .gsel select:hover{border-color:var(--dim)}
 .gsel svg{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:var(--dim)}
@@ -143,7 +145,7 @@ header h2{font-size:24px;font-weight:500}
   <div class="wrap">
     <div class="bar-f">
       <div class="chips" id="chips" role="group" aria-label="Streaming service"></div>
-      <span class="chip-sep" aria-hidden="true"></span><label class="gsel"><span class="sr">Genre</span><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+      <label class="gsel"><span class="gl2">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></label>
     </div>
   </div>
 </header>
@@ -332,7 +334,7 @@ function render(){
   .filter(([,xs])=>xs.length).sort((a,b)=>b[1].length-a[1].length);
  const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><h2>${esc(lbl)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
  const gs=document.getElementById('genre');
- gs.innerHTML=`<option value="">All genres</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
+ gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
  const shown=st.genre?rows.filter(([x])=>x===st.genre):rows;
  document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+(shown.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">No ${esc(st.genre)} titles on the selected services this week.</p>`)+shown.map(([g,xs])=>`<section class="row" aria-label="Top 10 ${esc(g)}"><h2>${esc(g)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('');
  attachArt();
