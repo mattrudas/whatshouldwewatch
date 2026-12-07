@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Whatshouldwewatch.com</title>
+<title>Whatshouldwewatch.tv</title>
 <meta name="description" content="Where to watch it, and what it's about.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -87,9 +87,9 @@ footer p{margin:0}
   <div class="bg" id="bg"></div>
   <nav class="nav">
     <div class="wrap">
-      <a class="brand" href="/" aria-label="Whatshouldwewatch.com home">
+      <a class="brand" href="/" aria-label="Whatshouldwewatch.tv home">
         <svg viewBox="0 0 54 30" aria-hidden="true"><g stroke="#9a9a9a" stroke-width="1"><circle cx="15" cy="15" r="13.5" fill="#d9d9d9"/><circle cx="27" cy="15" r="13.5" fill="#e3e3e3"/><circle cx="39" cy="15" r="13.5" fill="#ededed"/></g></svg>
-        <span>Whatshouldwewatch.com</span>
+        <span>Whatshouldwewatch.tv</span>
       </a>
     </div>
   </nav>
@@ -146,7 +146,7 @@ const TICKET='<svg class="tk" viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 document.documentElement.style.setProperty('--c',svc.c);document.documentElement.style.setProperty('--t',svc.t);
 if(!t){location.replace('/')}
-document.title=t+' — Whatshouldwewatch.com';
+document.title=t+' — Whatshouldwewatch.tv';
 // Back returns to the exact spot on the previous page when they came from this site.
 document.getElementById('back').addEventListener('click',e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}});
 document.getElementById('t').textContent=t;

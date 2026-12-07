@@ -1,4 +1,4 @@
-# Whatshouldwewatch.com
+# Whatshouldwewatch.tv
 
 The top movies and shows on every streaming service, in one place, with real posters and backdrops from TMDB.
 
@@ -43,7 +43,7 @@ If you add the variable after the first deploy, redeploy once so the function pi
 
 ### 4. Connect the domain (optional)
 
-Buy `whatshouldwewatch.com` from any registrar (or through Vercel), then in the Vercel project go to **Settings → Domains**, add it, and follow the DNS instructions it shows.
+Buy `whatshouldwewatch.tv` from any registrar (or through Vercel), then in the Vercel project go to **Settings → Domains**, add it, and follow the DNS instructions it shows.
 
 ### Running it locally
 
