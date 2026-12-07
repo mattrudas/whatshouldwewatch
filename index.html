@@ -279,6 +279,9 @@ header h2{font-size:24px;font-weight:500}
 .gbox{position:relative;display:block}
 .gsel select{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;height:44px;padding:0 38px 0 16px;cursor:pointer}
 .gsel select:hover{border-color:var(--dim)}
+.gsel.on select{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.gsel.on svg{color:var(--inv)}
+.gsel.on .gl2{color:var(--ink)}
 .gsel svg{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .chip-sep{width:1px;align-self:stretch;background:var(--line);margin:4px 4px}
@@ -524,7 +527,7 @@ function render(){
  const TK=TICKET.replace('class="lg tk"','');
  const cineH=st.kind==='tv'||!thOn||!thList.length?'':`<section class="cine" aria-labelledby="cineH"><div class="cine-h"><div><h2 id="cineH">${TK}Now in theaters</h2><p>This weekend's top movies at the box office. Some things are better on the big screen.</p></div><button class="all" type="button" data-only-theaters>See all in theaters</button></div><div class="strip">${thList.slice(0,10).map(t=>{const i=D.theaters.movie.indexOf(t),m=mv(t,'theaters');
   return `<div class="mv ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="backdrop" data-t="${esc(t)}" data-ty="movie"><div class="mv-top"><span class="mv-rk">${i+1}</span>${BO[t]?`<span class="mv-gross">${BO[t]}<span>this weekend</span></span>`:''}</div><div class="mv-bot"><div><a class="t" href="${page(t,'movie','theaters',i+1,'')}"${tgt}>${esc(t)}</a><small>${esc(gOf(t).join(' · '))}</small></div><a class="tix" href="https://www.fandango.com/search?q=${encodeURIComponent(t)}&mode=all" target="_blank" rel="noopener">${TK}Get tickets</a></div></div>`}).join('')}</div></section>`;
- document.getElementById('kind').value=st.kind;
+ document.getElementById('kind').value=st.kind;document.getElementById('kind').closest('.gsel').classList.toggle('on',st.kind!=='all');document.getElementById('genre').closest('.gsel').classList.toggle('on',!!st.genre);
  const stack=st.on.size===order.length?'':`<span class="hlogos" aria-hidden="true">${sel.map(k=>k==='theaters'?`<span class="hl tk">${TK}</span>`:LOGO[k]?`<img class="hl" src="${IMG}w92${LOGO[k]}" alt="">`:`<span class="hl" style="background:${S[k].c};color:${S[k].t}">${esc(S[k].n[0])}</span>`).join('')}</span>`;
  const topLbl=st.on.size===order.length?esc(topT):sel.length===1?`${esc(topT)}${stack}`:`Top 10 across${stack}`;
  const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">See more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:'';
