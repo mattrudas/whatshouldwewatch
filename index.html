@@ -373,6 +373,7 @@ header h2{font-size:24px;font-weight:500}
       <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
       <div class="gsel"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option><option value="sports">Sports</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
       <div class="gsel"><span class="gl2" id="genreL">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="gsel" id="sportG" style="display:none"><span class="gl2" id="sportL">Sport:</span><span class="gbox"><select id="sport"><option value="">All</option><option>Football</option><option>Basketball</option><option>Hockey</option><option>Baseball</option><option>Soccer</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
     </div>
   </div>
 </header>
@@ -540,8 +541,8 @@ const AW=[
 ];
 const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
 const order=['netflix','max','prime','disney','hulu','apple','para','peacock','theaters'];
-const st={on:new Set(order),genre:'',kind:'movie'};
-const loadSt=()=>{try{const s=JSON.parse(localStorage.getItem('stv3')||'null');if(s){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}};loadSt();
+const st={on:new Set(order),genre:'',kind:'movie',sport:''};
+const loadSt=()=>{try{const s=JSON.parse(localStorage.getItem('stv3')||'null');if(s){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(['Football','Basketball','Hockey','Baseball','Soccer'].includes(s.sport))st.sport=s.sport;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}};loadSt();
 // Coming back to a page the browser kept in memory (or filters changed in another tab): pick up the latest filters.
 const resync=()=>{loadSt();const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
 addEventListener('pageshow',e=>{if(e.persisted)resync()});addEventListener('storage',e=>{if(e.key==='stv3')resync()});
@@ -606,6 +607,8 @@ function refine(){const out=document.getElementById('out'),bar=document.querySel
 const descEl=document.querySelector('meta[name=description]'),HOME_DESC=descEl.content;const setDesc=d=>{descEl.content=d};
 // ---- Live sports: games on the tracked services today and the next two days, from /api/sports (ESPN schedules) ----
 let SP=null,spAt=0;
+// Sport filter: each league's sport.
+const SPORT_OF={'NFL':'Football','College Football':'Football','NBA':'Basketball','WNBA':'Basketball','NHL':'Hockey','MLB':'Baseball','MLS':'Soccer','Premier League':'Soccer','Champions League':'Soccer'};
 function loadSports(){spAt=Date.now();return fetch('/api/sports').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{SP=j&&j.games?j:{games:[]};if(st.kind==='sports')render()})}
 setInterval(()=>{if(st.kind==='sports'&&!document.hidden)loadSports()},60000);
 const dayKey=d=>d.toLocaleDateString('en-CA');
@@ -623,17 +626,18 @@ function renderSports(){
  const out=document.getElementById('out');
  if(!SP){out.innerHTML='<p class="spmsg">Loading games…</p>';if(Date.now()-spAt>5000)loadSports();return}
  const every=st.on.size===order.length;
- const gs=SP.games.map(g=>({...g,on:g.on.filter(o=>S[o.k]&&(every||st.on.has(o.k)))})).filter(g=>g.on.length);
+ const sp=document.getElementById('sport');sp.value=st.sport;sp.closest('.gsel').classList.toggle('on',!!st.sport);
+ const gs=SP.games.filter(g=>!st.sport||SPORT_OF[g.lg]===st.sport).map(g=>({...g,on:g.on.filter(o=>S[o.k]&&(every||st.on.has(o.k)))})).filter(g=>g.on.length);
  const today=new Date(),tmw=new Date(Date.now()+864e5),rows=[],by=new Map();
  const live=gs.filter(g=>g.live);if(live.length)rows.push(['Live now',live]);
  for(const g of gs.filter(g=>!g.live)){const d=new Date(g.at),key=dayKey(d);if(!by.has(key))by.set(key,{d,xs:[]});by.get(key).xs.push(g)}
  for(const [key,{d,xs}] of by)rows.push([key===dayKey(today)?'Later today':key===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),xs]);
- out.innerHTML=rows.length?rows.map(([h,xs])=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2></div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No games on ${every?'these services':'the selected services'} in the next few days.</p>`;
+ out.innerHTML=rows.length?rows.map(([h,xs])=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2></div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sport?esc(st.sport.toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
 }
 function render(){
- try{localStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind}))}catch(e){}
+ try{localStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sport:st.sport}))}catch(e){}
  drawChips();drawSrc();
- document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';
+ document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';document.getElementById('sportG').style.display=st.kind==='sports'?'':'none';
  if(st.kind==='sports'){renderSports();return}
  const best=new Map();
  const kinds=st.kind==='all'?['movie','tv']:[st.kind];
@@ -860,6 +864,7 @@ addEventListener('scroll',()=>closeDDs(),{passive:true});
 window.__ddSync=()=>DDS.forEach(d=>d.sync());
 
 document.getElementById('kind').addEventListener('change',e=>{st.kind=e.target.value;refine()});
+document.getElementById('sport').addEventListener('change',e=>{st.sport=e.target.value;refine()});
 const pw=document.getElementById('pwrap'),pc=document.getElementById('chips');
 const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e',pc.scrollLeft+pc.clientWidth>=pc.scrollWidth-2)};
 window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);new ResizeObserver(fades).observe(pc);
@@ -874,7 +879,7 @@ document.getElementById('out').addEventListener('click',listNav);document.getEle
 addEventListener('popstate',e=>{const y=e.state&&e.state.y;vt(()=>{render();scrollTo(0,typeof y==='number'?y:0)})});
 attachArt(slidesEl);
 render();
-enhance(document.getElementById('kind'));enhance(document.getElementById('genre'));
+enhance(document.getElementById('kind'));enhance(document.getElementById('genre'));enhance(document.getElementById('sport'));
 // ---- Live catalog: refreshed daily by /api/catalog (TMDB). Static lists above stay as the fallback. ----
 function applyCatalog(j){
  const seen=new Map();
