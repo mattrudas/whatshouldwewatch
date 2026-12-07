@@ -16,7 +16,7 @@
 
   const css = document.createElement('style');
   css.textContent = `
-.wt-float{position:fixed;right:max(16px,var(--gut,16px));bottom:24px;z-index:20;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px 0 18px;border-radius:999px;border:0;background:#fff;color:#111;font:500 16px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.06);transition:opacity .2s,transform .2s}
+.wt-float{position:fixed;right:max(16px,var(--gut,16px));bottom:24px;z-index:20;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px 0 18px;border-radius:999px;border:0;background:#fff;color:#111;font:500 16px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.06);transition:opacity .2s,transform .2s}
 .wt-float:hover{filter:brightness(.95)}
 .wt-float svg{width:20px;height:20px;flex:none}
 .wt-float.off{opacity:0;transform:translateY(12px);pointer-events:none}
@@ -26,22 +26,22 @@ dialog.wt{border:0;padding:0;border-radius:20px;background:var(--panel);color:va
 dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .wt-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--hov);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .wt-x svg{width:18px;height:18px}
-.wt-b{padding:28px 28px 24px;font:16px/1.5 Inter,system-ui,sans-serif}
+.wt-b{padding:28px 28px 24px;font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif}
 .wt-b h2{font-size:24px;font-weight:500;margin:0 40px 10px 0;line-height:1.15}
 .wt-b p{margin:0 0 16px;color:var(--dim);line-height:1.55}
 .wt-b p b{color:var(--ink);font-weight:500}
 .wt-mins{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 22px}
-.wt-mins button{min-height:44px;min-width:64px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 Inter,system-ui,sans-serif;cursor:pointer;padding:0 16px}
+.wt-mins button{min-height:44px;min-width:64px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;padding:0 16px}
 .wt-mins button[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
 .wt-act{display:flex;gap:10px;flex-wrap:wrap}
-.wt-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.wt-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;text-decoration:none}
 .wt-btn.pri{background:var(--ink);color:var(--inv);border-color:var(--ink)}
 .wt-btn:hover{filter:brightness(1.08)}
 .wt-pick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start;margin:8px 0 22px}
 .wt-pp{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--c)}
 .wt-pp img{width:100%;height:100%;object-fit:cover;display:block}
-.wt-pick strong{display:block;font:500 26px/1.1 Inter,system-ui,sans-serif;margin:12px 0 6px}
-.wt-svc{display:inline-flex;align-items:center;gap:8px;background:rgba(10,10,10,.82);color:#fff;border-radius:999px;padding:5px 14px 5px 5px;font:500 15px/1 Inter,system-ui,sans-serif}
+.wt-pick strong{display:block;font:500 26px/1.1 "Hanken Grotesk",system-ui,sans-serif;margin:12px 0 6px}
+.wt-svc{display:inline-flex;align-items:center;gap:8px;background:rgba(10,10,10,.82);color:#fff;border-radius:999px;padding:5px 14px 5px 5px;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif}
 .wt-svc img,.wt-svc i{width:26px;height:26px;border-radius:50%;display:block;object-fit:cover;background:rgba(255,255,255,.9)}
 @media(max-width:480px){.wt-pick{grid-template-columns:110px minmax(0,1fr)}}`;
   document.head.appendChild(css);
