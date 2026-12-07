@@ -90,6 +90,20 @@ footer p{margin:0}
 @keyframes vtOut{to{opacity:0;transform:scale(.99)}}
 @keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+.more{padding:0 var(--gut) clamp(40px,5vw,64px)}
+.more .in{max-width:var(--max,1600px);margin:0 auto}
+.more h2{margin:0 0 16px}
+.mstrip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,13vw,200px);gap:16px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding-bottom:4px}
+.mstrip::-webkit-scrollbar{display:none}
+.mt{scroll-snap-align:start;text-decoration:none;color:inherit;display:block}
+.mt .ph{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.mt:hover .ph{transform:translateY(-3px)}
+.mt .ph img.pst{width:100%;height:100%;object-fit:cover;display:block}
+.mt .sv{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:4px 10px 4px 4px;border-radius:999px;background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .sv img{width:18px;height:18px;border-radius:50%;flex:none}
+.mt b{display:block;font-weight:500;font-size:15px;margin-top:10px;line-height:1.25}
+.mt small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -128,6 +142,7 @@ footer p{margin:0}
     <aside class="watch" id="watch" aria-labelledby="wh"></aside>
   </div>
 </main>
+<section class="more" id="more" aria-labelledby="mh" hidden><div class="in"><h2 id="mh">More like this</h2><div class="mstrip" id="mstrip"></div></div></section>
 
 <footer>
   <p>Details, posters and service logos: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Free-trial offers change often; check the service's site for current terms.</p>
@@ -182,7 +197,7 @@ function drawWatch(logo){
   <p class="note">${svc.trial?'':`${esc(svc.n)} doesn't offer a free trial right now. `}Continuing opens ${esc(svc.n)}${k==='disney'||k==='mgm'?"'s home page":' with a search for this title'}; you may need to sign in first.</p>`}
 drawWatch();
 
-fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j){LOGOS=j;if(j[k]){drawPill(j[k]);drawWatch(j[k])}}}).catch(()=>{});
+fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j){LOGOS=j;if(window.__moreDraw)window.__moreDraw();if(j[k]){drawPill(j[k]);drawWatch(j[k])}}}).catch(()=>{});
 // Other services carrying this title, from the daily catalog.
 if(k!=='theaters'&&k!=='rent')fetch('/api/catalog').then(r=>r.ok?r.json():null).then(c=>{if(!c||!c.services)return;
  for(const L of Object.values(c.services))for(const x of [...(L.movie||[]),...(L.tv||[])])
@@ -190,6 +205,15 @@ if(k!=='theaters'&&k!=='rent')fetch('/api/catalog').then(r=>r.ok?r.json():null).
 
 const img=(box,src,cls)=>{const i=new Image();i.alt='';i.decoding='async';if(cls)i.className=cls;i.onload=()=>i.classList.add('on');i.src=src;box.appendChild(i)};
 const tid=/^(movie|tv)\/\d{1,9}$/.test(P.get('id')||'')?P.get('id'):'';
+
+// More like this: TMDB recommendations, limited to titles you can stream on a tracked service.
+fetch('/api/similar?'+(tid?'id='+encodeURIComponent(tid):'q='+q+'&type='+ty)).then(r=>r.ok?r.json():null).then(j=>{
+ if(!j||!j.recs)return;
+ const xs=j.recs.filter(x=>x.on&&x.on.length&&x.poster&&x.t!==t).slice(0,12);if(xs.length<3)return;
+ const href=x=>'/title?'+new URLSearchParams(Object.fromEntries(Object.entries({t:x.t,ty:x.ty,s:x.on[0],y:x.y||'',id:x.id}).filter(([,v])=>v)));
+ const draw=()=>{document.getElementById('mstrip').innerHTML=xs.map(x=>{const s=S[x.on[0]],lg=LOGOS[x.on[0]];return `<a class="mt" href="${href(x)}"><div class="ph"><img class="pst" src="${IMG}w342${x.poster}" alt="" loading="lazy"><span class="sv">${lg?`<img src="${IMG}w92${lg}" alt="">`:''}${esc(s.n)}</span></div><b>${esc(x.t)}</b><small>${[x.y,x.ty==='tv'?'Series':''].filter(Boolean).join(' · ')}</small></a>`}).join('')};
+ draw();document.getElementById('more').hidden=false;window.__moreDraw=draw;
+}).catch(()=>{});
 const qs=tid?new URLSearchParams({id:tid,full:'1'}):new URLSearchParams({title:t,type:ty,full:'1'});if(!tid&&y)qs.set('year',y);
 fetch('/api/tmdb?'+qs).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
  const ov=document.getElementById('ov');

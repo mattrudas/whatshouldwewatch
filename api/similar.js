@@ -1,6 +1,6 @@
 // "Something like X": find the title someone mentions, then TMDB's recommendations for it,
 // with the tracked US streaming services each recommendation is on.
-// GET /api/similar?q=Magnolia[&type=movie|tv]
+// GET /api/similar?q=Magnolia[&type=movie|tv]   or   /api/similar?id=movie/123 (exact title)
 
 import { SERVICES, genresOf, tmdb, providerIds } from './_shared.js';
 
@@ -23,10 +23,13 @@ export default async function handler(req, res) {
   const u = new URL(req.url, 'http://localhost');
   const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
   const type = ['movie', 'tv'].includes(u.searchParams.get('type')) ? u.searchParams.get('type') : '';
-  if (q.length < 2) { res.status(400).json({ error: 'q is required' }); return }
+  const idm = /^(movie|tv)\/(\d{1,9})$/.exec(u.searchParams.get('id') || '');
+  if (!idm && q.length < 2) { res.status(400).json({ error: 'q or id is required' }); return }
 
   try {
-    const src = await findTitle(q, type, token);
+    const src = idm
+      ? await tmdb(`/${idm[1]}/${idm[2]}?language=en-US`, token).then(x => ({ ...x, media_type: idm[1] })).catch(() => null)
+      : await findTitle(q, type, token);
     if (!src) {
       res.setHeader('Cache-Control', 'public, s-maxage=86400');
       res.status(200).json({ source: null, recs: [] });
