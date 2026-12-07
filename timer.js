@@ -56,9 +56,9 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
   document.body.append(fBtn, dlg);
   const body = dlg.querySelector('#wtBody'), fLbl = fBtn.querySelector('span');
 
-  // The home page's nav button, if there is one. A running timer floats once it scrolls away.
+  // The home page's nav button, if there is one. It starts a timer; once one is running, the
+  // countdown lives only in the floating pill (bottom right) and the nav button steps aside.
   const navBtn = document.getElementById('openTimer'), navLbl = document.getElementById('timerLabel');
-  if (navBtn) new IntersectionObserver(([e]) => fBtn.classList.toggle('off', e.isIntersecting)).observe(navBtn);
 
   let end = +ls.get(KEY) || 0, mins = 10, iv = null, logos = null;
 
@@ -81,7 +81,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
     const sub = !navBtn || document.body.classList.contains('listmode');
     // The floating pill only appears while a timer is running.
     fBtn.style.display = on ? '' : 'none';
-    if (navBtn) navBtn.style.display = sub && !on ? 'none' : '';
+    if (navBtn) navBtn.style.display = sub || on ? 'none' : '';
     const el = body.querySelector('#wtLeft'); if (el && on) el.textContent = fmt(left);
   }
   function tick() {
