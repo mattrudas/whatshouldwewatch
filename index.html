@@ -56,13 +56,14 @@ button,input{font:inherit;color:inherit}
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,20vw,272px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(var(--gut),(100% - var(--max))/2);padding:0 max(var(--gut),(100% - var(--max))/2) 8px;scrollbar-width:none;-ms-overflow-style:none}
 .strip::-webkit-scrollbar{display:none}
 .bar-f .chip,.seg2 button,.gsel select{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
-#out{transition:opacity .15s ease}
+#out{transition:opacity .32s cubic-bezier(.4,0,.2,1);overflow-anchor:none}
 #out.leaving{opacity:0}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-#out.entering>section{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
-#out.entering>section:nth-child(2){animation-delay:.05s}#out.entering>section:nth-child(3){animation-delay:.1s}#out.entering>section:nth-child(n+4){animation-delay:.15s}
-#out.entering .strip>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
-#out.entering .strip>*:nth-child(1){animation-delay:0.060s}#out.entering .strip>*:nth-child(2){animation-delay:0.095s}#out.entering .strip>*:nth-child(3){animation-delay:0.130s}#out.entering .strip>*:nth-child(4){animation-delay:0.165s}#out.entering .strip>*:nth-child(5){animation-delay:0.200s}#out.entering .strip>*:nth-child(6){animation-delay:0.235s}#out.entering .strip>*:nth-child(7){animation-delay:0.270s}#out.entering .strip>*:nth-child(8){animation-delay:0.305s}#out.entering .strip>*:nth-child(9){animation-delay:0.340s}#out.entering .strip>*:nth-child(10){animation-delay:0.375s}
+#out.sizing{overflow:hidden;transition:opacity .32s cubic-bezier(.4,0,.2,1),height .6s cubic-bezier(.25,.8,.25,1)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#out.entering>section{animation:rise .8s cubic-bezier(.22,.8,.3,1) both}
+#out.entering>section:nth-child(2){animation-delay:.08s}#out.entering>section:nth-child(3){animation-delay:.16s}#out.entering>section:nth-child(n+4){animation-delay:.22s}
+#out.entering .strip>*{animation:rise .8s cubic-bezier(.22,.8,.3,1) both}
+#out.entering .strip>*:nth-child(1){animation-delay:0.10s}#out.entering .strip>*:nth-child(2){animation-delay:0.15s}#out.entering .strip>*:nth-child(3){animation-delay:0.20s}#out.entering .strip>*:nth-child(4){animation-delay:0.25s}#out.entering .strip>*:nth-child(5){animation-delay:0.30s}#out.entering .strip>*:nth-child(6){animation-delay:0.35s}#out.entering .strip>*:nth-child(7){animation-delay:0.40s}#out.entering .strip>*:nth-child(8){animation-delay:0.45s}#out.entering .strip>*:nth-child(9){animation-delay:0.50s}#out.entering .strip>*:nth-child(10){animation-delay:0.55s}
 .row{margin-top:clamp(40px,5vw,64px)}
 .cine{margin-top:clamp(40px,5vw,64px);padding:clamp(40px,5vw,60px) 0 clamp(44px,5.5vw,64px);background:#0d0c0b;color:#fff;position:relative}
 .cine::before{content:'';position:absolute;left:0;right:0;top:14px;height:6px;background:radial-gradient(circle,#F2B705 0 2.5px,transparent 3px) 0 0/22px 6px repeat-x;opacity:.85}
@@ -460,9 +461,13 @@ function refine(){const out=document.getElementById('out'),bar=document.querySel
  if(calm.matches){render();return}
  const barY=bar.getBoundingClientRect().top+scrollY-16;
  if(scrollY>barY+40)scrollTo({top:barY,behavior:'smooth'});
- out.classList.remove('entering');out.classList.add('leaving');
- setTimeout(()=>{if(tok!==refTok)return;render();out.classList.remove('leaving');void out.offsetWidth;out.classList.add('entering');
-  setTimeout(()=>{if(tok===refTok)out.classList.remove('entering')},1100)},150)}
+ out.classList.remove('entering');out.style.height=out.offsetHeight+'px';out.classList.add('sizing','leaving');
+ setTimeout(()=>{if(tok!==refTok)return;
+  const from=out.offsetHeight;out.style.height='auto';render();const to=out.scrollHeight;
+  out.style.height=from+'px';void out.offsetWidth;out.style.height=to+'px';
+  out.classList.remove('leaving');out.classList.add('entering');
+  setTimeout(()=>{if(tok!==refTok)return;out.classList.remove('sizing');out.style.height=''},650);
+  setTimeout(()=>{if(tok===refTok)out.classList.remove('entering')},1700)},330)}
 function render(){
  try{localStorage.setItem('stv2',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind}))}catch(e){}
  drawChips();drawSrc();
