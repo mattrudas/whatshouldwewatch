@@ -55,7 +55,7 @@ button,input{font:inherit;color:inherit}
 .trend p{color:var(--dim);margin:0 0 14px;font-size:14px}
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,20vw,272px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(var(--gut),(100% - var(--max))/2);padding:0 max(var(--gut),(100% - var(--max))/2) 8px;scrollbar-width:none;-ms-overflow-style:none}
 .strip::-webkit-scrollbar{display:none}
-.bar-f .chip,.seg2 button,.gsel select{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
+.bar-f .chip,.gsel select{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
 #out{transition:opacity .32s cubic-bezier(.4,0,.2,1);overflow-anchor:none}
 #out.leaving{opacity:0}
 #out.sizing{overflow:hidden;transition:opacity .32s cubic-bezier(.4,0,.2,1),height .6s cubic-bezier(.25,.8,.25,1)}
@@ -259,7 +259,7 @@ header h2{font-size:24px;font-weight:500}
     <div class="bar-f">
       <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
       <div class="thslot" id="thSlot"></div>
-      <div class="seg2" role="group" aria-label="Type"><button type="button" data-kind="all">All</button><button type="button" data-kind="movie">Movies</button><button type="button" data-kind="tv">Shows</button></div>
+      <label class="gsel"><span class="gl2">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></label>
       <label class="gsel"><span class="gl2">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></label>
     </div>
   </div>
@@ -487,7 +487,7 @@ function render(){
  const TK=TICKET.replace('class="lg tk"','');
  const cineH=st.kind==='tv'||!thOn||!thList.length?'':`<section class="cine" aria-labelledby="cineH"><div class="cine-h"><div><h2 id="cineH">${TK}Now in theaters</h2><p>This weekend's top movies at the box office. Some things are better on the big screen.</p></div><button class="all" type="button" data-only-theaters>See all in theaters</button></div><div class="strip">${thList.slice(0,10).map(t=>{const i=D.theaters.movie.indexOf(t),m=mv(t,'theaters');
   return `<div class="mv ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="backdrop" data-t="${esc(t)}" data-ty="movie"><div class="mv-top"><span class="mv-rk">${i+1}</span>${BO[t]?`<span class="mv-gross">${BO[t]}<span>this weekend</span></span>`:''}</div><div class="mv-bot"><div><a class="t" href="${page(t,'movie','theaters',i+1,'')}"${tgt}>${esc(t)}</a><small>${esc(gOf(t).join(' · '))}</small></div><a class="tix" href="https://www.fandango.com/search?q=${encodeURIComponent(t)}&mode=all" target="_blank" rel="noopener">${TK}Get tickets</a></div></div>`}).join('')}</div></section>`;
- document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind));
+ document.getElementById('kind').value=st.kind;
  const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><h2>${esc(lbl)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
  const gs=document.getElementById('genre');
  gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
@@ -611,7 +611,7 @@ window.WSWW_POOL=()=>{const sel=order.filter(k=>k!=='theaters'&&(st.on.size===or
  AW.forEach(a=>{if(sel.includes(a.k)&&(!st.genre||gOf(a.t).includes(st.genre)))add(a.t,a.k)});
  if(!out.length)order.filter(k=>k!=='theaters').forEach(k=>(D[k].movie||[]).forEach(t=>add(t,k)));return out};
 document.getElementById('out').addEventListener('click',e=>{if(e.target.closest('[data-only-theaters]')){st.on=new Set(['theaters']);refine()}});
-document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{if(st.kind!==b.dataset.kind){st.kind=b.dataset.kind;refine()}});
+document.getElementById('kind').addEventListener('change',e=>{st.kind=e.target.value;refine()});
 const pw=document.getElementById('pwrap'),pc=document.getElementById('chips');
 const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e',pc.scrollLeft+pc.clientWidth>=pc.scrollWidth-2)};
 window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);new ResizeObserver(fades).observe(pc);
