@@ -424,7 +424,8 @@ try{const s=JSON.parse(localStorage.getItem('stv3')||'null');if(s){if(GN.include
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jw=t=>'https://www.justwatch.com/us/search?q='+encodeURIComponent(t);
 const SUB=!/claude/i.test(location.hostname)&&location.protocol.startsWith('http');
-const page=(t,ty,k,r,g)=>SUB?'/title?'+new URLSearchParams(Object.fromEntries(Object.entries({t,ty,s:k,r:r||'',g:g||'',y:YEAR[t]||''}).filter(([,v])=>v!==''))):jw(t);
+const IDS={},ON={};let LIVE=null;
+const page=(t,ty,k,r,g)=>SUB?'/title?'+new URLSearchParams(Object.fromEntries(Object.entries({t,ty,s:k,r:r||'',g:g||'',y:YEAR[t]||'',id:IDS[t]||''}).filter(([,v])=>v!==''))):jw(t);
 const tgt=SUB?'':' target="_blank" rel="noopener"';
 const vars=k=>`--c:${S[k].c};--t:${S[k].t};--cc:${S[k].cc}`+(S[k].bd?`;background:${S[k].bd.replace('90deg','135deg')}`:'');
 const bg=k=>S[k].bd?`background:${S[k].c};box-shadow:inset 0 -5px 0 0 #f7b500,inset 0 -10px 0 0 #ef3e36`:'';
@@ -432,7 +433,7 @@ const bg=k=>S[k].bd?`background:${S[k].c};box-shadow:inset 0 -5px 0 0 #f7b500,in
 const svIco=k=>k==='theaters'?'<svg class="svi tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>':typeof LOGO!=='undefined'&&LOGO[k]?`<img class="svi" src="${IMG}w92${LOGO[k]}" alt="">`:'';
 const tile=([t,k,ty,i,g])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};${k==='peacock'?'background:#000;border:3px solid transparent;background-image:linear-gradient(#000,#000),'+S.peacock.bd+';background-origin:border-box;background-clip:padding-box,border-box':''}" href="${page(t,ty==='Movie'?'movie':'tv',k,i+1,g)}"${tgt}><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div><div class="ty">${ty==='Movie'?'Movie':'Show'}</div><div class="sv">${svIco(k)}${S[k].n}</div></div></a>`};
 
-function drawSrc(){document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
+function drawSrc(){if(LIVE){document.getElementById('src').innerHTML=`<li><strong>Streaming lists</strong> — the most popular titles on each service in the US, from TMDB's popularity ranking. Refreshed daily; last updated ${esc(new Date(LIVE).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.</li><li><strong>Top 10 across all services</strong> — TMDB's trending this week, limited to titles on these services</li><li><strong>In theaters</strong> — TMDB's now playing list for the US${Object.keys(BO).some(t=>D.theaters.movie.includes(t))?'; weekend grosses are studio estimates via Comscore/Rentrak (AP), Dec 4–6':''}</li><li><strong>Genres</strong> — from TMDB, plus a Holiday tag for Christmas titles</li><li><strong>Awards season and the hero</strong> — picked by hand from awards news and each service's biggest new arrival</li>`;return}document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
 
 const chips=document.getElementById('chips');
 const IMG='https://image.tmdb.org/t/p/';
@@ -554,9 +555,10 @@ addEventListener('resize',()=>slidesEl.scrollTo({left:cur*slidesEl.clientWidth})
 setCur(0);
 
 // ---- Search ----
-const IDX=(()=>{const m=new Map();const add=(t,k,ty,r)=>{const key=t+'|'+k,o=m.get(key);if(!o||r<o.r)m.set(key,{t,k,ty,r})};
+const buildIdx=()=>{const m=new Map();const add=(t,k,ty,r)=>{const key=t+'|'+k,o=m.get(key);if(!o||r<o.r)m.set(key,{t,k,ty,r})};
  order.forEach(k=>['movie','tv'].forEach(kd=>(D[k][kd]||[]).forEach((t,i)=>add(t,k,kd,i))));
- X.forEach(([t,k,ty],i)=>add(t,k,ty==='Movie'?'movie':'tv',i));AW.forEach(a=>add(a.t,a.k,'movie',3));return[...m.values()]})();
+ X.forEach(([t,k,ty],i)=>add(t,k,ty==='Movie'?'movie':'tv',i));AW.forEach(a=>add(a.t,a.k,'movie',3));return[...m.values()]};
+let IDX=buildIdx();
 const sDlg=document.getElementById('searchDlg'),sq=document.getElementById('sq'),sres=document.getElementById('sres');
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 // ---- Plain-English search: read the request for service, type, genre and mood, then rank ----
@@ -632,6 +634,22 @@ window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEvent
 document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;refine()});
 attachArt(slidesEl);
 render();
+// ---- Live catalog: refreshed daily by /api/catalog (TMDB). Static lists above stay as the fallback. ----
+function applyCatalog(j){
+ const seen=new Map();
+ const take=x=>{G[x.t]=x.g&&x.g.length?x.g:(G[x.t]||[]);if(x.y)YEAR[x.t]=x.y;IDS[x.t]=x.id;ON[x.t]=x.on||[];
+  if(x.poster||x.backdrop)ART.set(x.ty+'|'+x.t,Promise.resolve({id:x.id,title:x.t,poster:x.poster,backdrop:x.backdrop}));seen.set(x.id,x);return x.t};
+ order.filter(k=>k!=='theaters').forEach(k=>{const L=j.services[k];if(!L)return;D[k]={movie:(L.movie||[]).map(take),tv:(L.tv||[]).map(take)}});
+ if(j.theaters&&j.theaters.length)D.theaters={movie:j.theaters.map(x=>take({...x,on:['theaters']})),movieLabel:'Now playing'};
+ const svcOf=id=>{const x=seen.get(id);if(!x)return null;const k=order.find(k=>k!=='theaters'&&(D[k][x.ty]||[]).includes(x.t));return k||(x.on||[])[0]};
+ const byPop=ty=>[...seen.values()].filter(x=>x.ty===ty&&!(x.on||[]).includes('theaters')&&(x.on||[]).length).sort((a,b)=>b.pop-a.pop).map(x=>x.id);
+ const top=ty=>{const ids=[...new Set([...(j.trending&&j.trending[ty]||[]),...byPop(ty)])];return ids.map(id=>{const x=seen.get(id),k=svcOf(id);return x&&k?[x.t,k,ty==='movie'?'Movie':'Series']:null}).filter(Boolean).slice(0,10)};
+ const m=top('movie'),t=top('tv');
+ XM.length=0;m.forEach(r=>XM.push(r));XT.length=0;t.forEach(r=>XT.push(r));
+ X.length=0;for(let i=0;X.length<10&&(i<m.length||i<t.length);i++){if(m[i])X.push(m[i]);if(t[i]&&X.length<10)X.push(t[i])}
+ Object.keys(S).forEach(k=>{if(k!=='theaters'&&BASE[k]){S[k].scope=BASE[k].scope='US · most popular now';S[k].src=BASE[k].src='TMDB'}});
+ IDX=buildIdx();LIVE=j.updated||new Date().toISOString();render()}
+if(SUB)fetch('/api/catalog').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.services)applyCatalog(j)}).catch(()=>{});
 fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render();document.querySelectorAll('.slide .pill[data-k]').forEach(p=>{const l=LOGO[p.dataset.k],i=p.querySelector('i');if(l&&i){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='plogo';i.replaceWith(im)}})}}).catch(()=>{});
 }
 </script>

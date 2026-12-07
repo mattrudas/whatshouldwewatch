@@ -69,6 +69,9 @@ h2{font-size:20px;margin-bottom:12px}
 .opt.go{background:var(--c);color:var(--t);border-color:var(--c)}
 .opt.go small{color:inherit;opacity:.85}
 .opt.go:hover{filter:brightness(1.08)}
+.also{font-size:14px;font-weight:500;color:var(--dim);margin:18px 0 0}
+.opt.al{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.opt.al img{width:32px;height:32px;border-radius:8px}
 .note{font-size:12px;color:var(--dim);margin:14px 0 0}
 
 footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}
@@ -150,6 +153,7 @@ const drawPill=logo=>{pill.innerHTML=(k==='theaters'?TICKET:logo?`<img src="${IM
 if(k==='peacock')pill.style.boxShadow='inset 0 0 0 2px #f7b500';
 document.getElementById('rank').textContent=k==='rent'?'':r?(k==='theaters'?`#${r} at the box office this weekend`:`#${r} on ${svc.n}${g?' in '+g:''}`):'';
 
+let ALSO=[],LOGOS={};
 function drawWatch(logo){
  const w=document.getElementById('watch');const head=`<h2 id="wh">${k==='theaters'?'':logo?`<img src="${IMG}w92${logo}" alt="">`:''}${k==='theaters'?'Watch it in theaters':'Watch on '+esc(svc.n)}</h2>`;
  if(k==='rent'){w.innerHTML=`<h2 id="wh">Rent or buy it</h2><p class="muted" style="margin:0">Not on a subscription service yet. You can rent or buy it digitally.</p>
@@ -162,13 +166,19 @@ function drawWatch(logo){
  w.innerHTML=head+`<a class="opt go" href="${svc.go(q)}" target="_blank" rel="noopener"><b>I have ${esc(svc.n)}</b><small>Continue to ${esc(svc.n)}</small></a>
   <a class="opt" href="${svc.join}" target="_blank" rel="noopener"><b>Make an account</b><small>See plans and sign up for ${esc(svc.n)}</small></a>
   ${svc.trial?`<a class="opt" href="${svc.trial[0]}" target="_blank" rel="noopener"><b>Get a free trial</b><small>${esc(svc.trial[1])}</small></a>`:''}
+  ${ALSO.length?`<h3 class="also">Also streaming on</h3>${ALSO.map(a=>`<a class="opt al" href="${S[a].go(q)}" target="_blank" rel="noopener">${LOGOS[a]?`<img src="${IMG}w92${LOGOS[a]}" alt="">`:''}<span><b>${esc(S[a].n)}</b><small>Continue to ${esc(S[a].n)}</small></span></a>`).join('')}`:''}
   <p class="note">${svc.trial?'':`${esc(svc.n)} doesn't offer a free trial right now. `}Continuing opens ${esc(svc.n)}${k==='disney'||k==='mgm'?"'s home page":' with a search for this title'}; you may need to sign in first.</p>`}
 drawWatch();
 
-fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&j[k]){drawPill(j[k]);drawWatch(j[k])}}).catch(()=>{});
+fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j){LOGOS=j;if(j[k]){drawPill(j[k]);drawWatch(j[k])}}}).catch(()=>{});
+// Other services carrying this title, from the daily catalog.
+if(k!=='theaters'&&k!=='rent')fetch('/api/catalog').then(r=>r.ok?r.json():null).then(c=>{if(!c||!c.services)return;
+ for(const L of Object.values(c.services))for(const x of [...(L.movie||[]),...(L.tv||[])])
+  if((tid&&x.id===tid)||(!tid&&x.t===t&&x.ty===ty)){ALSO=(x.on||[]).filter(a=>a!==k&&S[a]);drawWatch(LOGOS[k]);return}}).catch(()=>{});
 
 const img=(box,src,cls)=>{const i=new Image();i.alt='';i.decoding='async';if(cls)i.className=cls;i.onload=()=>i.classList.add('on');i.src=src;box.appendChild(i)};
-const qs=new URLSearchParams({title:t,type:ty,full:'1'});if(y)qs.set('year',y);
+const tid=/^(movie|tv)\/\d{1,9}$/.test(P.get('id')||'')?P.get('id'):'';
+const qs=tid?new URLSearchParams({id:tid,full:'1'}):new URLSearchParams({title:t,type:ty,full:'1'});if(!tid&&y)qs.set('year',y);
 fetch('/api/tmdb?'+qs).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
  const ov=document.getElementById('ov');
  if(!d||!d.id){ov.innerHTML='<p class="muted">We couldn’t find more details for this title.</p>';return}

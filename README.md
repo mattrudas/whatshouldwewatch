@@ -67,3 +67,7 @@ The chart data lives in `index.html` (`D` for each service's lists, `X`, `XM` an
 
 - The footer credits TMDB as their terms require. TMDB also asks sites to show their logo; download an approved one from https://www.themoviedb.org/about/logos-attribution and add it next to the credit.
 - TMDB's free API is for **non-commercial** use. If the site ever runs ads, takes payment, or becomes part of a business, you'll need TMDB's commercial license first: https://www.themoviedb.org/api-terms-of-use
+
+## Daily refresh
+
+`/api/catalog` pulls the most popular titles on each service, movies now in theaters and this week's trending titles from TMDB. Vercel caches the result for 24 hours, and a daily cron job (`vercel.json`, 12:07 UTC) calls it each morning. The home page loads it on every visit and falls back to the hand-entered lists in `index.html` if it fails. Awards season and the hero slides are still edited by hand.

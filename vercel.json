@@ -1,1 +1,4 @@
-{"cleanUrls":true}
+{
+  "cleanUrls": true,
+  "crons": [{ "path": "/api/catalog", "schedule": "7 12 * * *" }]
+}
