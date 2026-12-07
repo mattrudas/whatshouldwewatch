@@ -266,8 +266,8 @@ header h2{font-size:24px;font-weight:500}
 #q{flex:1 1 220px;max-width:340px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 18px;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--c);background:var(--c);color:var(--t);border-radius:999px;padding:0 16px;height:44px;cursor:pointer;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.01em;transition:opacity .15s}
-.chip[aria-pressed=true]:not(.th-chip){background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
-.chip[aria-pressed=true]:not(.th-chip):hover{filter:brightness(1.06)}
+.chip[aria-pressed=true]{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
+.chip[aria-pressed=true]:hover{filter:brightness(1.06)}
 .chip[aria-pressed=false]{background:transparent;color:var(--dim);border-color:var(--line)}
 .chip[aria-pressed=false]:hover{color:var(--ink);border-color:var(--dim)}
 .chip.all{--c:var(--ink);--t:var(--inv)}
@@ -287,7 +287,6 @@ header h2{font-size:24px;font-weight:500}
 .pwrap::after{right:-2px;background:linear-gradient(270deg,var(--bg) 0,color-mix(in srgb,var(--bg) 85%,transparent) 30%,color-mix(in srgb,var(--bg) 40%,transparent) 65%,transparent)}
 .pwrap.l::before{opacity:1}
 .pwrap.e::after{opacity:0}
-.thslot{flex:none;display:flex}
 .seg2{flex:none;display:inline-flex;align-items:center;height:44px;box-sizing:border-box;border:2px solid var(--line);border-radius:999px;padding:2px;background:var(--panel)}
 .seg2 button{border:0;background:none;height:36px;padding:0 14px;border-radius:999px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--dim);cursor:pointer}
 .seg2 button:hover{color:var(--ink)}
@@ -329,7 +328,6 @@ header h2{font-size:24px;font-weight:500}
   <div class="wrap">
     <div class="bar-f">
       <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
-      <div class="thslot" id="thSlot"></div>
       <div class="gsel"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
       <div class="gsel"><span class="gl2" id="genreL">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
     </div>
@@ -509,11 +507,8 @@ const TICKET='<svg class="lg tk" viewBox="0 0 24 24" fill="none" stroke="current
 let LOGO={};
 function drawChips(){requestAnimationFrame(()=>window.__fades&&window.__fades());const all=st.on.size===order.length,on=k=>!all&&st.on.has(k);
  const pill=k=>`<button class="chip${k==='theaters'?' th-chip':''}" style="--c:${S[k].c};--t:${S[k].t};" aria-pressed="${on(k)}" data-s="${k}"${on(k)?` aria-label="${S[k].n}, selected. Remove filter"`:''}>${k==='theaters'?TICKET:LOGO[k]?`<img class="lg" src="${IMG}w92${LOGO[k]}" alt="">`:''}${S[k].n}${on(k)?X_ICON:''}</button>`;
- chips.innerHTML=`<button class="chip all" aria-pressed="${all}" data-s="*">All</button>`+order.filter(k=>k!=='theaters').map(pill).join('');document.getElementById('thSlot').innerHTML=pill('theaters')}
+ chips.innerHTML=`<button class="chip all" aria-pressed="${all}" data-s="*">All</button>`+pill('theaters')+order.filter(k=>k!=='theaters').map(pill).join('')}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
- if(k==='*'){st.on=new Set(order)}else if(st.on.size===order.length){st.on=new Set([k])}else{st.on.has(k)?st.on.delete(k):st.on.add(k);if(!st.on.size)st.on=new Set(order)}
- refine()});
-document.getElementById('thSlot').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
  if(k==='*'){st.on=new Set(order)}else if(st.on.size===order.length){st.on=new Set([k])}else{st.on.has(k)?st.on.delete(k):st.on.add(k);if(!st.on.size)st.on=new Set(order)}
  refine()});
 
