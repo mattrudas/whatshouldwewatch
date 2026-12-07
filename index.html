@@ -108,6 +108,10 @@ button,input{font:inherit;color:inherit}
 .ncta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:0;background:#fff;color:#111;font:500 15px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .ncta:hover{background:#e9e9e9}
 .ncta svg{width:18px;height:18px;flex:none}
+.ncta.float{position:fixed;right:max(16px,var(--gut));bottom:24px;z-index:20;min-height:52px;padding:0 22px 0 18px;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 1px rgba(0,0,0,.06);transition:opacity .2s,transform .2s}
+.ncta.float[hidden]{display:inline-flex;opacity:0;transform:translateY(12px);pointer-events:none}
+.ncta.float svg{width:20px;height:20px}
+:root.lt .ncta.float:not(.running){background:#111318;color:#fff}
 .ncta.running{background:#F2B705;color:#141006;font-variant-numeric:tabular-nums}
 @media(max-width:860px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.brand span{display:none}.nsearch kbd{display:none}}
 @media(max-width:520px){.ncta span{display:none}.ncta{padding:0 13px}}
@@ -265,6 +269,7 @@ footer .tmdb{margin-top:14px}
   </div>
 </footer>
 
+<button class="ncta float" id="floatTimer" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="floatLabel">Start a timer</span></button>
 <dialog class="md" id="searchDlg" aria-label="Search">
   <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" placeholder="Search movies and shows" aria-label="Search movies and shows" autocomplete="off"></div>
   <button class="md-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -498,7 +503,8 @@ function moviePool(){const sel=order.filter(k=>k!=='theaters'&&(st.on.size===ord
  sel.forEach(k=>(D[k].movie||[]).forEach(t=>{if(!st.genre||gOf(t).includes(st.genre))pool.push({t,k})}));
  AW.forEach(a=>{if(a.k!=='theaters'&&a.k!=='rent'&&sel.includes(a.k))pool.push({t:a.t,k:a.k})});
  if(!pool.length)order.filter(k=>k!=='theaters').forEach(k=>(D[k].movie||[]).forEach(t=>pool.push({t,k})));return pool}
-function tick(){const left=tEnd-Date.now();if(tEnd&&left>0){tBtn.classList.add('running');tLbl.textContent=fmt(left)+' left'}else{clearInterval(tTick);tTick=null;tBtn.classList.remove('running');tLbl.textContent='Start a timer';if(tEnd){tEnd=0;try{localStorage.removeItem('wsww-timer')}catch(e){}showPick()}}}
+const fBtn=document.getElementById('floatTimer'),fLbl=document.getElementById('floatLabel');
+function tick(){const left=tEnd-Date.now();if(tEnd&&left>0){tBtn.classList.add('running');fBtn.classList.add('running');tLbl.textContent=fLbl.textContent=fmt(left)+' left'}else{clearInterval(tTick);tTick=null;tBtn.classList.remove('running');fBtn.classList.remove('running');tLbl.textContent=fLbl.textContent='Start a timer';if(tEnd){tEnd=0;try{localStorage.removeItem('wsww-timer')}catch(e){}showPick()}}}
 function startTimer(min){tEnd=Date.now()+min*60000;try{localStorage.setItem('wsww-timer',tEnd)}catch(e){}clearInterval(tTick);tTick=setInterval(tick,1000);tick();tDlg.close()}
 function intro(){tBody.innerHTML=`<h2 id="timerH">Set a time limit</h2><p>Scrolling for something to watch can eat a whole evening. Pick how long you want to browse. When the timer runs out, we'll stop the search and pick a movie for you at random from the services you've selected.</p>
  <div class="tmins" role="group" aria-label="Timer length">${[2,5,10,15,20].map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===tMin}">${m} min</button>`).join('')}</div>
@@ -509,7 +515,8 @@ function showPick(early){const pool=moviePool(),o=pool[Math.floor(Math.random()*
  tBody.innerHTML=`<h2 id="timerH">${early?'Your pick':"Time's up. You're watching:"}</h2><div class="pick"><div data-art="poster" data-t="${esc(o.t)}" data-ty="movie" class="pp ${m.c}" style="${m.s};background:${B.c}"></div><div><span class="aw-svc" style="--c:${B.c};--t:${B.t}">${badge}${esc(B.n)}</span><strong>${esc(o.t)}</strong><p style="margin:0">Movie${gOf(o.t)[0]?' · '+esc(gOf(o.t).join(', ')):''}</p></div></div>
  <div class="tact"><a class="btn pri" href="${page(o.t,'movie',o.k,0,'')}"${tgt}>Watch on ${esc(B.n)}</a><button class="btn" type="button" id="tAgain">Pick again</button></div>`;
  if(!tDlg.open)tDlg.showModal();attachArt(tBody);tBody.querySelectorAll('[data-art]').forEach(paint)}
-tBtn.onclick=()=>{tEnd>Date.now()?running():intro();tDlg.showModal()};
+tBtn.onclick=fBtn.onclick=()=>{tEnd>Date.now()?running():intro();tDlg.showModal()};
+new IntersectionObserver(([en])=>{fBtn.hidden=en.isIntersecting}).observe(tBtn);
 tBody.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.m){tMin=+b.dataset.m;intro()}else if(b.id==='tGo')startTimer(tMin);else if(b.id==='tNow'||b.id==='tAgain'){if(tEnd){tEnd=0;try{localStorage.removeItem('wsww-timer')}catch(e){}tick()}showPick(true)}
  else if(b.id==='tStop'){tEnd=0;try{localStorage.removeItem('wsww-timer')}catch(e){}tick();tDlg.close()}});
