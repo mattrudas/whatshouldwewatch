@@ -1,18 +1,17 @@
-// /sitemap.xml -> home, the "See more" list pages, and a title page for everything in today's catalog.
-const GENRES = ['Action', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Family & Animation', 'Holiday', 'Horror', 'Reality & Game', 'Romance', 'Sci-Fi & Fantasy', 'Thriller'];
+// /sitemap.xml -> home and one title page for everything in today's catalog.
+// The "See more" list pages (/?list=…) are left out: they share index.html, whose canonical is the home page.
 const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export default async function handler(req, res) {
   const base = 'https://www.whatshouldwewatch.tv';
-  const urls = [`${base}/`, `${base}/?list=top`, ...GENRES.map(g => `${base}/?list=${encodeURIComponent(g)}`)];
+  const urls = [`${base}/`];
   try {
     const r = await fetch(`${base}/api/catalog`);
     const j = r.ok ? await r.json() : null;
     const seen = new Set();
     for (const [k, L] of Object.entries((j && j.services) || {})) for (const ty of ['movie', 'tv']) for (const x of L[ty] || []) {
       if (seen.has(x.id)) continue; seen.add(x.id);
-      const q = new URLSearchParams({ t: x.t, ty: x.ty, s: k, id: x.id });
-      urls.push(`${base}/title?${q}`);
+      urls.push(`${base}/title?id=${x.id}`); // the same one-URL-per-title form as the page's canonical
     }
   } catch (e) { /* fall back to the fixed pages */ }
   const day = new Date().toISOString().slice(0, 10);
