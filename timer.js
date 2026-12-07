@@ -86,7 +86,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
   const stopTick = () => { clearInterval(iv); iv = null };
 
   function intro() {
-    body.innerHTML = `<h2 id="wtH">Set a time limit</h2><p>Scrolling for something to watch can eat a whole evening. Pick how long you want to browse. When the timer runs out, we'll stop the search and pick a movie for you at random from the services you've selected.</p>
+    body.innerHTML = `<h2 id="wtH">Set a time limit</h2><p>Just watch something lol</p>
 <div class="wt-mins" role="group" aria-label="Timer length">${[2, 5, 10, 15, 20].map(m => `<button type="button" data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div>
 <div class="wt-act"><button class="wt-btn pri" type="button" data-go>Start ${mins}-minute timer</button><button class="wt-btn" type="button" data-now>Just pick one now</button></div>`;
   }
