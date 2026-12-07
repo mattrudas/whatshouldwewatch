@@ -11,7 +11,7 @@ const clip = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, 
 
 export default async function handler(req, res) {
   const u = new URL(req.url, BASE);
-  const t = (u.searchParams.get('t') || '').slice(0, 160);
+  let t = (u.searchParams.get('t') || '').slice(0, 160);
   const ty = u.searchParams.get('ty') === 'tv' ? 'tv' : 'movie';
   const s = u.searchParams.get('s') || '';
   const id = /^(movie|tv)\/\d{1,9}$/.test(u.searchParams.get('id') || '') ? u.searchParams.get('id') : '';
@@ -22,6 +22,7 @@ export default async function handler(req, res) {
     try {
       const d = await tmdb(`/${id}?language=en-US`, token);
       overview = d.overview || '';
+      if (!t) t = (d.title || d.name || '').slice(0, 160);
       year = (d.release_date || d.first_air_date || year || '').slice(0, 4);
       if (d.backdrop_path) image = `https://image.tmdb.org/t/p/w1280${d.backdrop_path}`;
       else if (d.poster_path) image = `https://image.tmdb.org/t/p/w780${d.poster_path}`;
