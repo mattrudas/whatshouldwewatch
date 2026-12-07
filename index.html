@@ -76,7 +76,9 @@ button,input{font:inherit;color:inherit}
 body.listmode .slides,body.listmode .fxctl{display:none}
 body.listmode .nav{position:relative}
 .lv{max-width:calc(var(--max) + 2*var(--gut));margin:0 auto;padding:clamp(28px,4vw,48px) var(--gut) 0}
-.lv-h{margin-bottom:24px}
+.lv-h{margin-bottom:0}
+body.listmode header.band{padding-top:20px}
+body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .lv-h h1{font-size:clamp(30px,3.2vw,44px);font-weight:500;letter-spacing:-.02em;margin:18px 0 6px;display:flex;align-items:center;flex-wrap:wrap}
 .lv-h p{margin:0;color:var(--dim);font-size:15px}
 .lvback{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;border-radius:999px;background:var(--panel);border:2px solid var(--line);color:var(--ink);text-decoration:none;font:500 14px/1 Inter,system-ui,sans-serif}
@@ -286,6 +288,7 @@ header h2{font-size:24px;font-weight:500}
 .gchip[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
 .gchip span{opacity:.6;margin-left:5px}
 </style>
+<div id="lvHead"></div>
 <header class="band">
   <div class="wrap">
     <div class="bar-f">
@@ -524,7 +527,7 @@ function render(){
  document.getElementById('kind').value=st.kind;
  const stack=st.on.size===order.length?'':`<span class="hlogos" aria-hidden="true">${sel.map(k=>k==='theaters'?`<span class="hl tk">${TK}</span>`:LOGO[k]?`<img class="hl" src="${IMG}w92${LOGO[k]}" alt="">`:`<span class="hl" style="background:${S[k].c};color:${S[k].t}">${esc(S[k].n[0])}</span>`).join('')}</span>`;
  const topLbl=st.on.size===order.length?esc(topT):sel.length===1?`${esc(topT)}${stack}`:`Top 10 across${stack}`;
- const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">See top ${Math.min(25,n)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:'';
+ const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">See more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:'';
  const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><div class="rh"><h2>${g===''&&lbl===topT?topLbl:esc(lbl)}</h2>${seeAll(g===''&&lbl===topT?'top':g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
  const gs=document.getElementById('genre');
  gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
@@ -539,9 +542,10 @@ function render(){
   const xs=(isTop?top:row?row[1]:[]).slice(0,25);
   const ttl=isTop?(st.on.size===order.length?topT.replace('Top 10','Top 25'):`Top 25 across${stack}`):`Top 25 ${esc(LV)}${st.kind==='movie'?' movies':st.kind==='tv'?' shows':''}`;
   document.title=(isTop?topT.replace('Top 10','Top 25'):`Top 25 ${LV}`)+' — Whatshouldwewatch.tv';
-  document.getElementById('out').innerHTML=`<section class="lv"><div class="lv-h"><a class="lvback" href="./" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>${ttl}</h1><p>${xs.length?`${xs.length} titles · ${st.on.size===order.length?'every service':sel.map(k=>S[k].n).join(', ')}`:'Nothing matches these filters right now.'}</p></div><div class="lgrid">${xs.map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,isTop?'':LV])).join('')}</div></section>`;
+  document.getElementById('lvHead').innerHTML=`<div class="lv lv-h"><a class="lvback" href="./" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>${ttl}</h1><p>${xs.length?`${xs.length} titles · ${st.on.size===order.length?'every service':sel.map(k=>S[k].n).join(', ')}`:'Nothing matches these filters right now.'}</p></div>`;
+  document.getElementById('out').innerHTML=`<section class="lv"><div class="lgrid">${xs.map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,isTop?'':LV])).join('')}</div></section>`;
   attachArt();return}
- document.title='Whatshouldwewatch.tv';
+ document.title='Whatshouldwewatch.tv';document.getElementById('lvHead').innerHTML='';
  document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+shown.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(g)}"><div class="rh"><h2>${esc(g)}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(shown.length<3?awH:'');
  attachArt();
 }
@@ -686,10 +690,11 @@ const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e
 window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);new ResizeObserver(fades).observe(pc);
 document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;const lv=new URLSearchParams(location.search).get('list');if(lv&&lv!=='top'&&st.genre&&st.genre!==lv){history.replaceState(history.state,'','?list='+encodeURIComponent(st.genre))}refine()});
 // "See top 25" pages: same page, different view; Back returns to the spot they left.
-document.getElementById('out').addEventListener('click',e=>{const a=e.target.closest('[data-list],[data-home]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
+const listNav=e=>{const a=e.target.closest('[data-list],[data-home]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
  if(a.dataset.home!==undefined){if(history.state&&history.state.fromHome)history.back();else{history.pushState({},'','./');render();scrollTo(0,0)}return}
  history.replaceState({...(history.state||{}),y:scrollY},'');history.pushState({fromHome:true},'','?list='+encodeURIComponent(a.dataset.list));
- render();scrollTo({top:0});});
+ render();scrollTo({top:0});};
+document.getElementById('out').addEventListener('click',listNav);document.getElementById('lvHead').addEventListener('click',listNav);
 addEventListener('popstate',e=>{render();const y=e.state&&e.state.y;scrollTo(0,typeof y==='number'?y:0)});
 attachArt(slidesEl);
 render();
