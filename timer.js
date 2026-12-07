@@ -55,7 +55,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
   document.body.append(fBtn, dlg);
   const body = dlg.querySelector('#wtBody'), fLbl = fBtn.querySelector('span');
 
-  // The home page's nav button, if there is one. The floating pill shows once it scrolls away.
+  // The home page's nav button, if there is one. A running timer floats once it scrolls away.
   const navBtn = document.getElementById('openTimer'), navLbl = document.getElementById('timerLabel');
   if (navBtn) new IntersectionObserver(([e]) => fBtn.classList.toggle('off', e.isIntersecting)).observe(navBtn);
 
@@ -78,7 +78,8 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
     fLbl.textContent = txt; if (navLbl) navLbl.textContent = txt;
     // Subpages (title pages and Top 25 lists) only show the timer while one is running.
     const sub = !navBtn || document.body.classList.contains('listmode');
-    fBtn.style.display = sub && !on ? 'none' : '';
+    // The floating pill only appears while a timer is running.
+    fBtn.style.display = on ? '' : 'none';
     if (navBtn) navBtn.style.display = sub && !on ? 'none' : '';
     const el = body.querySelector('#wtLeft'); if (el && on) el.textContent = fmt(left);
   }
