@@ -626,6 +626,7 @@ function drawLike(L,raw){const I=parseAsk(L.rest),tok=raw;
   const src=j.source;
   let recs=j.recs.filter(r=>(r.on.length||r.rent)&&(!I.kind||r.ty===I.kind)&&(!I.svc.length||r.on.some(k=>I.svc.includes(k)))&&!I.no.some(g=>r.g.includes(g)));
   if(I.g.length)recs=recs.filter(r=>r.g.some(g=>I.g.includes(g)));
+  recs=recs.map((r,i)=>[r,i]).sort((a,b)=>(!a[0].on.length)-(!b[0].on.length)||a[1]-b[1]).map(x=>x[0]);
   recs.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
   const items=recs.slice(0,12).map(r=>{const k=I.svc.find(x=>r.on.includes(x))||r.on[0]||'rent';const also=r.on.filter(x=>x!==k).map(x=>S[x].n);
    return{t:r.t,ty:r.ty,k,why:[r.y,also.length?'Also on '+also.join(', '):''].filter(Boolean).join(' · ')}});
