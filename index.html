@@ -30,6 +30,14 @@ button,input{font:inherit;color:inherit}
 .pill,.tile .sv,.tile.light .sv,.tile.has-art .sv,.tile.has-art.light .sv,.aw-svc,.sr-i .svp{background:rgba(18,18,18,.36)!important;color:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:blur(20px) saturate(170%) brightness(.9);backdrop-filter:blur(20px) saturate(170%) brightness(.9)}
 .sr-i .svp{background:rgba(10,10,10,.82)!important}
 .pill i,.pill.dk i,.aw-svc i{background:rgba(255,255,255,.9)}
+
+@view-transition{navigation:auto}
+.nav{view-transition-name:nav}
+::view-transition-old(root){animation:.32s cubic-bezier(.4,0,1,1) both vtOut}
+::view-transition-new(root){animation:.55s cubic-bezier(.2,.7,.2,1) .08s both vtIn}
+@keyframes vtOut{to{opacity:0;transform:scale(.99)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>
@@ -38,7 +46,7 @@ button,input{font:inherit;color:inherit}
   <nav class="nav">
     <div class="wrap">
       <a class="brand" href="/" aria-label="Whatshouldwewatch.tv home">
-        <img class="mark" src="/logo.png" alt="" width="36" height="36">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".45" stop-color="#AEB3BB"/><stop offset=".7" stop-color="#E6E8EB"/><stop offset="1" stop-color="#9EA3AB"/></linearGradient><clipPath id="mkC"><rect width="40" height="40" rx="8"/></clipPath></defs><g clip-path="url(#mkC)"><rect width="40" height="40" fill="url(#mkG)"/><g fill="#15171A" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="24" letter-spacing="-1.5"><text x="-2" y="18">WS</text><text x="-2" y="40">WW</text></g></g></svg>
         <span>Whatshouldwewatch.tv</span>
       </a>
       <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Describe what you want to watch…</span><kbd>/</kbd></button>
@@ -761,12 +769,13 @@ const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e
 window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);new ResizeObserver(fades).observe(pc);
 document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;const lv=new URLSearchParams(location.search).get('list');if(lv&&lv!=='top'&&st.genre&&st.genre!==lv){history.replaceState(history.state,'','?list='+encodeURIComponent(st.genre))}refine()});
 // "See top 25" pages: same page, different view; Back returns to the spot they left.
+const vt=fn=>document.startViewTransition&&!calm.matches?document.startViewTransition(fn):fn();
 const listNav=e=>{const a=e.target.closest('[data-list],[data-home]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
- if(a.dataset.home!==undefined){if(history.state&&history.state.fromHome)history.back();else{history.pushState({},'','./');render();scrollTo(0,0)}return}
+ if(a.dataset.home!==undefined){if(history.state&&history.state.fromHome)history.back();else{history.pushState({},'','./');vt(()=>{render();scrollTo(0,0)})}return}
  history.replaceState({...(history.state||{}),y:scrollY},'');history.pushState({fromHome:true},'','?list='+encodeURIComponent(a.dataset.list));
- render();scrollTo({top:0});};
+ vt(()=>{render();scrollTo({top:0})});};
 document.getElementById('out').addEventListener('click',listNav);document.getElementById('lvHead').addEventListener('click',listNav);
-addEventListener('popstate',e=>{render();const y=e.state&&e.state.y;scrollTo(0,typeof y==='number'?y:0)});
+addEventListener('popstate',e=>{const y=e.state&&e.state.y;vt(()=>{render();scrollTo(0,typeof y==='number'?y:0)})});
 attachArt(slidesEl);
 render();
 enhance(document.getElementById('kind'));enhance(document.getElementById('genre'));

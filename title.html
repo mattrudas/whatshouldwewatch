@@ -81,6 +81,14 @@ footer p{margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .pill{background:rgba(18,18,18,.36)!important;color:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:blur(20px) saturate(170%) brightness(.9);backdrop-filter:blur(20px) saturate(170%) brightness(.9)}
+
+@view-transition{navigation:auto}
+.nav{view-transition-name:nav}
+::view-transition-old(root){animation:.32s cubic-bezier(.4,0,1,1) both vtOut}
+::view-transition-new(root){animation:.55s cubic-bezier(.2,.7,.2,1) .08s both vtIn}
+@keyframes vtOut{to{opacity:0;transform:scale(.99)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>
@@ -89,7 +97,7 @@ footer p{margin:0}
   <nav class="nav">
     <div class="wrap">
       <a class="brand" href="/" aria-label="Whatshouldwewatch.tv home">
-        <img class="mark" src="/logo.png" alt="" width="36" height="36">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".45" stop-color="#AEB3BB"/><stop offset=".7" stop-color="#E6E8EB"/><stop offset="1" stop-color="#9EA3AB"/></linearGradient><clipPath id="mkC"><rect width="40" height="40" rx="8"/></clipPath></defs><g clip-path="url(#mkC)"><rect width="40" height="40" fill="url(#mkG)"/><g fill="#15171A" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="24" letter-spacing="-1.5"><text x="-2" y="18">WS</text><text x="-2" y="40">WW</text></g></g></svg>
         <span>Whatshouldwewatch.tv</span>
       </a>
       <a class="nsign" href="/#signin">Sign in</a>
