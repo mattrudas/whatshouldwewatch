@@ -129,7 +129,8 @@ const S={
  para:{n:'Paramount+',c:'#0064FF',t:'#fff',go:q=>'https://www.paramountplus.com/search/?q='+q,join:'https://www.paramountplus.com/account/signup/'},
  peacock:{n:'Peacock',c:'#000',t:'#fff',go:q=>'https://www.peacocktv.com/watch/search?q='+q,join:'https://www.peacocktv.com/plans'},
  mgm:{n:'MGM+',c:'#C9A15A',t:'#14100a',go:()=>'https://www.mgmplus.com/',join:'https://www.mgmplus.com/'},
- theaters:{n:'In theaters',c:'#F2B705',t:'#141006'}
+ theaters:{n:'In theaters',c:'#F2B705',t:'#141006'},
+ rent:{n:'Rent or buy',c:'#2f2f33',t:'#fff'}
 };
 const IMG='https://image.tmdb.org/t/p/';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -145,10 +146,14 @@ document.getElementById('t').textContent=t;
 const pill=document.getElementById('pill');
 const drawPill=logo=>{pill.innerHTML=(k==='theaters'?TICKET:logo?`<img src="${IMG}w92${logo}" alt="">`:'<i></i>')+esc(svc.n)};drawPill();
 if(k==='peacock')pill.style.boxShadow='inset 0 0 0 2px #f7b500';
-document.getElementById('rank').textContent=r?(k==='theaters'?`#${r} at the box office this weekend`:`#${r} on ${svc.n}${g?' in '+g:''}`):'';
+document.getElementById('rank').textContent=k==='rent'?'':r?(k==='theaters'?`#${r} at the box office this weekend`:`#${r} on ${svc.n}${g?' in '+g:''}`):'';
 
 function drawWatch(logo){
  const w=document.getElementById('watch');const head=`<h2 id="wh">${k==='theaters'?'':logo?`<img src="${IMG}w92${logo}" alt="">`:''}${k==='theaters'?'Watch it in theaters':'Watch on '+esc(svc.n)}</h2>`;
+ if(k==='rent'){w.innerHTML=`<h2 id="wh">Rent or buy it</h2><p class="muted" style="margin:0">Not on a subscription service yet. You can rent or buy it digitally.</p>
+  <a class="opt go" href="https://tv.apple.com/search?term=${q}" target="_blank" rel="noopener"><b>Apple TV</b><small>Rent or buy on Apple TV</small></a>
+  <a class="opt" href="https://www.amazon.com/s?i=instant-video&k=${q}" target="_blank" rel="noopener"><b>Prime Video</b><small>Rent or buy on Amazon</small></a>
+  <a class="opt" href="https://www.justwatch.com/us/search?q=${q}" target="_blank" rel="noopener"><b>Compare prices</b><small>See every store on JustWatch</small></a>`;return}
  if(k==='theaters'){w.innerHTML=head+`<p class="muted" style="margin:0">Playing in cinemas now. It isn't on a streaming service yet.</p>
   <a class="opt go" href="https://www.fandango.com/search?q=${q}&mode=all" target="_blank" rel="noopener"><b>Find showtimes</b><small>Tickets and times near you on Fandango</small></a>
   <a class="opt" href="https://www.justwatch.com/us/search?q=${q}" target="_blank" rel="noopener"><b>Get notified when it streams</b><small>Track it on JustWatch</small></a>`;return}

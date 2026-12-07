@@ -52,6 +52,23 @@ button,input{font:inherit;color:inherit}
 .trend p{color:var(--dim);margin:0 0 14px;font-size:14px}
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,16vw,200px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(var(--gut),(100% - var(--max))/2);padding:0 max(var(--gut),(100% - var(--max))/2) 8px;scrollbar-width:thin}
 .row{margin-top:clamp(22px,3vw,34px)}
+.awards{margin-top:clamp(28px,4vw,44px);padding:clamp(28px,4vw,44px) 0 clamp(30px,4vw,46px);background:radial-gradient(90% 140% at 12% 0,rgba(242,183,5,.16),rgba(242,183,5,0) 55%),linear-gradient(180deg,#17140c,#0e0d0a);color:#fff}
+.awards .ah{max-width:calc(var(--max) + 2*var(--gut));margin:0 auto 16px;padding:0 var(--gut);display:flex;align-items:center;gap:12px}
+.awards .ah svg{width:28px;height:28px;color:#F2B705;flex:none}
+.awards h2{font-size:26px;font-weight:500;margin:0}
+.awards .ah p{margin:2px 0 0;color:rgba(255,255,255,.7);font-size:14px}
+.awards .strip{grid-auto-columns:clamp(280px,31vw,420px);gap:14px}
+.aw{scroll-snap-align:start;position:relative;isolation:isolate;overflow:hidden;border-radius:16px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;padding:16px;text-decoration:none;color:#fff;background:#1a1a1a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .15s}
+.aw:hover{transform:translateY(-3px)}
+.aw::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.92) 100%);pointer-events:none}
+.aw .art{object-position:center top}
+.aw-svc{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;background:var(--c);color:var(--t);border-radius:999px;padding:6px 16px 6px 6px;font:500 18px/1 Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.aw-svc img,.aw-svc i{width:32px;height:32px;border-radius:50%;display:block;object-fit:cover;background:rgba(255,255,255,.9)}
+.aw-svc svg{width:26px;height:26px;margin-left:6px}
+.aw-svc small{font-size:13px;opacity:.8;margin-left:2px}
+.aw-prize{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#F2B705}
+.aw-prize svg{width:16px;height:16px;flex:none}
+.aw strong{display:block;font:500 clamp(24px,2.4vw,32px)/1.08 Inter,system-ui,sans-serif;margin-top:8px;text-wrap:balance}
 .row h2{font-size:22px;font-weight:500;margin:0 auto 12px;max-width:calc(var(--max) + 2*var(--gut));padding:0 var(--gut)}
 .rl{font:500 15px/1 Inter,system-ui,sans-serif;color:var(--dim);margin:6px 0 10px}
 .strip+.rl{margin-top:18px}
@@ -211,6 +228,7 @@ const S={
  para:{n:'Paramount+',c:'#0064FF',t:'#fff',cc:'#4d93ff',scope:'Worldwide · Dec 5',src:'FlixPatrol worldwide chart'},
  peacock:{n:'Peacock',c:'#000',t:'#fff',cc:'#f7b500',scope:'Popular now · early Dec (not a viewing chart)',src:'Rotten Tomatoes popularity sort (shows) and new releases (movies); no Peacock top 10 is published',bd:'linear-gradient(90deg,#f7b500,#ef3e36,#6e3bff,#0fb3e8,#2bc56b)'},
  theaters:{n:'In theaters',c:'#F2B705',t:'#141006',cc:'#F2B705',scope:'US and Canada box office · Dec 4–6',src:'weekend studio estimates via Comscore/Rentrak (AP)'},
+ rent:{n:'Rent or buy',c:'#2f2f33',t:'#fff',cc:'#c8c8cc'},
  mgm:{n:'MGM+',c:'#C9A15A',t:'#14100a',cc:'#C9A15A'}
 };
 const D={
@@ -253,6 +271,7 @@ const G={
 'Tulsa King':[CR,DR],'MobLand':[CR,DR],'Dexter: Resurrection':[CR,T],'Marshals':[DR,CR],'Dexter':[CR,T],'Yellowstone':[DR],'Lioness':[T,A],'Sabrina, the Teenage Witch':[C,SF],
 'Sense and Sensibility':[RO,DR],'One Night Only':[RO,C],'Dig':[C],'The Good Daughter':[T,DR],'The Rainmaker':[DR],'The Fall and Rise of Reggie Dinkins':[C],'Line of Fire':[DR,CR],'Crystal Lake':[HO],'The Day of the Jackal':[T],'A Friend of the Family':[CR,DR],'Taboo':[DR],'Heartland':[DR],
 'The Hunger Games: Sunrise on the Reaping':[SF,A],'Focker In-Law':[C],'Violent Night 2':[H,A],'Hexed':[F,C],'Spider-Man: Brand New Day':[A,SF],'Ebenezer':[H,HO],'I Play Rocky':[DR],'Behemoth!':[DR],'The Cat in the Hat':[F,C],'Hershey':[DR],
+'The Invite':[C,DR],'Possible Love':[DR,RO],'La Bola Negra':[DR],'Project Hail Mary':[SF,DR],'Wild Horse Nine':[C,T],'The Odyssey':[A,DR],
 'Guarding Stars':[H,RO],'Planes, Trains & Automobiles':[C],'Madden':[DR],'The Man with the Bag':[H,A],'Yellowjackets':[HO,DR],'The Altruists':[DR]
 };
 const gOf=t=>G[t]||[];
@@ -274,6 +293,15 @@ const motSvg=(g,ink,op)=>`<svg xmlns='http://www.w3.org/2000/svg' width='48' hei
 {const el=document.createElement('style');el.textContent=GN.map((g,i)=>`.m${i}{--mi:url("data:image/svg+xml,${encodeURIComponent(motSvg(g,'#fff',.24))}")}.m${i}d{--mi:url("data:image/svg+xml,${encodeURIComponent(motSvg(g,'#000',.14))}")}`).join('');document.head.appendChild(el)}
 const mv=(t,k,sm)=>{const g=gOf(t)[0]||'Drama',h=[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return{c:`mot m${GN.indexOf(g)}${S[k].t!=='#fff'?'d':''}`,s:`--ms:${sm?24+h%10:40+h%28}px;--mp:${h%48}px ${(h>>5)%48}px`}};
 
+const AW=[
+ {t:'The Invite',k:'max',aw:'Best Feature · Gotham Awards'},
+ {t:'Possible Love',k:'netflix',aw:'Best Screenplay · LA Film Critics'},
+ {t:'La Bola Negra',k:'netflix',aw:'Audience Award · Gotham Awards'},
+ {t:'Project Hail Mary',k:'prime',aw:'Critics Choice nominee'},
+ {t:'Wild Horse Nine',k:'theaters',aw:'Best Lead Performance · Gotham Awards'},
+ {t:'The Odyssey',k:'rent',aw:'19 Critics Choice nominations'}
+];
+const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
 const order=['netflix','max','prime','disney','hulu','apple','para','peacock','theaters'];
 const st={on:new Set(order),genre:''};
 try{const s=JSON.parse(localStorage.getItem('stv2')||'null');if(s){if(GN.includes(s.genre))st.genre=s.genre;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}
@@ -304,7 +332,7 @@ chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
 
 // ---- Real artwork from TMDB (via /api/tmdb on the same site) ----
 // YEAR helps TMDB pick the right title when a name is shared; PIN forces an exact TMDB id ("movie/123" or "tv/456").
-const YEAR={'Focker In-Law':'2026','Hexed':'2026','Ebenezer':'2026','I Play Rocky':'2026','Behemoth!':'2026','The Cat in the Hat':'2026','Hershey':'2026','Violent Night 2':'2026','The Hunger Games: Sunrise on the Reaping':'2026','Spider-Man: Brand New Day':'2026','Sunshine':'2007','Elf':'2003','Home Alone':'1990','Home Alone 2: Lost in New York':'1992','The Holiday':'2006','Shrek':'2001','The Kitchen':'2019','The Good Liar':'2019','Men in Black':'1997','Minority Report':'2002','Wolfs':'2024','F1':'2025','Top Gun: Maverick':'2022','The Grinch':'2018','Despicable Me':'2010','Minions':'2015','Four Christmases':'2008','Christmas with the Kranks':'2004','The Polar Express':'2004',"National Lampoon's Christmas Vacation":'1989','The Peanuts Movie':'2015','The Hunger Games':'2012','The Hunger Games: Catching Fire':'2013','The Hunger Games: Mockingjay – Part 1':'2014','The Hunger Games: Mockingjay – Part 2':'2015','Avengers: Endgame':'2019','Spider-Man: No Way Home':'2021','Planes, Trains & Automobiles':'1987','The Three Burials of Melquiades Estrada':'2005','Cash Out':'2024','Tony':'2026','Runner':'2026','Scary Movie':'2026','Steps':'2026','Dasher':'2026','The Dog Stars':'2026','The Mosquito Bowl':'2026','The End of Oak Street':'2026','Way of the Warrior Kid':'2026','Madden':'2026','Oscar Shaw':'2026','Dig':'2026','Doc':'2025','The Body':'2026','Trinity':'2026','Pride and Prejudice':'2026','Phony':'2026','Charmed':'2018','The Day of the Jackal':'2024','Taboo':'2017','Heartland':'2007','From':'2022','Sabrina, the Teenage Witch':'1996','The Greatest':'2026','Nocturne':'2026','Line of Fire':'2026','The Good Daughter':'2026','Crystal Lake':'2026','Sense and Sensibility':'2026'};
+const YEAR={'The Invite':'2026','Possible Love':'2026','La Bola Negra':'2026','Project Hail Mary':'2026','Wild Horse Nine':'2026','The Odyssey':'2026','Focker In-Law':'2026','Hexed':'2026','Ebenezer':'2026','I Play Rocky':'2026','Behemoth!':'2026','The Cat in the Hat':'2026','Hershey':'2026','Violent Night 2':'2026','The Hunger Games: Sunrise on the Reaping':'2026','Spider-Man: Brand New Day':'2026','Sunshine':'2007','Elf':'2003','Home Alone':'1990','Home Alone 2: Lost in New York':'1992','The Holiday':'2006','Shrek':'2001','The Kitchen':'2019','The Good Liar':'2019','Men in Black':'1997','Minority Report':'2002','Wolfs':'2024','F1':'2025','Top Gun: Maverick':'2022','The Grinch':'2018','Despicable Me':'2010','Minions':'2015','Four Christmases':'2008','Christmas with the Kranks':'2004','The Polar Express':'2004',"National Lampoon's Christmas Vacation":'1989','The Peanuts Movie':'2015','The Hunger Games':'2012','The Hunger Games: Catching Fire':'2013','The Hunger Games: Mockingjay – Part 1':'2014','The Hunger Games: Mockingjay – Part 2':'2015','Avengers: Endgame':'2019','Spider-Man: No Way Home':'2021','Planes, Trains & Automobiles':'1987','The Three Burials of Melquiades Estrada':'2005','Cash Out':'2024','Tony':'2026','Runner':'2026','Scary Movie':'2026','Steps':'2026','Dasher':'2026','The Dog Stars':'2026','The Mosquito Bowl':'2026','The End of Oak Street':'2026','Way of the Warrior Kid':'2026','Madden':'2026','Oscar Shaw':'2026','Dig':'2026','Doc':'2025','The Body':'2026','Trinity':'2026','Pride and Prejudice':'2026','Phony':'2026','Charmed':'2018','The Day of the Jackal':'2024','Taboo':'2017','Heartland':'2007','From':'2022','Sabrina, the Teenage Witch':'1996','The Greatest':'2026','Nocturne':'2026','Line of Fire':'2026','The Good Daughter':'2026','Crystal Lake':'2026','Sense and Sensibility':'2026'};
 const PIN={};
 const SZ={thumb:'w92',poster:'w342',backdrop:'w780',hero:'w1280'};
 const ART=new Map(),SHOWN=new Set();let active=0;const waiting=[];
@@ -336,7 +364,10 @@ function render(){
  const gs=document.getElementById('genre');
  gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
  const shown=st.genre?rows.filter(([x])=>x===st.genre):rows;
- document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+(shown.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">No ${esc(st.genre)} titles on the selected services this week.</p>`)+shown.map(([g,xs])=>`<section class="row" aria-label="Top 10 ${esc(g)}"><h2>${esc(g)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('');
+ const aws=AW.filter(a=>st.on.size===order.length||st.on.has(a.k));
+ const awH=st.genre||!aws.length?'':`<section class="awards" aria-labelledby="awh"><div class="ah">${TROPHY}<div><h2 id="awh">Awards season</h2><p>This year's prize winners and frontrunners, and where you can watch them</p></div></div><div class="strip">${aws.map(a=>{const B=S[a.k],m=mv(a.t,a.k==='rent'?'theaters':a.k);const badge=a.k==='theaters'?TICKET.replace('class="lg tk"',''):a.k==='rent'?'':LOGO[a.k]?`<img src="${IMG}w92${LOGO[a.k]}" alt="">`:'<i></i>';
+  return `<a class="aw ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="poster" data-t="${esc(a.t)}" data-ty="movie" href="${page(a.t,'movie',a.k,0,'')}"${tgt}><span class="aw-svc" style="--c:${B.c};--t:${B.t}${a.k==='peacock'?';box-shadow:inset 0 0 0 2px #f7b500':''}">${badge}${a.k==='rent'?'<span style="padding-left:10px">Rent or buy</span><small>Apple TV · Prime Video</small>':B.n}</span><div><span class="aw-prize">${TROPHY}${esc(a.aw)}</span><strong>${esc(a.t)}</strong></div></a>`}).join('')}</div></section>`;
+ document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+(shown.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">No ${esc(st.genre)} titles on the selected services this week.</p>`)+shown.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(g)}"><h2>${esc(g)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(shown.length<3?awH:'');
  attachArt();
 }
 
@@ -381,7 +412,7 @@ setCur(0);
 document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;render()});
 attachArt(slidesEl);
 render();
-fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;drawChips()}}).catch(()=>{});
+fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render()}}).catch(()=>{});
 }
 </script>
 </body>
