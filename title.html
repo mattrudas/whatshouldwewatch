@@ -24,8 +24,8 @@ a{color:inherit}
 .hero .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,11,.95) 0,rgba(11,11,11,.75) 45%,rgba(11,11,11,.2) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 50%)}
 .nav{border-bottom:1px solid rgba(255,255,255,.14);padding:20px var(--gut)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:inline-flex;align-items:center;gap:16px;text-decoration:none}
-.brand svg{width:54px;height:30px;flex:none}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+.brand .mark{width:36px;height:36px;flex:none;border-radius:8px;display:block}
 .nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 .nsign:hover{filter:brightness(1.06)}
 .brand span{font:500 17px/1.2 "Hanken Grotesk",system-ui,sans-serif}
@@ -89,7 +89,7 @@ footer p{margin:0}
   <nav class="nav">
     <div class="wrap">
       <a class="brand" href="/" aria-label="Whatshouldwewatch.tv home">
-        <svg viewBox="0 0 54 30" aria-hidden="true"><g stroke="#9a9a9a" stroke-width="1"><circle cx="15" cy="15" r="13.5" fill="#d9d9d9"/><circle cx="27" cy="15" r="13.5" fill="#e3e3e3"/><circle cx="39" cy="15" r="13.5" fill="#ededed"/></g></svg>
+        <img class="mark" src="/logo.png" alt="" width="36" height="36">
         <span>Whatshouldwewatch.tv</span>
       </a>
       <a class="nsign" href="/#signin">Sign in</a>
