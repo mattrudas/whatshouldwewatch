@@ -218,7 +218,8 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .sgn-b{display:flex;align-items:center;justify-content:center;gap:10px;height:48px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}
 .sgn-b:hover{background:var(--hov);border-color:var(--dim)}
 .sgn-b svg{width:20px;height:20px;flex:none}
-.sgn-note{min-height:20px;margin:14px 0 0 !important;font-size:13px !important}
+.sgn-note:empty{display:none}
+.sgn-note{margin:14px 0 0 !important;font-size:13px !important}
 
 .sbox{display:flex;align-items:center;gap:12px;padding:16px 60px 16px 20px;border-bottom:1px solid var(--line)}
 .sbox svg{width:20px;height:20px;color:var(--dim);flex:none}
@@ -232,7 +233,7 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .sr-i b{display:block;font-size:15px}
 .sr-i small{color:var(--dim);font-size:13px}
 .sr-i .svp{font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:var(--c);color:var(--t);white-space:nowrap}
-.sex{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 10px;max-height:96px;overflow:hidden}
+.sex{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 0;margin-bottom:10px;overflow:hidden}
 .sex button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 13px;font:400 14px/1.2 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;text-align:left}
 .sex button:hover{background:var(--hov);border-color:var(--dim)}
 .sint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 4px;font-size:13px;color:var(--dim)}
@@ -280,7 +281,9 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .arw{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(28,28,28,.8);color:#fff;cursor:pointer;display:grid;place-items:center}
 .arw:hover{background:#2a2a2a}
 .arw svg{width:18px;height:18px}
-@media(max-width:600px){.fxctl .wrap{justify-content:space-between}}
+@media(max-width:600px){.fxctl .wrap{justify-content:space-between}.fxctl{bottom:36px}.slide .body{padding-top:104px;padding-bottom:128px}.hctas{gap:10px}}
+@media(max-width:600px){.lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:520px){.nsign{min-height:40px;padding:0 16px;font-size:14px}.nright{gap:14px}}
 header.band{padding-top:clamp(18px,2.5vw,28px);padding-bottom:0}
 header h2{font-size:24px;font-weight:500}
 .sub{color:var(--dim);margin:8px 0 0;font-size:15px}
@@ -758,9 +761,11 @@ function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarge
  else{const I=parseAsk(raw),hits=askRank(I).slice(0,12);
   const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`),I.award?'<span>Award contenders</span>':''].filter(Boolean);
   h=(tags.length?`<div class="sint">Looking for ${tags.join('')}</div>`:'')+(hits.length?hits.map(srItem).join(''):`<p class="sempty">Nothing on this week's charts fits that. Try fewer details, or a different service.</p>`)}
- sres.innerHTML=h;attachArt(sres)}
+ sres.innerHTML=h;attachArt(sres);clampEx()}
+// Keep the example prompts to two rows, whatever the screen width.
+function clampEx(){const ex=sres.querySelector('.sex');if(!ex||!ex.offsetParent)return;const bs=[...ex.children],tops=[...new Set(bs.map(b=>b.offsetTop))].sort((x,y)=>x-y);if(tops.length>2)bs.forEach(b=>{if(b.offsetTop>tops[1])b.remove()})}
 sres.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){sq.value=b.dataset.ex;drawSearch();sq.focus()}});
-function openSearch(){sq.value='';drawSearch();sDlg.showModal();sq.focus()}
+function openSearch(){sq.value='';drawSearch();sDlg.showModal();clampEx();sq.focus()}
 document.getElementById('openSearch').onclick=openSearch;
 sq.addEventListener('input',drawSearch);
 sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){const a=sres.querySelector('a');if(a){e.preventDefault();a.click()}}});
