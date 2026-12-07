@@ -223,7 +223,7 @@ dialog.md[open]{display:flex;flex-direction:column}
 .slide .bg::after{background:linear-gradient(90deg,rgba(11,11,11,.94) 0,rgba(11,11,11,.7) 42%,rgba(11,11,11,.12) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 45%)}
 .slide .body{position:relative;padding:110px var(--gut) 80px}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
-.slide p.eyebrow{margin:0 0 10px;font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.slide p.eyebrow{margin:0 0 10px;font:500 14px/1 Inter,system-ui,sans-serif;color:rgba(255,255,255,.7)}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:var(--t);border-radius:999px;padding:4px 12px 4px 4px;font:500 14px/1 Inter,system-ui,sans-serif}
 .pill .plogo{width:24px;height:24px;border-radius:50%;display:block;object-fit:cover}
 .pill i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.92);display:block}
@@ -610,7 +610,7 @@ const FEAT=[
 const slidesEl=document.getElementById('slides'),dotsEl=document.getElementById('dots');
 slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const cls=m.c.replace(/(m\d+)d$/,'$1');
  return `<article class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${FEAT.length}: ${esc(f.t)}"><div data-art="hero" data-t="${esc(f.t)}" data-ty="${f.ty}" class="bg ${cls}" style="--c:${B.c};--mp:${m.s.split('--mp:')[1]}"></div><div class="body"><div class="wrap">
- <p class="eyebrow">Biggest new arrival on</p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" data-k="${x}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
+ <p class="eyebrow">This week’s arrival on</p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" data-k="${x}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
  ${i===0?'<h1>':'<h2>'}${esc(f.t)}${i===0?'</h1>':'</h2>'}
  <p><a href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt}>${esc(f.t)}</a>${esc(f.d)}</p>
  <a class="watch" data-k="${k}" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
