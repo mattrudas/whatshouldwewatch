@@ -64,7 +64,7 @@ a{color:inherit}
 .nav{border-bottom:1px solid var(--line);padding:20px var(--gut)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
-.brand img{width:28px;height:28px;border-radius:6px;display:block}
+.brand .mark{width:28px;height:28px;flex:none;border-radius:6px;display:block}
 .brand span{font:500 17px/1.2 "Hanken Grotesk",system-ui,sans-serif}
 .nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
@@ -117,7 +117,7 @@ footer p{margin:0}
 </style>
 </head>
 <body>
-<nav class="nav"><div class="wrap"><a class="brand" href="/"><img src="/logo.png" alt=""><span>Whatshouldwewatch.tv</span></a><a class="nsign" href="/#signin">Sign in</a></div></nav>
+<nav class="nav"><div class="wrap"><a class="brand" href="/" aria-label="Whatshouldwewatch.tv home"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".45" stop-color="#AEB3BB"/><stop offset=".7" stop-color="#E6E8EB"/><stop offset="1" stop-color="#9EA3AB"/></linearGradient><clipPath id="mkC"><rect width="40" height="40" rx="8"/></clipPath></defs><g clip-path="url(#mkC)"><rect width="40" height="40" fill="rgba(0,0,0,.6)"/><g fill="url(#mkG)" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="22" text-anchor="middle"><text x="10.5" y="18">W</text><text x="30" y="18">S</text><text x="10.5" y="39">W</text><text x="30" y="39">W</text></g></g><rect x=".5" y=".5" width="39" height="39" rx="7.5" fill="none" stroke="rgba(255,255,255,.14)"/></svg><span>Whatshouldwewatch.tv</span></a><a class="nsign" href="/#signin">Sign in</a></div></nav>
 <main><div class="wrap">
 ${body}
 </div></main>
