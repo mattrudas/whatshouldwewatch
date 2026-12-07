@@ -549,7 +549,7 @@ function render(){
 
 const BASE=JSON.parse(JSON.stringify(S));
 const LT={netflix:{cc:'#cf0812'},max:{cc:'#5a2be0'},prime:{cc:'#0080ad'},disney:{cc:'#0F1F63'},hulu:{cc:'#08924d'},apple:{c:'#1d1d1f',t:'#fff',cc:'#1d1d1f'},para:{cc:'#0055d4'},peacock:{cc:'#a87300'},mgm:{cc:'#85662b'}};
-const mode='auto';
+const mode='dark';
 const mq=matchMedia('(prefers-color-scheme: light)');
 function isLight(){if(mode!=='auto')return mode==='light';const t=document.documentElement.getAttribute('data-theme');if(t==='light'||t==='dark')return t==='light';return mq.matches}
 function applyTheme(){const l=isLight();document.documentElement.classList.toggle('lt',l);

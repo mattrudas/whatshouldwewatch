@@ -21,7 +21,6 @@
 .wt-float svg{width:20px;height:20px;flex:none}
 .wt-float.off{opacity:0;transform:translateY(12px);pointer-events:none}
 :root.lt .wt-float:not(.running){background:#111318;color:#fff}
-@media (prefers-color-scheme:light){.wt-float:not(.running){background:#111318;color:#fff}}
 .wt-float.running,.ncta.running{background:#F2B705;color:#141006;font-variant-numeric:tabular-nums}
 dialog.wt{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 48px));box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:auto}
 dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
