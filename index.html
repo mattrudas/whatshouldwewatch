@@ -105,6 +105,10 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .mv-bot{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .mv-bot a.t{color:#fff;text-decoration:none;font:500 clamp(22px,2.2vw,30px)/1.08 "Hanken Grotesk",system-ui,sans-serif;text-wrap:balance}
 .mv-bot a.t:hover{text-decoration:underline;text-underline-offset:4px}
+.mv-bot a.t::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.mv .tix{position:relative;z-index:2}
+.mv{cursor:pointer}
+.mv:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .mv-bot small{display:block;margin-top:6px;color:rgba(255,255,255,.72);font-size:14px}
 .mv .tix{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;background:#F2B705;color:#141006;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none}
 .mv .tix svg{width:20px;height:20px}
