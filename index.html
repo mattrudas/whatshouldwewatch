@@ -36,12 +36,13 @@ button,input{font:inherit;color:inherit}
         <svg viewBox="0 0 54 30" aria-hidden="true"><g stroke="#9a9a9a" stroke-width="1"><circle cx="15" cy="15" r="13.5" fill="#d9d9d9"/><circle cx="27" cy="15" r="13.5" fill="#e3e3e3"/><circle cx="39" cy="15" r="13.5" fill="#ededed"/></g></svg>
         <span>Whatshouldwewatch.com</span>
       </a>
-      <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search movies and shows</span><kbd>/</kbd></button>
+      <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Describe what you want to watch…</span><kbd>/</kbd></button>
       <div class="nright"><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Start a timer</span></button></div>
     </div>
   </nav>
   <div class="slides" id="slides" tabindex="0" aria-live="polite"></div>
   <div class="fxctl"><div class="wrap">
+    <p class="fxcap">The biggest new movie or show on each streaming service right now</p>
     <div class="dots" id="dots" role="group" aria-label="Choose slide"></div>
     <button class="arw" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="arw" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -154,6 +155,14 @@ dialog.md[open]{display:flex;flex-direction:column}
 .sr-i b{display:block;font-size:15px}
 .sr-i small{color:var(--dim);font-size:13px}
 .sr-i .svp{font:500 12px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:var(--c);color:var(--t);white-space:nowrap}
+.sex{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 10px}
+.sex button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 13px;font:400 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+.sex button:hover{background:var(--hov);border-color:var(--dim)}
+.sint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 4px;font-size:13px;color:var(--dim)}
+.sint span{border-radius:999px;padding:5px 10px;font:500 12px/1 Inter,system-ui,sans-serif;background:var(--hov);color:var(--ink)}
+.sint span.svc{background:var(--c);color:var(--t)}
+.sint span.no{text-decoration:line-through;color:var(--dim)}
+.sr-i .why{display:block;font-size:12px;color:var(--dim);margin-top:2px}
 .sempty{color:var(--dim);padding:24px 12px;margin:0}
 .brand{display:inline-flex;align-items:center;gap:16px;color:#fff;text-decoration:none}
 .brand svg{width:54px;height:30px;flex:none}
@@ -165,6 +174,9 @@ dialog.md[open]{display:flex;flex-direction:column}
 .slide .bg::after{background:linear-gradient(90deg,rgba(11,11,11,.94) 0,rgba(11,11,11,.7) 42%,rgba(11,11,11,.12) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 45%)}
 .slide .body{position:relative;padding:110px var(--gut) clamp(84px,9vw,100px)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
+.slide p.eyebrow{margin:0 0 10px;font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.fxcap{margin:0 auto 0 0;font-size:14px;color:rgba(255,255,255,.72);pointer-events:auto}
+@media(max-width:760px){.fxcap{display:none}}
 .pill{display:inline-flex;align-items:center;gap:7px;background:var(--c);color:var(--t);border-radius:999px;padding:4px 10px 4px 5px;font:500 14px/1 Inter,system-ui,sans-serif}
 .pill i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.92);display:block}
 .pill.dk i{background:rgba(0,0,0,.75)}
@@ -293,7 +305,7 @@ footer .tmdb{margin-top:14px}
 </footer>
 
 <dialog class="md" id="searchDlg" aria-label="Search">
-  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" placeholder="Search movies and shows" aria-label="Search movies and shows" autocomplete="off"></div>
+  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" placeholder="A funny movie on Netflix to watch with my parents" aria-label="Describe what you want to watch" autocomplete="off"></div>
   <button class="md-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="sres" id="sres"></div>
 </dialog>
@@ -488,7 +500,7 @@ const FEAT=[
 const slidesEl=document.getElementById('slides'),dotsEl=document.getElementById('dots');
 slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const cls=m.c.replace(/(m\d+)d$/,'$1');
  return `<article class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${FEAT.length}: ${esc(f.t)}"><div data-art="hero" data-t="${esc(f.t)}" data-ty="${f.ty}" class="bg ${cls}" style="--c:${B.c};--mp:${m.s.split('--mp:')[1]}"></div><div class="body"><div class="wrap">
- <div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
+ <p class="eyebrow">Biggest new arrival on</p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
  ${i===0?'<h1>':'<h2>'}${esc(f.t)}${i===0?'</h1>':'</h2>'}
  <p><a href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt}>${esc(f.t)}</a>${esc(f.d)}</p>
  <a class="watch" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
@@ -505,17 +517,62 @@ addEventListener('resize',()=>slidesEl.scrollTo({left:cur*slidesEl.clientWidth})
 setCur(0);
 
 // ---- Search ----
-const IDX=(()=>{const m=new Map();const add=(t,k,ty,r)=>{const o=m.get(t);if(!o||r<o.r)m.set(t,{t,k,ty,r})};
+const IDX=(()=>{const m=new Map();const add=(t,k,ty,r)=>{const key=t+'|'+k,o=m.get(key);if(!o||r<o.r)m.set(key,{t,k,ty,r})};
  order.forEach(k=>['movie','tv'].forEach(kd=>(D[k][kd]||[]).forEach((t,i)=>add(t,k,kd,i))));
  X.forEach(([t,k,ty],i)=>add(t,k,ty==='Movie'?'movie':'tv',i));AW.forEach(a=>add(a.t,a.k,'movie',3));return[...m.values()]})();
 const sDlg=document.getElementById('searchDlg'),sq=document.getElementById('sq'),sres=document.getElementById('sres');
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-function srItem(o){const B=S[o.k],m=mv(o.t,o.k==='rent'?'theaters':o.k,1);return `<a class="sr-i" href="${page(o.t,o.ty,o.k,0,'')}"${tgt}><span data-art="thumb" data-t="${esc(o.t)}" data-ty="${o.ty}" class="th ${m.c}" style="${m.s};background:${B.c}"></span><span><b>${esc(o.t)}</b><small>${o.ty==='tv'?'Show':'Movie'}${gOf(o.t)[0]?' · '+esc(gOf(o.t)[0]):''}</small></span><span class="svp" style="--c:${B.c};--t:${B.t}">${esc(B.n)}</span></a>`}
-function drawSearch(){const q=norm(sq.value);let h;
- if(!q){h='<h3>Trending this week</h3>'+X.slice(0,6).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
- else{const hits=IDX.filter(o=>norm(o.t).includes(q)||gOf(o.t).some(g=>norm(g).startsWith(q))||norm(S[o.k].n).startsWith(q)).sort((a,b)=>(norm(b.t).startsWith(q))-(norm(a.t).startsWith(q))||a.r-b.r).slice(0,12);
-  h=hits.length?hits.map(srItem).join(''):`<p class="sempty">Nothing on this week's charts matches “${esc(sq.value)}”.</p>`}
+// ---- Plain-English search: read the request for service, type, genre and mood, then rank ----
+const LEX={
+ svc:{netflix:/\bnetflix\b/,max:/\b(hbo|max)\b/,prime:/\b(prime|amazon)\b/,disney:/\bdisney\b/,hulu:/\bhulu\b/,apple:/\bapple\b/,para:/\bparamount\b/,peacock:/\bpeacock\b/,theaters:/\b(theaters?|theatres?|cinemas?|big screen|movie theater|go out)\b/},
+ movie:/\b(movies?|films?|flicks?)\b/, tv:/\b(shows?|series|tv|binge|episodes?|seasons?|docuseries|sitcoms?)\b/,
+ g:{
+  'Comedy':/\b(funny|comed\w*|laughs?|laughing|hilarious|lighthearted|light hearted|silly|goofy|sitcoms?|rom ?coms?|feel ?good|upbeat)\b/,
+  'Horror':/\b(scary|horror|creepy|spooky|frighten\w*|terrif\w*|slasher|haunted|ghosts?|monsters?|zombies?)\b/,
+  'Thriller':/\b(thrill\w*|suspense\w*|tense|twists?|twisty|edge of (my|your|our) seats?|myster\w*|psychological|whodunn?it|gripping)\b/,
+  'Action':/\b(action|explosions?|fights?|fighting|adrenaline|heists?|chases?|superheroe?s?|spy|spies|military|war)\b/,
+  'Drama':/\b(drama\w*|emotional|moving|serious|cry|tear ?jerker|heartfelt|period piece|historical)\b/,
+  'Romance':/\b(romance|romantic|love stor\w*|date night|rom ?coms?|swoon\w*|in love|falling for)\b/,
+  'Family & Animation':/\b(family|kids?|children|child|animated|animation|cartoons?|all ages|parents|grandparents|little ones|pixar)\b/,
+  'Holiday':/\b(christmas|holidays?|festive|xmas|santa|winter|cozy|cosy|elves?|snow)\b/,
+  'Sci-Fi & Fantasy':/\b(sci ?fi|science fiction|space|fantasy|magic\w*|dystopi\w*|future\w*|aliens?|mind ?bending|dragons?|time travel|robots?)\b/,
+  'Crime':/\b(crime|detectives?|mafia|mob|murders?|cops?|police|gangsters?|true crime|cartel|criminals?)\b/,
+  'Documentary':/\b(documentar\w*|docs?|true stor\w*|real life|real events|nonfiction|non fiction|docuseries)\b/,
+  'Reality & Game':/\b(reality|competitions?|dating shows?|game shows?|cooking|baking|contestants?)\b/
+ },
+ award:/\b(awards?|oscars?|acclaimed|prestige|critically|critics|best picture|award winning)\b/,
+ neg:/\b(no|not|nothing|without|isn ?t|don ?t want|avoid|skip|but not)\s+(\w+\s+){0,2}$/
+};
+function parseAsk(raw){const q=(' '+norm(raw)+' ').replace(/\b(show|give|find|tell) (me|us)\b/g,' ').replace(/\bcould you show\b/g,' ');const out={svc:[],kind:'',g:[],no:[],award:false,q:norm(raw)};
+ for(const [k,re] of Object.entries(LEX.svc))if(re.test(q))out.svc.push(k);
+ const mv=LEX.movie.test(q),tv=LEX.tv.test(q);if(mv&&!tv)out.kind='movie';else if(tv&&!mv)out.kind='tv';
+ for(const [g,re] of Object.entries(LEX.g)){const m=q.match(new RegExp(re.source,'g'));if(!m)continue;
+  let neg=false;for(const w of m){const at=q.indexOf(w);if(LEX.neg.test(q.slice(Math.max(0,at-30),at)))neg=true}
+  (neg?out.no:out.g).push(g)}
+ out.award=LEX.award.test(q);return out}
+const AWT=new Set(AW.map(a=>a.t));
+function askRank(I){
+ return IDX.map(o=>{const gs=gOf(o.t);let sc=0,why=[];
+  if(I.svc.length&&!I.svc.includes(o.k))return null;
+  if(I.kind&&o.ty!==I.kind)return null;
+  if(I.no.some(g=>gs.includes(g)))return null;
+  const hit=I.g.filter(g=>gs.includes(g));
+  if(I.g.length&&!hit.length&&!(I.award&&AWT.has(o.t)))return null;
+  hit.forEach(g=>{sc+=gs[0]===g?3:2});if(I.g.length&&hit.length===I.g.length)sc+=2;
+  if(I.award&&AWT.has(o.t)){sc+=4;why.push(AW.find(a=>a.t===o.t).aw)}
+  if(norm(o.t).includes(I.q)&&I.q.length>2)sc+=12;
+  sc+=(10-Math.min(o.r,10))/10;
+  why.push(o.k==='theaters'?'In theaters':o.k==='rent'?'Rent or buy':`#${o.r+1} on ${S[o.k].n}`);
+  return {...o,sc,why:why.join(' · ')}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||a.r-b.r).filter((o,i,a)=>a.findIndex(x=>x.t===o.t)===i)}
+const EX=['A funny movie to watch with my parents','Something scary for a group tonight','A cozy Christmas movie on Netflix','A gripping crime show to binge','Award winners I can stream','A sci-fi movie in theaters'];
+function srItem(o){const B=S[o.k],m=mv(o.t,o.k==='rent'?'theaters':o.k,1);return `<a class="sr-i" href="${page(o.t,o.ty,o.k,0,'')}"${tgt}><span data-art="thumb" data-t="${esc(o.t)}" data-ty="${o.ty}" class="th ${m.c}" style="${m.s};background:${B.c}"></span><span><b>${esc(o.t)}</b><small>${o.ty==='tv'?'Show':'Movie'}${gOf(o.t)[0]?' · '+esc(gOf(o.t).join(', ')):''}</small>${o.why?`<span class="why">${esc(o.why)}</span>`:''}</span><span class="svp" style="--c:${B.c};--t:${B.t}">${esc(B.n)}</span></a>`}
+function drawSearch(){const raw=sq.value.trim();let h;
+ if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,5).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
+ else{const I=parseAsk(raw),hits=askRank(I).slice(0,12);
+  const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`),I.award?'<span>Award contenders</span>':''].filter(Boolean);
+  h=(tags.length?`<div class="sint">Looking for ${tags.join('')}</div>`:'')+(hits.length?hits.map(srItem).join(''):`<p class="sempty">Nothing on this week's charts fits that. Try fewer details, or a different service.</p>`)}
  sres.innerHTML=h;attachArt(sres)}
+sres.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){sq.value=b.dataset.ex;drawSearch();sq.focus()}});
 function openSearch(){sq.value='';drawSearch();sDlg.showModal();sq.focus()}
 document.getElementById('openSearch').onclick=openSearch;
 sq.addEventListener('input',drawSearch);
