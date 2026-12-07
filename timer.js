@@ -36,6 +36,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
 .wt-act{display:flex;gap:10px;flex-wrap:wrap}
 .wt-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;text-decoration:none}
 .wt-btn.pri{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;border-color:transparent}
+.wt-btn.pri.go{background:#F2B705;color:#141006}
 .wt-btn:hover{filter:brightness(1.08)}
 .wt-pick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start;margin:8px 0 22px}
 .wt-pp{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--c)}
@@ -93,7 +94,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
   function intro() {
     body.innerHTML = `<h2 id="wtH">Set a time limit</h2><p>Just watch something lol</p>
 <div class="wt-mins" role="group" aria-label="Timer length">${[2, 5, 10, 15, 20].map(m => `<button type="button" data-m="${m}" aria-pressed="${m === mins}">${m} min</button>`).join('')}</div>
-<div class="wt-act"><button class="wt-btn pri" type="button" data-go>Start ${mins}-minute timer</button><button class="wt-btn" type="button" data-now>Just pick one now</button></div>`;
+<div class="wt-act"><button class="wt-btn pri go" type="button" data-go>Start ${mins}-minute timer</button><button class="wt-btn" type="button" data-now>Just pick one now</button></div>`;
   }
   function running() {
     body.innerHTML = `<h2 id="wtH">Timer running</h2><p>You have <b id="wtLeft">${fmt(end - Date.now())}</b> left to choose. When it's up, we'll pick a movie for you.</p>
