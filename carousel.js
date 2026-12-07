@@ -1,4 +1,5 @@
 // Carousel scroll arrows: on hover, every horizontal strip (.strip, .mstrip) shows Previous/Next buttons
+// (a smaller pair on the streaming-service chip row, .pwrap .chips)
 // styled like the hero's arrows. Mouse and trackpad only; touch keeps plain swiping.
 (() => {
   const css = `
@@ -12,18 +13,22 @@
   .sxb.p{left:max(8px,calc(max(var(--gut),(100% - var(--max))/2) - 22px))}
   .sxb.n{right:max(8px,calc(max(var(--gut),(100% - var(--max))/2) - 22px))}
   .more .sxb.p{left:-22px}.more .sxb.n{right:-22px}
+  .sx.sm .sxb{top:50%;z-index:3;width:28px;height:28px}
+  .sx.sm .sxb svg{width:14px;height:14px}
+  .sx.sm .sxb.p{left:4px}.sx.sm .sxb.n{right:4px}
   .sx:hover .sxb.on,.sxb.on:focus-visible{opacity:1;pointer-events:auto}
 }
 @media (prefers-reduced-motion:reduce){.sxb{transition:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const SM = '.pwrap .chips', SEL = '.strip,.mstrip,' + SM;
   const smooth = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => e.target.__sx && e.target.__sx())) : null;
 
   function enhance(strip) {
     if (strip.__sx) return;
-    const wrap = document.createElement('div'); wrap.className = 'sx';
+    const wrap = document.createElement('div'); wrap.className = strip.matches(SM) ? 'sx sm' : 'sx';
     strip.parentNode.insertBefore(wrap, strip); wrap.appendChild(strip);
     const mk = (cls, label, d, dir) => {
       const b = document.createElement('button');
@@ -44,13 +49,13 @@
     update();
   }
 
-  const scan = root => (root.querySelectorAll ? root.querySelectorAll('.strip,.mstrip') : []).forEach(enhance);
+  const scan = root => (root.querySelectorAll ? root.querySelectorAll(SEL) : []).forEach(enhance);
   scan(document);
   // Strips are re-rendered as filters change, so pick up new ones as they appear.
   new MutationObserver(ms => {
     for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {
-      if (n.matches('.strip,.mstrip')) enhance(n); else scan(n);
-      if (n.parentNode && n.parentNode.matches && n.parentNode.matches('.strip,.mstrip') && n.parentNode.__sx) n.parentNode.__sx();
+      if (n.matches(SEL)) enhance(n); else scan(n);
+      if (n.parentNode && n.parentNode.matches && n.parentNode.matches(SEL) && n.parentNode.__sx) n.parentNode.__sx();
     }
   }).observe(document.body, { childList: true, subtree: true });
 })();
