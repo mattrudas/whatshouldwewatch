@@ -473,10 +473,10 @@ const D={
 const X=[['Blade Runner 2099','prime','Series'],['The Mosquito Bowl','netflix','Movie'],['The Body','netflix','Series'],['Dig','peacock','Series'],['Way of the Warrior Kid','apple','Movie'],['The End of Oak Street','max','Movie'],['Planes, Trains & Automobiles','para','Movie'],['The Lord of the Rings: The Rings of Power','prime','Series'],['The Hunting Wives','netflix','Series'],['From','mgm','Series']];
 const XM=[['The Mosquito Bowl','netflix'],['Way of the Warrior Kid','apple'],['The End of Oak Street','max'],['Planes, Trains & Automobiles','para'],['Guarding Stars','netflix'],['Runner','hulu'],['Clashing Through the Snow','prime'],['Madden','prime'],['Elf','prime'],['The Man with the Bag','prime']].map(x=>[...x,'Movie']);
 const XT=[['Blade Runner 2099','prime'],['The Body','netflix'],['Dig','peacock'],['The Lord of the Rings: The Rings of Power','prime'],['The Hunting Wives','netflix'],['From','mgm'],['Nocturne','apple'],['Yellowjackets','para'],['The Gilded Age','max'],['The Altruists','netflix']].map(x=>[...x,'Series']);
-const GN=['Action','Comedy','Crime','Documentary','Drama','Family & Animation','Holiday','Horror','Reality & Game','Romance','Sci-Fi & Fantasy','Thriller'];
-const A='Action',C='Comedy',CR='Crime',DO='Documentary',DR='Drama',F='Family & Animation',H='Holiday',HO='Horror',R='Reality & Game',RO='Romance',SF='Sci-Fi & Fantasy',T='Thriller';
+const GN=['Action','Comedy','Crime','Documentary','Drama','Family & Animation','Holiday','Horror','Reality & Game','Romance','Sci-Fi & Fantasy','Sports','Thriller'];
+const A='Action',C='Comedy',CR='Crime',DO='Documentary',DR='Drama',F='Family & Animation',H='Holiday',HO='Horror',R='Reality & Game',RO='Romance',SF='Sci-Fi & Fantasy',SP='Sports',T='Thriller';
 const G={
-'The Super Mario Galaxy Movie':[F],'In a Holidaze':[H,RO],'The Peanuts Movie':[F],'The Kitchen':[CR],'The Good Liar':[T],'Shrek':[F,C],'The Three Burials of Melquiades Estrada':[DR],'The Mosquito Bowl':[DR],'All for Christmas':[H,RO],'Steps':[F,C],
+'The Super Mario Galaxy Movie':[F],'In a Holidaze':[H,RO],'The Peanuts Movie':[F],'The Kitchen':[CR],'The Good Liar':[T],'Shrek':[F,C],'The Three Burials of Melquiades Estrada':[DR],'The Mosquito Bowl':[SP,DR],'All for Christmas':[H,RO],'Steps':[F,C],
 'Trinity':[DR],'Pride and Prejudice':[RO,DR],'The Hunting Wives':[T,DR],"Salish's 12 Games of Christmas":[R,H],'Toos: The Van der Valk Kidnapping':[CR,DR],'World War II: Behind Enemy Lines':[DO],'The Body':[HO,T],'From':[HO],'Fool Night':[SF],'Always on Call':[DR],
 'The End of Oak Street':[SF,T],'Elf':[H,C],"National Lampoon's Christmas Vacation":[H,C],'Tony':[DR,C],'Seized':[DO],'Christmas with the Kranks':[H,C],'The Polar Express':[H,F],'The Buffalo Miracle':[DO,H],'Four Christmases':[H,C],'The Magic Faraway Tree':[F,SF],
 'The Gilded Age':[DR],'South Park':[C],'Deadly Women 2.0':[DO,CR],'Holiday Baking Championship':[R,H],'90 Day: Hunt for Love':[R],'90 Day Fiancé: The Other Way':[R],'My Big Fat Fabulous Life':[R],'Beat Bobby Flay':[R],'Andrew Tate: Toxic Empire':[DO,CR],'7 Little Johnstons':[R],
@@ -486,14 +486,14 @@ const G={
 'Percy Jackson and the Olympians':[SF,F],'The Kardashians':[R],"All's Fair":[DR],'The Remarried Empress':[RO,SF],'VisionQuest':[A,SF],'Loki':[SF,A],'Charmed':[SF,DR],'Tracker':[CR,DR],'Rivals':[DR],"Grey's Anatomy":[DR],
 'Runner':[A,C],'The Hunger Games: Mockingjay – Part 2':[SF,A],'The Hunger Games: The Ballad of Songbirds & Snakes':[SF,A],'The Holiday':[H,RO],
 'Abbott Elementary':[C],'Best Medicine':[DR,C],'Doc':[DR],'General Hospital':[DR],'The Floor':[R],'Love Island Australia':[R],'Phony':[C,T],'The Circle':[R],
-'Way of the Warrior Kid':[DR,A],'F1':[DR,A],'Mayday':[A,C],'Matchbox the Movie':[A,F],'Wolfs':[A,C],'Minority Report':[SF,T],'Men in Black':[SF,C],'Tenzing':[DR,A],'Snoopy Presents: 12 Days of Snoopy':[H,F],'Sunshine':[SF,T],
-'Nocturne':[CR,T],'12 12 12':[CR,T],'Bad Monkey':[CR,C],'Stick':[C],'Ted Lasso':[C],'Slow Horses':[T],'Silo':[SF],'Dark Matter':[SF,T],'Severance':[SF,T],'Monarch: Legacy of Monsters':[SF,A],
+'Way of the Warrior Kid':[DR,A],'F1':[SP,DR,A],'Mayday':[A,C],'Matchbox the Movie':[A,F],'Wolfs':[A,C],'Minority Report':[SF,T],'Men in Black':[SF,C],'Tenzing':[DR,A],'Snoopy Presents: 12 Days of Snoopy':[H,F],'Sunshine':[SF,T],
+'Nocturne':[CR,T],'12 12 12':[CR,T],'Bad Monkey':[CR,C],'Stick':[C],'Ted Lasso':[C,SP],'Slow Horses':[T],'Silo':[SF],'Dark Matter':[SF,T],'Severance':[SF,T],'Monarch: Legacy of Monsters':[SF,A],
 'The Unholy Trinity':[A],'Oscar Shaw':[A,CR],'Thieves Highway':[A,T],'Scary Movie':[C,HO],'Drive Through Fire':[T,A],'Off the Grid':[A,T],'Top Gun: Maverick':[A],'Tuner':[T,CR],'One Mile: Chapter One':[A,T],'One Mile: Chapter Two':[A,T],
 'Tulsa King':[CR,DR],'MobLand':[CR,DR],'Dexter: Resurrection':[CR,T],'Marshals':[DR,CR],'Dexter':[CR,T],'Yellowstone':[DR],'Lioness':[T,A],'Sabrina, the Teenage Witch':[C,SF],
 'Sense and Sensibility':[RO,DR],'One Night Only':[RO,C],'Dig':[C],'The Good Daughter':[T,DR],'The Rainmaker':[DR],'The Fall and Rise of Reggie Dinkins':[C],'Line of Fire':[DR,CR],'Crystal Lake':[HO],'The Day of the Jackal':[T],'A Friend of the Family':[CR,DR],'Taboo':[DR],'Heartland':[DR],
 'The Hunger Games: Sunrise on the Reaping':[SF,A],'Focker In-Law':[C],'Violent Night 2':[H,A],'Hexed':[F,C],'Spider-Man: Brand New Day':[A,SF],'Ebenezer':[H,HO],'I Play Rocky':[DR],'Behemoth!':[DR],'The Cat in the Hat':[F,C],'Hershey':[DR],
 'The Invite':[C,DR],'Possible Love':[DR,RO],'La Bola Negra':[DR],'Project Hail Mary':[SF,DR],'Wild Horse Nine':[C,T],'The Odyssey':[A,DR],
-'Guarding Stars':[H,RO],'Planes, Trains & Automobiles':[C],'Madden':[DR],'The Man with the Bag':[H,A],'Yellowjackets':[HO,DR],'The Altruists':[DR]
+'Guarding Stars':[H,RO],'Planes, Trains & Automobiles':[C],'Madden':[SP,DR],'The Man with the Bag':[H,A],'Yellowjackets':[HO,DR],'The Altruists':[DR]
 };
 const gOf=t=>G[t]||[];
 const MOT={
@@ -508,6 +508,7 @@ const MOT={
 'Horror':"<g class='f'><path d='M5 0v16a3 3 0 0 0 6 0V0zM29 0v9a3 3 0 0 0 6 0V0z'/></g><path d='M20 36l4-6 4 6 4-6 4 6'/>",
 'Reality & Game':"<rect x='4' y='4' width='16' height='16' rx='2'/><g class='f'><rect x='28' y='28' width='16' height='16' rx='2'/></g>",
 'Romance':"<g class='f'><path d='M14 21l-6.5-6.2a3.8 3.8 0 0 1 6.5-4.4 3.8 3.8 0 0 1 6.5 4.4zM36 43l-5-4.8a3 3 0 0 1 5-3.4 3 3 0 0 1 5 3.4z'/></g>",
+'Sports':"<path d='M24 0v48'/><circle cx='24' cy='24' r='9'/><g class='f'><circle cx='24' cy='24' r='1.6'/></g>",
 'Thriller':"<circle cx='24' cy='24' r='4'/><circle cx='24' cy='24' r='11'/><circle cx='24' cy='24' r='18'/>"
 };
 const motSvg=(g,ink,op)=>`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='${ink}' stroke-opacity='${op}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><style>.f{fill:${ink};fill-opacity:${op};stroke:none}</style>${MOT[g]}</svg>`;
@@ -706,7 +707,8 @@ const LEX={
   'Sci-Fi & Fantasy':/\b(sci ?fi|science fiction|space|fantasy|magic\w*|dystopi\w*|future\w*|aliens?|mind ?bending|dragons?|time travel|robots?)\b/,
   'Crime':/\b(crime|detectives?|mafia|mob|murders?|cops?|police|gangsters?|true crime|cartel|criminals?)\b/,
   'Documentary':/\b(documentar\w*|docs?|true stor\w*|real life|real events|nonfiction|non fiction|docuseries)\b/,
-  'Reality & Game':/\b(reality|competitions?|dating shows?|game shows?|cooking|baking|contestants?)\b/
+  'Reality & Game':/\b(reality|competitions?|dating shows?|game shows?|cooking|baking|contestants?)\b/,
+  'Sports':/\b(sports?|football|basketball|baseball|soccer|hockey|boxing|wrestling|tennis|golf|racing|f1|nfl|nba|olympics?|athletes?)\b/
  },
  award:/\b(awards?|oscars?|acclaimed|prestige|critically|critics|best picture|award winning)\b/,
  neg:/\b(no|not|nothing|without|isn ?t|don ?t want|avoid|skip|but not)\s+(\w+\s+){0,2}$/

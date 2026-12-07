@@ -24,10 +24,14 @@ export const GENRE = {
   53: 'Thriller', 9648: 'Thriller',
 };
 const HOLIDAY = /\b(christmas|xmas|santa|holiday|holidays|hanukkah|noel|north pole|mistletoe|grinch|elves|elf)\b/i;
+// TMDB has no sports genre, so sports titles are picked out by their title and synopsis, like Holiday.
+const SPORTS = /\b(sports?|football|nfl|super bowl|quarterback|basketball|nba|wnba|baseball|mlb|world series|soccer|world cup|premier league|hockey|nhl|boxing|boxer|ufc|mma|wrestl(er|ers|ing)|tennis|golf(er|ers|ing)?|formula (1|one)|f1|nascar|olymp(ic|ics|ian|ians)|athletes?|skateboard(er|ers|ing)?|surf(er|ers|ing))\b/i;
 
 export function genresOf(x) {
   const out = [];
-  if (HOLIDAY.test(`${x.title || x.name || ''} ${x.overview || ''}`)) out.push('Holiday');
+  const text = `${x.title || x.name || ''} ${x.overview || ''}`;
+  if (HOLIDAY.test(text)) out.push('Holiday');
+  if (SPORTS.test(text)) out.push('Sports');
   const ids = x.genre_ids || (x.genres || []).map(g => g.id);
   for (const id of ids) { const g = GENRE[id]; if (g && !out.includes(g)) out.push(g) }
   return out.slice(0, 3);
