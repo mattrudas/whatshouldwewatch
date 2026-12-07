@@ -28,8 +28,9 @@ async function discover(ty, provider, token) {
     watch_region: 'US', with_watch_providers: String(provider), with_watch_monetization_types: 'flatrate',
     sort_by: 'popularity.desc', include_adult: 'false', language: 'en-US', page: '1',
   });
-  const j = await tmdb(`/discover/${ty}?${q}`, token);
-  return (j.results || []).filter(keep).map(x => item(x, ty));
+  const p2 = new URLSearchParams(q); p2.set('page', '2');
+  const [a, b] = await Promise.all([tmdb(`/discover/${ty}?${q}`, token), tmdb(`/discover/${ty}?${p2}`, token).catch(() => ({ results: [] }))]);
+  return [...(a.results || []), ...(b.results || [])].filter(keep).map(x => item(x, ty));
 }
 
 export default async function handler(req, res) {
@@ -56,7 +57,7 @@ export default async function handler(req, res) {
     const services = {};
     for (const [k, ty, xs] of lists) {
       services[k] = services[k] || { movie: [], tv: [] };
-      services[k][ty] = xs.slice(0, 20).map(x => ({ ...x, on: onMap.get(x.id) || [k] }));
+      services[k][ty] = xs.slice(0, 40).map(x => ({ ...x, on: onMap.get(x.id) || [k] }));
     }
 
     const streamingIds = new Set(onMap.keys());
