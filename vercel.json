@@ -1,4 +1,14 @@
 {
   "cleanUrls": true,
-  "crons": [{ "path": "/api/catalog", "schedule": "7 12 * * *" }]
+  "crons": [
+    {
+      "path": "/api/catalog",
+      "schedule": "7 12 * * *"
+    }
+  ],
+  "functions": {
+    "api/catalog.js": {
+      "maxDuration": 60
+    }
+  }
 }

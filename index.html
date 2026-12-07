@@ -776,9 +776,10 @@ function applyCatalog(j){
   if(x.poster||x.backdrop)ART.set(x.ty+'|'+x.t,Promise.resolve({id:x.id,title:x.t,poster:x.poster,backdrop:x.backdrop}));seen.set(x.id,x);return x.t};
  order.filter(k=>k!=='theaters').forEach(k=>{const L=j.services[k];if(!L)return;D[k]={movie:(L.movie||[]).map(take),tv:(L.tv||[]).map(take)}});
  if(j.theaters&&j.theaters.length)D.theaters={movie:j.theaters.map(x=>take({...x,on:['theaters']})),movieLabel:'Now playing'};
- const svcOf=id=>{const x=seen.get(id);if(!x)return null;const k=order.find(k=>k!=='theaters'&&(D[k][x.ty]||[]).includes(x.t));return k||(x.on||[])[0]};
+ const firstSvc=new Map();order.filter(k=>k!=='theaters').forEach(k=>['movie','tv'].forEach(ty=>(D[k][ty]||[]).forEach(t=>{const key=ty+'|'+t;if(!firstSvc.has(key))firstSvc.set(key,k)})));
+ const svcOf=id=>{const x=seen.get(id);if(!x)return null;return firstSvc.get(x.ty+'|'+x.t)||(x.on||[])[0]};
  const byPop=ty=>[...seen.values()].filter(x=>x.ty===ty&&!(x.on||[]).includes('theaters')&&(x.on||[]).length).sort((a,b)=>b.pop-a.pop).map(x=>x.id);
- const top=ty=>{const ids=[...new Set([...(j.trending&&j.trending[ty]||[]),...byPop(ty)])];return ids.map(id=>{const x=seen.get(id),k=svcOf(id);return x&&k?[x.t,k,ty==='movie'?'Movie':'Series']:null}).filter(Boolean).slice(0,25)};
+ const top=ty=>{const ids=[...new Set([...(j.trending&&j.trending[ty]||[]),...byPop(ty)])].slice(0,200);return ids.map(id=>{const x=seen.get(id),k=svcOf(id);return x&&k?[x.t,k,ty==='movie'?'Movie':'Series']:null}).filter(Boolean).slice(0,25)};
  const m=top('movie'),t=top('tv');
  XM.length=0;m.forEach(r=>XM.push(r));XT.length=0;t.forEach(r=>XT.push(r));
  X.length=0;for(let i=0;X.length<25&&(i<m.length||i<t.length);i++){if(m[i])X.push(m[i]);if(t[i]&&X.length<25)X.push(t[i])}

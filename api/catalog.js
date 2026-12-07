@@ -1,5 +1,5 @@
 // Daily catalog for the home page, built from TMDB.
-// GET /api/catalog -> popular movies and shows on each service (US), movies now in theaters,
+// GET /api/catalog -> the 500 most popular movies and shows on each service (US), movies now in theaters,
 // this week's trending titles, and every tracked service each title streams on.
 // Cached at the edge for 24 hours, so the first visitor each day triggers a fresh pull.
 
@@ -23,14 +23,34 @@ function item(x, ty) {
 // Skip obscure entries and anything without artwork or an English-friendly title.
 const keep = x => (x.poster_path || x.backdrop_path) && (x.vote_count || 0) >= 20 && !x.adult;
 
-async function discover(ty, provider, token) {
-  const q = new URLSearchParams({
-    watch_region: 'US', with_watch_providers: String(provider), with_watch_monetization_types: 'flatrate',
-    sort_by: 'popularity.desc', include_adult: 'false', language: 'en-US', page: '1',
+const PAGES = 25; // 20 per page -> up to 500 titles per service and type
+
+// Run async jobs with a cap on how many are in flight, to stay inside TMDB's rate limit.
+async function pool(jobs, limit) {
+  const out = new Array(jobs.length); let i = 0;
+  await Promise.all(Array.from({ length: limit }, async () => {
+    while (i < jobs.length) { const n = i++; out[n] = await jobs[n](); }
+  }));
+  return out;
+}
+
+async function page(path, token, tries = 3) {
+  for (let t = 0; t < tries; t++) {
+    try { return await tmdb(path, token) } catch (e) {
+      if (t === tries - 1) return { results: [] };
+      await new Promise(r => setTimeout(r, 400 * (t + 1)));
+    }
+  }
+}
+
+function discoverJobs(ty, provider, token) {
+  return Array.from({ length: PAGES }, (_, n) => () => {
+    const q = new URLSearchParams({
+      watch_region: 'US', with_watch_providers: String(provider), with_watch_monetization_types: 'flatrate',
+      sort_by: 'popularity.desc', include_adult: 'false', language: 'en-US', page: String(n + 1),
+    });
+    return page(`/discover/${ty}?${q}`, token);
   });
-  const p2 = new URLSearchParams(q); p2.set('page', '2');
-  const [a, b] = await Promise.all([tmdb(`/discover/${ty}?${q}`, token), tmdb(`/discover/${ty}?${p2}`, token).catch(() => ({ results: [] }))]);
-  return [...(a.results || []), ...(b.results || [])].filter(keep).map(x => item(x, ty));
 }
 
 export default async function handler(req, res) {
@@ -42,7 +62,17 @@ export default async function handler(req, res) {
     const keys = Object.keys(SERVICES);
 
     const [lists, nowPlaying, trendM, trendT] = await Promise.all([
-      Promise.all(keys.flatMap(k => ['movie', 'tv'].map(ty => discover(ty, ids[k], token).then(xs => [k, ty, xs]).catch(() => [k, ty, []])))),
+      (async () => {
+        const combos = keys.flatMap(k => ['movie', 'tv'].map(ty => [k, ty]));
+        const jobs = combos.flatMap(([k, ty]) => discoverJobs(ty, ids[k], token));
+        const pages = await pool(jobs, 12);
+        return combos.map(([k, ty], c) => {
+          const seen = new Set();
+          const xs = pages.slice(c * PAGES, (c + 1) * PAGES).flatMap(p => p.results || [])
+            .filter(keep).filter(x => !seen.has(x.id) && seen.add(x.id)).map(x => item(x, ty));
+          return [k, ty, xs];
+        });
+      })(),
       tmdb('/movie/now_playing?region=US&language=en-US&page=1', token).catch(() => ({ results: [] })),
       tmdb('/trending/movie/week?language=en-US', token).catch(() => ({ results: [] })),
       tmdb('/trending/tv/week?language=en-US', token).catch(() => ({ results: [] })),
@@ -57,7 +87,8 @@ export default async function handler(req, res) {
     const services = {};
     for (const [k, ty, xs] of lists) {
       services[k] = services[k] || { movie: [], tv: [] };
-      services[k][ty] = xs.slice(0, 40).map(x => ({ ...x, on: onMap.get(x.id) || [k] }));
+      // Backdrops are only shown for the first few in each list; drop the rest to keep the payload small.
+      services[k][ty] = xs.slice(0, 500).map((x, i) => ({ ...x, backdrop: i < 40 ? x.backdrop : null, on: onMap.get(x.id) || [k] }));
     }
 
     const streamingIds = new Set(onMap.keys());
