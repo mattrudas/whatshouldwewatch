@@ -46,7 +46,10 @@ ${robots ? `<meta name="robots" content="${robots}">` : `<link rel="canonical" h
 ${canon ? `<meta property="og:url" content="${esc(canon)}">` : ''}
 <meta property="og:image" content="https://www.whatshouldwewatch.tv/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/logo.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${ld ? `<script type="application/ld+json">${json(ld)}</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
