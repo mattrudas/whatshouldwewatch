@@ -212,12 +212,13 @@ header h2{font-size:24px;font-weight:500}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--inv)}
 #q{flex:1 1 220px;max-width:340px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 18px;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:2px solid var(--c);background:var(--c);color:var(--t);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;transition:opacity .15s}
+.chip{border:2px solid var(--c);background:var(--c);color:var(--t);border-radius:999px;padding:0 16px;height:44px;cursor:pointer;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;transition:opacity .15s}
 .chip[aria-pressed=false]{background:transparent;color:var(--dim);border-color:var(--line)}
 .chip[aria-pressed=false]:hover{color:var(--ink);border-color:var(--dim)}
 .chip.all{--c:var(--ink);--t:var(--inv)}
 .chip{display:inline-flex;align-items:center;gap:8px}
-.chip .lg{width:24px;height:24px;border-radius:50%;flex:none;object-fit:cover;margin-left:-8px}
+.chip .lg{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;margin-left:-10px}
+.chip .lg.tk{width:22px;height:22px;margin-left:-4px}
 .chip .x{width:14px;height:14px;flex:none;margin-right:-4px;opacity:.85}
 .chip:hover .x{opacity:1}
 .chip .tk{border-radius:0}
@@ -233,15 +234,15 @@ header h2{font-size:24px;font-weight:500}
 .pwrap.e::after{opacity:0}
 .thslot{flex:none;display:flex}
 .thslot .chip[aria-pressed=false]{background:color-mix(in srgb,#F2B705 14%,transparent)}
-.seg2{flex:none;display:inline-flex;border:2px solid var(--line);border-radius:999px;padding:2px;background:var(--panel)}
-.seg2 button{border:0;background:none;min-height:32px;padding:0 14px;border-radius:999px;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--dim);cursor:pointer}
+.seg2{flex:none;display:inline-flex;align-items:center;height:44px;box-sizing:border-box;border:2px solid var(--line);border-radius:999px;padding:2px;background:var(--panel)}
+.seg2 button{border:0;background:none;height:36px;padding:0 14px;border-radius:999px;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--dim);cursor:pointer}
 .seg2 button:hover{color:var(--ink)}
 .seg2 button[aria-pressed=true]{background:var(--ink);color:var(--inv)}
 @media(max-width:760px){.bar-f{flex-wrap:wrap}.pwrap{flex-basis:100%}.gsel{margin-left:auto}}
 .gsel{display:flex;align-items:center;gap:10px;flex:none}
 .gl2{font:500 14px/1 Inter,system-ui,sans-serif;color:var(--dim)}
 .gbox{position:relative;display:block}
-.gsel select{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;min-height:40px;padding:0 38px 0 16px;cursor:pointer}
+.gsel select{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;height:44px;padding:0 38px 0 16px;cursor:pointer}
 .gsel select:hover{border-color:var(--dim)}
 .gsel svg{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
