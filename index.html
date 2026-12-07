@@ -173,6 +173,21 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .tile .sv{font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;margin-top:12px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);width:fit-content}
 .tile.light .sv{background:rgba(0,0,0,.12)}
 .tile .ty{font-size:12px;opacity:.85;margin-top:4px}
+.gm{scroll-snap-align:start;background:var(--c);color:var(--t);border-radius:16px;padding:18px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-decoration:none;position:relative;overflow:hidden;transition:transform .15s}
+.gm:hover{transform:translateY(-3px)}
+.gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
+.gm-lg{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-live{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);color:#fff;font-size:13px}
+.gm-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3e36}
+.gm-teams{display:grid;gap:12px}
+.gm-t{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;font:500 19px/1.15 "Hanken Grotesk",system-ui,sans-serif}
+.gm-t img,.gm-t i{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:contain;padding:5px;display:block}
+.gm-t b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-t span{font-variant-numeric:tabular-nums}
+.gm-st{font-size:13px;opacity:.85;margin-top:-6px}
+.gm .sv{font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);width:fit-content;display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm.light .sv{background:rgba(0,0,0,.12)}
+.spmsg{color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto}
 .mot{position:relative;isolation:isolate}
 .mot::before{content:'';position:absolute;inset:0;background-image:var(--mi);background-size:var(--ms,48px);background-position:var(--mp,0 0);z-index:-1;pointer-events:none}
 
@@ -356,7 +371,7 @@ header h2{font-size:24px;font-weight:500}
   <div class="wrap">
     <div class="bar-f">
       <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
-      <div class="gsel"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="gsel"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option><option value="sports">Sports</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
       <div class="gsel"><span class="gl2" id="genreL">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
     </div>
   </div>
@@ -526,7 +541,7 @@ const AW=[
 const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
 const order=['netflix','max','prime','disney','hulu','apple','para','peacock','theaters'];
 const st={on:new Set(order),genre:'',kind:'movie'};
-const loadSt=()=>{try{const s=JSON.parse(localStorage.getItem('stv3')||'null');if(s){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv'].includes(s.kind))st.kind=s.kind;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}};loadSt();
+const loadSt=()=>{try{const s=JSON.parse(localStorage.getItem('stv3')||'null');if(s){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}};loadSt();
 // Coming back to a page the browser kept in memory (or filters changed in another tab): pick up the latest filters.
 const resync=()=>{loadSt();const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
 addEventListener('pageshow',e=>{if(e.persisted)resync()});addEventListener('storage',e=>{if(e.key==='stv3')resync()});
@@ -589,9 +604,37 @@ function refine(){const out=document.getElementById('out'),bar=document.querySel
   setTimeout(()=>{if(tok!==refTok)return;out.classList.remove('sizing');out.style.height=''},650);
   setTimeout(()=>{if(tok===refTok)out.classList.remove('entering')},1700)},330)}
 const descEl=document.querySelector('meta[name=description]'),HOME_DESC=descEl.content;const setDesc=d=>{descEl.content=d};
+// ---- Live sports: games on the tracked services today and the next two days, from /api/sports (ESPN schedules) ----
+let SP=null,spAt=0;
+function loadSports(){spAt=Date.now();return fetch('/api/sports').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{SP=j&&j.games?j:{games:[]};if(st.kind==='sports')render()})}
+setInterval(()=>{if(st.kind==='sports'&&!document.hidden)loadSports()},60000);
+const dayKey=d=>d.toLocaleDateString('en-CA');
+function gameCard(g){const o=g.on[0],k=o.k,more=g.on.length-1,q=encodeURIComponent(g.away.n+' '+g.home.n);
+ const time=new Date(g.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ return `<a class="gm${S[k].t!=='#fff'?' light':''}" style="--c:${S[k].c};--t:${S[k].t}" href="${(GO[k]||GO.jw)(q)}" target="_blank" rel="noopener" aria-label="${esc(g.away.full||g.away.n)} at ${esc(g.home.full||g.home.n)}, ${g.live?'live now':time}, on ${esc(S[k].n)}">
+  <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live?'<span class="gm-live">Live</span>':`<span>${esc(time)}</span>`}</div>
+  <div class="gm-teams">${[g.away,g.home].map(t=>`<div class="gm-t">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'<i></i>'}<b>${esc(t.n)}</b>${g.live&&t.score?`<span>${esc(t.score)}</span>`:''}</div>`).join('')}</div>
+  ${g.live&&g.st?`<div class="gm-st">${esc(g.st)}</div>`:''}
+  <div><span class="sv">${svIco(k)}${esc(S[k].n)}${o.via?' · '+esc(o.via):''}${more?` +${more}`:''}</span></div></a>`}
+function renderSports(){
+ const kd=document.getElementById('kind');kd.value='sports';kd.closest('.gsel').classList.add('on');window.__ddSync&&window.__ddSync();
+ document.body.classList.remove('listmode');document.getElementById('lvHead').innerHTML='';
+ document.title='Live sports on every streaming service — Whatshouldwewatch.tv';
+ const out=document.getElementById('out');
+ if(!SP){out.innerHTML='<p class="spmsg">Loading games…</p>';if(Date.now()-spAt>5000)loadSports();return}
+ const every=st.on.size===order.length;
+ const gs=SP.games.map(g=>({...g,on:g.on.filter(o=>S[o.k]&&(every||st.on.has(o.k)))})).filter(g=>g.on.length);
+ const today=new Date(),tmw=new Date(Date.now()+864e5),rows=[],by=new Map();
+ const live=gs.filter(g=>g.live);if(live.length)rows.push(['Live now',live]);
+ for(const g of gs.filter(g=>!g.live)){const d=new Date(g.at),key=dayKey(d);if(!by.has(key))by.set(key,{d,xs:[]});by.get(key).xs.push(g)}
+ for(const [key,{d,xs}] of by)rows.push([key===dayKey(today)?'Later today':key===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),xs]);
+ out.innerHTML=rows.length?rows.map(([h,xs])=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2></div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No games on ${every?'these services':'the selected services'} in the next few days.</p>`;
+}
 function render(){
  try{localStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind}))}catch(e){}
  drawChips();drawSrc();
+ document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';
+ if(st.kind==='sports'){renderSports();return}
  const best=new Map();
  const kinds=st.kind==='all'?['movie','tv']:[st.kind];
  order.filter(k=>st.on.has(k)).forEach(k=>kinds.forEach(kd=>(D[k][kd]||[]).forEach((t,i)=>{const b=best.get(t);if(!b||i<b.i)best.set(t,{t,k,kd,i})})));
