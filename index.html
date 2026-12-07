@@ -193,7 +193,7 @@ dialog.md[open]{display:flex;flex-direction:column}
 .sr-i b{display:block;font-size:15px}
 .sr-i small{color:var(--dim);font-size:13px}
 .sr-i .svp{font:500 12px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:var(--c);color:var(--t);white-space:nowrap}
-.sex{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 10px}
+.sex{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 10px;max-height:96px;overflow:hidden}
 .sex button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 13px;font:400 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
 .sex button:hover{background:var(--hov);border-color:var(--dim)}
 .sint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px 4px;font-size:13px;color:var(--dim)}
@@ -635,7 +635,7 @@ function askRank(I){
   sc+=(10-Math.min(o.r,10))/10;
   why.push(o.k==='theaters'?'In theaters':o.k==='rent'?'Rent or buy':`#${o.r+1} on ${S[o.k].n}`);
   return {...o,sc,why:why.join(' · ')}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||a.r-b.r).filter((o,i,a)=>a.findIndex(x=>x.t===o.t)===i)}
-const EX=['I just watched Magnolia and want something similar','Shows like Severance','A funny movie to watch with my parents','Something scary for a group tonight','A cozy Christmas movie on Netflix','A gripping crime show to binge','Award winners I can stream'];
+const EX=['Something like Magnolia','Shows like Severance','Funny movies for the family','Scary for a group tonight'];
 function srItem(o){const B=S[o.k],m=mv(o.t,o.k==='rent'?'theaters':o.k,1);return `<a class="sr-i" href="${page(o.t,o.ty,o.k,0,'')}"${tgt}><span data-art="thumb" data-t="${esc(o.t)}" data-ty="${o.ty}" class="th ${m.c}" style="${m.s};background:${B.c}"></span><span><b>${esc(o.t)}</b><small>${o.ty==='tv'?'Show':'Movie'}${gOf(o.t)[0]?' · '+esc(gOf(o.t).join(', ')):''}</small>${o.why?`<span class="why">${esc(o.why)}</span>`:''}</span><span class="svp" style="--c:${B.c};--t:${B.t}">${svIco(o.k)}${esc(B.n)}</span></a>`}
 // ---- "Something like X": pull the title out of the request and ask /api/similar ----
 const LIKE=/(?:just (?:watched|saw|finished|binged)|recently (?:watched|saw|finished)|(?:really |totally |so )?(?:loved|liked|enjoyed|adored)|similar to|more like|(?:something|anything|movies?|shows?|films?|series|stuff|more) (?:like|similar to)|in the vein of|vibes? (?:of|like)|reminds? me of|fans? of|if i liked)\s+(.+)$/i;
