@@ -76,6 +76,10 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
     const left = end - Date.now(), on = end && left > 0, txt = on ? fmt(left) + ' left' : 'Set a time limit';
     [fBtn, navBtn].forEach(b => b && b.classList.toggle('running', !!on));
     fLbl.textContent = txt; if (navLbl) navLbl.textContent = txt;
+    // Subpages (title pages and Top 25 lists) only show the timer while one is running.
+    const sub = !navBtn || document.body.classList.contains('listmode');
+    fBtn.style.display = sub && !on ? 'none' : '';
+    if (navBtn) navBtn.style.display = sub && !on ? 'none' : '';
     const el = body.querySelector('#wtLeft'); if (el && on) el.textContent = fmt(left);
   }
   function tick() {
@@ -127,5 +131,6 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
   // Another tab or page started, cancelled or finished the timer.
   addEventListener('storage', e => { if (e.key === KEY) { end = +e.newValue || 0; end ? startTick() : (stopTick(), paintBtns()) } });
 
+  new MutationObserver(paintBtns).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   if (end) startTick(); else paintBtns();
 })();
