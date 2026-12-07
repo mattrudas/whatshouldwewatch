@@ -107,6 +107,11 @@ button,input{font:inherit;color:inherit}
 .aw-prize{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#F2B705}
 .aw-prize svg{width:16px;height:16px;flex:none}
 .aw strong{display:block;font:500 clamp(24px,2.4vw,32px)/1.08 Inter,system-ui,sans-serif;margin-top:8px;text-wrap:balance}
+.row h2 .hlogos{display:inline-flex;vertical-align:middle;margin-left:12px;position:relative;top:-2px}
+.hl{width:36px;height:36px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font:500 15px/1 Inter,system-ui,sans-serif;box-shadow:0 0 0 3px var(--bg);background:var(--panel)}
+.hl+.hl{margin-left:-8px}
+.hl.tk{background:#F2B705;color:#141006}
+.hl.tk svg{width:20px;height:20px}
 .row h2{font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-.01em;margin:0 auto 16px;max-width:calc(var(--max) + 2*var(--gut));padding:0 var(--gut)}
 .rl{font:500 15px/1 Inter,system-ui,sans-serif;color:var(--dim);margin:6px 0 10px}
 .strip+.rl{margin-top:18px}
@@ -480,7 +485,7 @@ function render(){
  const sel=order.filter(k=>st.on.has(k));let top,topT;
  if(st.on.size===order.length){top=(st.kind==='movie'?XM:st.kind==='tv'?XT:X).map(([t,k,ty])=>({t,k,kd:ty==='Movie'?'movie':'tv'}));topT=st.kind==='movie'?'Top 10 movies across all services':st.kind==='tv'?'Top 10 shows across all services':'Top 10 across all services'}
  else{top=all.slice().sort((a,b)=>a.i-b.i||order.indexOf(a.k)-order.indexOf(b.k)||(a.kd==='tv')-(b.kd==='tv'));
-  topT=sel.length===1?(sel[0]==='theaters'?'Top 10 in theaters':sel[0]==='peacock'?'Popular on Peacock':`Top 10 on ${S[sel[0]].n}`):'Top 10 across your picks'}
+  topT=sel.length===1?(sel[0]==='theaters'?'Top 10 in theaters':sel[0]==='peacock'?'Popular on Peacock':`Top 10 on ${S[sel[0]].n}`):'Top 10 across '+sel.map(k=>S[k].n).join(', ')}
  const rows=GN.map(g=>{const xs=all.filter(o=>gOf(o.t).includes(g));
    xs.sort((a,b)=>(gOf(a.t)[0]!==g)-(gOf(b.t)[0]!==g)||a.i-b.i||order.indexOf(a.k)-order.indexOf(b.k));return[g,xs]})
   .filter(([,xs])=>xs.length).sort((a,b)=>b[1].length-a[1].length);
@@ -490,7 +495,9 @@ function render(){
  const cineH=st.kind==='tv'||!thOn||!thList.length?'':`<section class="cine" aria-labelledby="cineH"><div class="cine-h"><div><h2 id="cineH">${TK}Now in theaters</h2><p>This weekend's top movies at the box office. Some things are better on the big screen.</p></div><button class="all" type="button" data-only-theaters>See all in theaters</button></div><div class="strip">${thList.slice(0,10).map(t=>{const i=D.theaters.movie.indexOf(t),m=mv(t,'theaters');
   return `<div class="mv ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="backdrop" data-t="${esc(t)}" data-ty="movie"><div class="mv-top"><span class="mv-rk">${i+1}</span>${BO[t]?`<span class="mv-gross">${BO[t]}<span>this weekend</span></span>`:''}</div><div class="mv-bot"><div><a class="t" href="${page(t,'movie','theaters',i+1,'')}"${tgt}>${esc(t)}</a><small>${esc(gOf(t).join(' · '))}</small></div><a class="tix" href="https://www.fandango.com/search?q=${encodeURIComponent(t)}&mode=all" target="_blank" rel="noopener">${TK}Get tickets</a></div></div>`}).join('')}</div></section>`;
  document.getElementById('kind').value=st.kind;
- const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><h2>${esc(lbl)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
+ const stack=st.on.size===order.length?'':`<span class="hlogos" aria-hidden="true">${sel.map(k=>k==='theaters'?`<span class="hl tk">${TK}</span>`:LOGO[k]?`<img class="hl" src="${IMG}w92${LOGO[k]}" alt="">`:`<span class="hl" style="background:${S[k].c};color:${S[k].t}">${esc(S[k].n[0])}</span>`).join('')}</span>`;
+ const topLbl=st.on.size===order.length?esc(topT):sel.length===1?`${esc(topT)}${stack}`:`Top 10 across${stack}`;
+ const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><h2>${g===''&&lbl===topT?topLbl:esc(lbl)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
  const gs=document.getElementById('genre');
  gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
  const shown=st.genre?rows.filter(([x])=>x===st.genre):rows;
