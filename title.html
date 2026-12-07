@@ -40,6 +40,7 @@ a{color:inherit}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:var(--t);border-radius:999px;padding:4px 12px 4px 4px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
 .pill img,.pill i{width:22px;height:22px;border-radius:50%;display:block;background:rgba(255,255,255,.9);object-fit:cover}
 .pill .tk{background:none;width:20px;height:20px;margin-left:4px}
+.pillrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0}
 .rank{margin-left:10px;font-size:14px;color:rgba(255,255,255,.75)}
 .top h1{font-size:clamp(40px,6vw,72px);letter-spacing:-.02em;margin:16px 0 12px;line-height:1.02}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:rgba(255,255,255,.8);font-size:15px}
@@ -107,7 +108,7 @@ footer p{margin:0}
     <div class="wrap"><a class="backbtn" id="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a>
       <div class="poster" id="poster"></div>
       <div>
-        <div><span class="pill" id="pill"></span><span class="rank" id="rank"></span></div>
+        <div class="pillrow"><span class="pill" id="pill"></span><span class="rank" id="rank"></span></div>
         <h1 id="t"></h1>
         <div class="meta" id="meta"></div>
         <p class="tag" id="tag" hidden></p>
