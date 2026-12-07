@@ -42,7 +42,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
 .wt-pp{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--c)}
 .wt-pp img{width:100%;height:100%;object-fit:cover;display:block}
 .wt-pick strong{display:block;font:500 26px/1.1 Inter,system-ui,sans-serif;margin:12px 0 6px}
-.wt-svc{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:var(--t);border-radius:999px;padding:5px 14px 5px 5px;font:500 15px/1 Inter,system-ui,sans-serif}
+.wt-svc{display:inline-flex;align-items:center;gap:8px;background:rgba(10,10,10,.82);color:#fff;border-radius:999px;padding:5px 14px 5px 5px;font:500 15px/1 Inter,system-ui,sans-serif}
 .wt-svc img,.wt-svc i{width:26px;height:26px;border-radius:50%;display:block;object-fit:cover;background:rgba(255,255,255,.9)}
 @media(max-width:480px){.wt-pick{grid-template-columns:110px minmax(0,1fr)}}`;
   document.head.appendChild(css);
