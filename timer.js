@@ -32,10 +32,10 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
 .wt-b p b{color:var(--ink);font-weight:500}
 .wt-mins{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 22px}
 .wt-mins button{min-height:44px;min-width:64px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;padding:0 16px}
-.wt-mins button[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.wt-mins button[aria-pressed=true]{background:rgba(174,179,187,.14);color:var(--ink);border-color:#AEB3BB}
 .wt-act{display:flex;gap:10px;flex-wrap:wrap}
 .wt-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;text-decoration:none}
-.wt-btn.pri{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.wt-btn.pri{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;border-color:transparent}
 .wt-btn:hover{filter:brightness(1.08)}
 .wt-pick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start;margin:8px 0 22px}
 .wt-pp{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--c)}
