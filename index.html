@@ -36,6 +36,8 @@ button,input{font:inherit;color:inherit}
         <svg viewBox="0 0 54 30" aria-hidden="true"><g stroke="#9a9a9a" stroke-width="1"><circle cx="15" cy="15" r="13.5" fill="#d9d9d9"/><circle cx="27" cy="15" r="13.5" fill="#e3e3e3"/><circle cx="39" cy="15" r="13.5" fill="#ededed"/></g></svg>
         <span>Whatshouldwewatch.com</span>
       </a>
+      <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search movies and shows</span><kbd>/</kbd></button>
+      <div class="nright"><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Start a timer</span></button></div>
     </div>
   </nav>
   <div class="slides" id="slides" tabindex="0" aria-live="polite"></div>
@@ -96,6 +98,53 @@ button,input{font:inherit;color:inherit}
 <style>
 .fx{position:relative;color:#fff;background:#0b0b0b;overflow:hidden}
 .nav{position:absolute;top:0;left:0;right:0;z-index:3;border-bottom:1px solid rgba(255,255,255,.14);padding:20px var(--gut)}
+.nav .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px) minmax(0,1fr);align-items:center;gap:16px}
+.nsearch{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px 0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font:400 15px/1 Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nsearch:hover{background:rgba(255,255,255,.14);color:#fff}
+.nsearch svg{width:18px;height:18px;flex:none}
+.nsearch span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nsearch kbd{font:500 12px/1 Inter,system-ui,sans-serif;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 7px;color:rgba(255,255,255,.7)}
+.nright{display:flex;justify-content:flex-end}
+.ncta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:0;background:#fff;color:#111;font:500 15px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.ncta:hover{background:#e9e9e9}
+.ncta svg{width:18px;height:18px;flex:none}
+.ncta.running{background:#F2B705;color:#141006;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.brand span{display:none}.nsearch kbd{display:none}}
+@media(max-width:520px){.ncta span{display:none}.ncta{padding:0 13px}}
+dialog.md{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 48px));box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+dialog.md::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+dialog.md[open]{display:flex;flex-direction:column}
+.md-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--hov);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.md-x svg{width:18px;height:18px}
+.sbox{display:flex;align-items:center;gap:12px;padding:16px 60px 16px 20px;border-bottom:1px solid var(--line)}
+.sbox svg{width:20px;height:20px;color:var(--dim);flex:none}
+.sbox input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.sbox input{flex:1;border:0;outline:0;background:transparent;font:400 18px/1.3 Inter,system-ui,sans-serif;color:var(--ink);min-height:32px}
+.sres{overflow:auto;padding:8px}
+.sres h3{font:500 12px/1 Inter,system-ui,sans-serif;color:var(--dim);margin:10px 12px 8px;text-transform:none}
+.sr-i{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-radius:12px;text-decoration:none}
+.sr-i:hover,.sr-i:focus-visible{background:var(--hov);outline:none}
+.sr-i .th{width:40px;height:56px;border-radius:6px;position:relative;overflow:hidden;isolation:isolate}
+.sr-i b{display:block;font-size:15px}
+.sr-i small{color:var(--dim);font-size:13px}
+.sr-i .svp{font:500 12px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:var(--c);color:var(--t);white-space:nowrap}
+.sempty{color:var(--dim);padding:24px 12px;margin:0}
+.tbody{padding:28px 28px 24px}
+.tbody h2{font-size:24px;font-weight:500;margin:0 40px 10px 0}
+.tbody p{margin:0 0 16px;color:var(--dim);line-height:1.55}
+.tmins{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 22px}
+.tmins button{min-height:44px;min-width:64px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 Inter,system-ui,sans-serif;cursor:pointer;padding:0 16px}
+.tmins button[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.tact{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 15px/1 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.btn:hover{filter:brightness(1.08)}
+.pick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start;margin:8px 0 22px}
+.pick .pp{aspect-ratio:2/3;border-radius:12px;position:relative;overflow:hidden;isolation:isolate}
+.pick strong{display:block;font:500 26px/1.1 Inter,system-ui,sans-serif;margin:12px 0 6px}
+.pick .aw-svc{font-size:15px;padding:5px 14px 5px 5px}
+.pick .aw-svc img,.pick .aw-svc i{width:26px;height:26px}
+@media(max-width:480px){.pick{grid-template-columns:110px minmax(0,1fr)}}
 .brand{display:inline-flex;align-items:center;gap:16px;color:#fff;text-decoration:none}
 .brand svg{width:54px;height:30px;flex:none}
 .brand span{font:500 17px/1.2 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
@@ -215,6 +264,16 @@ footer .tmdb{margin-top:14px}
     <p class="tmdb">Posters, backdrops and service logos: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
   </div>
 </footer>
+
+<dialog class="md" id="searchDlg" aria-label="Search">
+  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" type="search" placeholder="Search movies and shows" aria-label="Search movies and shows" autocomplete="off"></div>
+  <button class="md-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="sres" id="sres"></div>
+</dialog>
+<dialog class="md" id="timerDlg" aria-labelledby="timerH">
+  <button class="md-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="tbody" id="timerBody"></div>
+</dialog>
 
 <script>
 {
@@ -409,6 +468,53 @@ let settle,target=null;slidesEl.addEventListener('scroll',()=>{clearTimeout(sett
 ['pointerdown','wheel','touchstart'].forEach(ev=>slidesEl.addEventListener(ev,()=>{target=null},{passive:true}));
 addEventListener('resize',()=>slidesEl.scrollTo({left:cur*slidesEl.clientWidth}));
 setCur(0);
+
+// ---- Search ----
+const IDX=(()=>{const m=new Map();const add=(t,k,ty,r)=>{const o=m.get(t);if(!o||r<o.r)m.set(t,{t,k,ty,r})};
+ order.forEach(k=>['movie','tv'].forEach(kd=>(D[k][kd]||[]).forEach((t,i)=>add(t,k,kd,i))));
+ X.forEach(([t,k,ty],i)=>add(t,k,ty==='Movie'?'movie':'tv',i));AW.forEach(a=>add(a.t,a.k,'movie',3));return[...m.values()]})();
+const sDlg=document.getElementById('searchDlg'),sq=document.getElementById('sq'),sres=document.getElementById('sres');
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function srItem(o){const B=S[o.k],m=mv(o.t,o.k==='rent'?'theaters':o.k,1);return `<a class="sr-i" href="${page(o.t,o.ty,o.k,0,'')}"${tgt}><span data-art="thumb" data-t="${esc(o.t)}" data-ty="${o.ty}" class="th ${m.c}" style="${m.s};background:${B.c}"></span><span><b>${esc(o.t)}</b><small>${o.ty==='tv'?'Show':'Movie'}${gOf(o.t)[0]?' · '+esc(gOf(o.t)[0]):''}</small></span><span class="svp" style="--c:${B.c};--t:${B.t}">${esc(B.n)}</span></a>`}
+function drawSearch(){const q=norm(sq.value);let h;
+ if(!q){h='<h3>Trending this week</h3>'+X.slice(0,6).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
+ else{const hits=IDX.filter(o=>norm(o.t).includes(q)||gOf(o.t).some(g=>norm(g).startsWith(q))||norm(S[o.k].n).startsWith(q)).sort((a,b)=>(norm(b.t).startsWith(q))-(norm(a.t).startsWith(q))||a.r-b.r).slice(0,12);
+  h=hits.length?hits.map(srItem).join(''):`<p class="sempty">Nothing on this week's charts matches “${esc(sq.value)}”.</p>`}
+ sres.innerHTML=h;attachArt(sres)}
+function openSearch(){sq.value='';drawSearch();sDlg.showModal();sq.focus()}
+document.getElementById('openSearch').onclick=openSearch;
+sq.addEventListener('input',drawSearch);
+sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){const a=sres.querySelector('a');if(a){e.preventDefault();a.click()}}});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+ if((e.key==='/'&&!typing)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){e.preventDefault();openSearch()}});
+document.querySelectorAll('dialog.md').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
+
+// ---- Timer: limit browsing, then get a random movie ----
+const tDlg=document.getElementById('timerDlg'),tBody=document.getElementById('timerBody'),tBtn=document.getElementById('openTimer'),tLbl=document.getElementById('timerLabel');
+let tEnd=0,tMin=10,tTick=null;
+try{tEnd=+localStorage.getItem('wsww-timer')||0}catch(e){}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function moviePool(){const sel=order.filter(k=>k!=='theaters'&&(st.on.size===order.length||st.on.has(k)));const pool=[];
+ sel.forEach(k=>(D[k].movie||[]).forEach(t=>{if(!st.genre||gOf(t).includes(st.genre))pool.push({t,k})}));
+ AW.forEach(a=>{if(a.k!=='theaters'&&a.k!=='rent'&&sel.includes(a.k))pool.push({t:a.t,k:a.k})});
+ if(!pool.length)order.filter(k=>k!=='theaters').forEach(k=>(D[k].movie||[]).forEach(t=>pool.push({t,k})));return pool}
+function tick(){const left=tEnd-Date.now();if(tEnd&&left>0){tBtn.classList.add('running');tLbl.textContent=fmt(left)+' left'}else{clearInterval(tTick);tTick=null;tBtn.classList.remove('running');tLbl.textContent='Start a timer';if(tEnd){tEnd=0;try{localStorage.removeItem('wsww-timer')}catch(e){}showPick()}}}
+function startTimer(min){tEnd=Date.now()+min*60000;try{localStorage.setItem('wsww-timer',tEnd)}catch(e){}clearInterval(tTick);tTick=setInterval(tick,1000);tick();tDlg.close()}
+function intro(){tBody.innerHTML=`<h2 id="timerH">Set a time limit</h2><p>Scrolling for something to watch can eat a whole evening. Pick how long you want to browse. When the timer runs out, we'll stop the search and pick a movie for you at random from the services you've selected.</p>
+ <div class="tmins" role="group" aria-label="Timer length">${[2,5,10,15,20].map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===tMin}">${m} min</button>`).join('')}</div>
+ <div class="tact"><button class="btn pri" type="button" id="tGo">Start ${tMin}-minute timer</button><button class="btn" type="button" id="tNow">Just pick one now</button></div>`}
+function running(){tBody.innerHTML=`<h2 id="timerH">Timer running</h2><p>You have <b id="tLeft">${fmt(tEnd-Date.now())}</b> left to choose. When it's up, we'll pick a movie for you.</p><div class="tact"><button class="btn pri" type="button" data-close>Keep browsing</button><button class="btn" type="button" id="tNow">Pick one now</button><button class="btn" type="button" id="tStop">Cancel timer</button></div>`}
+function showPick(early){const pool=moviePool(),o=pool[Math.floor(Math.random()*pool.length)],B=S[o.k],m=mv(o.t,o.k);
+ const badge=LOGO[o.k]?`<img src="${IMG}w92${LOGO[o.k]}" alt="">`:'<i></i>';
+ tBody.innerHTML=`<h2 id="timerH">${early?'Your pick':"Time's up. You're watching:"}</h2><div class="pick"><div data-art="poster" data-t="${esc(o.t)}" data-ty="movie" class="pp ${m.c}" style="${m.s};background:${B.c}"></div><div><span class="aw-svc" style="--c:${B.c};--t:${B.t}">${badge}${esc(B.n)}</span><strong>${esc(o.t)}</strong><p style="margin:0">Movie${gOf(o.t)[0]?' · '+esc(gOf(o.t).join(', ')):''}</p></div></div>
+ <div class="tact"><a class="btn pri" href="${page(o.t,'movie',o.k,0,'')}"${tgt}>Watch on ${esc(B.n)}</a><button class="btn" type="button" id="tAgain">Pick again</button></div>`;
+ if(!tDlg.open)tDlg.showModal();attachArt(tBody);tBody.querySelectorAll('[data-art]').forEach(paint)}
+tBtn.onclick=()=>{tEnd>Date.now()?running():intro();tDlg.showModal()};
+tBody.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m){tMin=+b.dataset.m;intro()}else if(b.id==='tGo')startTimer(tMin);else if(b.id==='tNow'||b.id==='tAgain'){if(tEnd){tEnd=0;try{localStorage.removeItem('wsww-timer')}catch(e){}tick()}showPick(true)}
+ else if(b.id==='tStop'){tEnd=0;try{localStorage.removeItem('wsww-timer')}catch(e){}tick();tDlg.close()}});
+setInterval(()=>{const el=document.getElementById('tLeft');if(el&&tEnd)el.textContent=fmt(tEnd-Date.now())},1000);
+if(tEnd){tTick=setInterval(tick,1000);tick()}
 document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;render()});
 attachArt(slidesEl);
 render();
