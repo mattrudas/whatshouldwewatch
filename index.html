@@ -42,7 +42,6 @@ button,input{font:inherit;color:inherit}
   </nav>
   <div class="slides" id="slides" tabindex="0" aria-live="polite"></div>
   <div class="fxctl"><div class="wrap">
-    <p class="fxcap">The biggest new movie or show on each streaming service right now</p>
     <div class="dots" id="dots" role="group" aria-label="Choose slide"></div>
     <button class="arw" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button class="arw" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -184,9 +183,8 @@ dialog.md[open]{display:flex;flex-direction:column}
 .slide .body{position:relative;padding:110px var(--gut) clamp(84px,9vw,100px)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .slide p.eyebrow{margin:0 0 10px;font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.fxcap{margin:0 auto 0 0;font-size:14px;color:rgba(255,255,255,.72);pointer-events:auto}
-@media(max-width:760px){.fxcap{display:none}}
 .pill{display:inline-flex;align-items:center;gap:7px;background:var(--c);color:var(--t);border-radius:999px;padding:4px 10px 4px 5px;font:500 14px/1 Inter,system-ui,sans-serif}
+.pill .plogo{width:22px;height:22px;border-radius:50%;display:block;object-fit:cover}
 .pill i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.92);display:block}
 .pill.dk i{background:rgba(0,0,0,.75)}
 .slide h1,.slide h2{font-size:clamp(44px,6.4vw,72px);font-weight:500;letter-spacing:-.02em;margin:14px 0 16px;line-height:1.02}
@@ -523,7 +521,7 @@ const FEAT=[
 const slidesEl=document.getElementById('slides'),dotsEl=document.getElementById('dots');
 slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const cls=m.c.replace(/(m\d+)d$/,'$1');
  return `<article class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${FEAT.length}: ${esc(f.t)}"><div data-art="hero" data-t="${esc(f.t)}" data-ty="${f.ty}" class="bg ${cls}" style="--c:${B.c};--mp:${m.s.split('--mp:')[1]}"></div><div class="body"><div class="wrap">
- <p class="eyebrow">Biggest new arrival on</p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
+ <p class="eyebrow">Biggest new arrival on</p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" data-k="${x}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
  ${i===0?'<h1>':'<h2>'}${esc(f.t)}${i===0?'</h1>':'</h2>'}
  <p><a href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt}>${esc(f.t)}</a>${esc(f.d)}</p>
  <a class="watch" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
@@ -618,7 +616,7 @@ window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEvent
 document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;refine()});
 attachArt(slidesEl);
 render();
-fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render()}}).catch(()=>{});
+fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render();document.querySelectorAll('.slide .pill[data-k]').forEach(p=>{const l=LOGO[p.dataset.k],i=p.querySelector('i');if(l&&i){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='plogo';i.replaceWith(im)}})}}).catch(()=>{});
 }
 </script>
 <script src="/timer.js"></script>
