@@ -42,7 +42,7 @@ button,input{font:inherit;color:inherit}
         <span>Whatshouldwewatch.tv</span>
       </a>
       <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Describe what you want to watch…</span><kbd>/</kbd></button>
-      <div class="nright"><a class="nsign" href="#signin">Sign in</a><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Set a time limit</span></button></div>
+      <div class="nright"><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Set a time limit</span></button><a class="nsign" href="#signin">Sign in</a></div>
     </div>
   </nav>
   <div class="slides" id="slides" tabindex="0" aria-live="polite"></div>
@@ -178,13 +178,14 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .nsearch span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nsearch kbd{font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 7px;color:rgba(255,255,255,.7)}
 .nright{display:flex;justify-content:flex-end;align-items:center;gap:20px}
-.nsign{font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;color:rgba(255,255,255,.85);text-decoration:none;white-space:nowrap}
-.nsign:hover{color:#fff}
-.ncta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:0;background:#fff;color:#111;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.ncta:hover{background:#e9e9e9}
+.nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#fff;color:#111;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.nsign:hover{background:#e9e9e9}
+.ncta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.85);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.ncta:hover{color:#fff}
+.nright .ncta.running{background:transparent;color:#F2B705;padding:0}
 .ncta svg{width:18px;height:18px;flex:none}
 @media(max-width:860px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.brand span{display:none}.nsearch kbd{display:none}}
-@media(max-width:520px){.ncta span{display:none}.ncta{padding:0 13px}}
+@media(max-width:520px){.ncta span{display:none}}
 dialog.md{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 48px));box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
 dialog.md::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 dialog.md[open]{display:flex;flex-direction:column}
