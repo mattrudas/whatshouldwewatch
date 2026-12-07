@@ -246,6 +246,10 @@ dialog.md[open]{display:flex;flex-direction:column}
 .watch{display:inline-flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;margin-top:26px;background:rgba(28,28,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:0 18px;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;color:#fff}
 .watch .wlogo{width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-11px;flex:none}
 .watch:hover{background:#2a2a2a}
+.hctas{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hctas .watch{margin-top:0}
+.hmore{display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif}
+.hmore:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.45)}
 .fxctl{position:absolute;left:0;right:0;bottom:80px;z-index:3;padding:0 var(--gut);pointer-events:none}
 .fxctl .wrap{display:flex;align-items:center;justify-content:flex-end;gap:14px}
 .dots{display:flex;gap:2px;pointer-events:auto}
@@ -496,6 +500,7 @@ const vars=k=>`--c:${S[k].c};--t:${S[k].t};--cc:${S[k].cc}`+(S[k].bd?`;backgroun
 const bg=k=>S[k].bd?`background:${S[k].c};box-shadow:inset 0 -5px 0 0 #f7b500,inset 0 -10px 0 0 #ef3e36`:'';
 
 const svIco=k=>k==='theaters'?'<svg class="svi tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>':typeof LOGO!=='undefined'&&LOGO[k]?`<img class="svi" src="${IMG}w92${LOGO[k]}" alt="">`:'';
+const GO={netflix:q=>'https://www.netflix.com/search?q='+q,max:q=>'https://play.hbomax.com/search/result?q='+q,prime:q=>'https://www.amazon.com/s?i=instant-video&k='+q,disney:()=>'https://www.disneyplus.com/',hulu:q=>'https://www.hulu.com/search?q='+q,apple:q=>'https://tv.apple.com/search?term='+q,para:q=>'https://www.paramountplus.com/search/?q='+q,peacock:q=>'https://www.peacocktv.com/watch/search?q='+q,mgm:()=>'https://www.mgmplus.com/',theaters:q=>'https://www.fandango.com/search?q='+q+'&mode=all',jw:q=>'https://www.justwatch.com/us/search?q='+q};
 const tile=([t,k,ty,i,g])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};" href="${page(t,ty==='Movie'?'movie':'tv',k,i+1,g)}"${tgt}><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div>${ty==='Movie'?'':'<div class="ty">Show</div>'}<div class="sv">${svIco(k)}${S[k].n}</div></div></a>`};
 
 function drawSrc(){if(!document.getElementById('src'))return;if(LIVE){document.getElementById('src').innerHTML=`<li><strong>Streaming lists</strong> — the most popular titles on each service in the US, from TMDB's popularity ranking. Refreshed daily; last updated ${esc(new Date(LIVE).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.</li><li><strong>Top 10 across all services</strong> — TMDB's trending this week, limited to titles on these services</li><li><strong>In theaters</strong> — TMDB's now playing list for the US${Object.keys(BO).some(t=>D.theaters.movie.includes(t))?'; weekend grosses are studio estimates via Comscore/Rentrak (AP), Dec 4–6':''}</li><li><strong>Genres</strong> — from TMDB, plus a Holiday tag for Christmas titles</li><li><strong>Awards season and the hero</strong> — picked by hand from awards news and each service's biggest new arrival</li>`;return}document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
@@ -621,10 +626,10 @@ slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const
  <p class="eyebrow">This week’s big arrival on</p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" data-k="${x}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
  ${i===0?'<h1>':'<h2>'}${esc(f.t)}${i===0?'</h1>':'</h2>'}
  <p><a href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt}>${esc(f.t)}</a>${esc(f.d)}</p>
- <a class="watch" data-k="${k}" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
+ <div class="hctas"><a class="watch" data-k="${k}" href="${(GO[f.svc[0]]||GO.jw)(encodeURIComponent(f.t))}" target="_blank" rel="noopener" tabindex="-1">${esc(f.btn)}</a><a class="hmore" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">Learn more</a></div></div></div></article>`}).join('');
 dotsEl.innerHTML=FEAT.map((f,i)=>`<button aria-label="${esc(BASE[f.svc[0]].n)}: ${esc(f.t)}" data-i="${i}"></button>`).join('');
 let cur=0;
-function setCur(i){cur=i;dotsEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));slidesEl.querySelectorAll('.watch').forEach((a,j)=>a.tabIndex=j===i?0:-1)}
+function setCur(i){cur=i;dotsEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));slidesEl.querySelectorAll('.slide').forEach((sl,j)=>sl.querySelectorAll('.watch,.hmore').forEach(a=>a.tabIndex=j===i?0:-1))}
 function go(i){i=(i+FEAT.length)%FEAT.length;target=i;slidesEl.scrollTo({left:i*slidesEl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setCur(i)}
 dotsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
