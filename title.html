@@ -28,9 +28,10 @@ a{color:inherit}
 .brand{display:inline-flex;align-items:center;gap:16px;text-decoration:none}
 .brand svg{width:54px;height:30px;flex:none}
 .brand span{font:500 17px/1.2 Inter,system-ui,sans-serif}
-.back{font-size:14px;color:rgba(255,255,255,.8);text-decoration:none}
-.back:hover{color:#fff}
-.top{padding:clamp(40px,7vw,88px) var(--gut) clamp(40px,5vw,64px)}
+.backbtn{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;border-radius:999px;background:rgba(18,18,18,.36);color:#fff;text-decoration:none;font:500 14px/1 Inter,system-ui,sans-serif;-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);margin-bottom:0}
+.backbtn:hover{background:rgba(18,18,18,.55)}
+.backbtn svg{width:18px;height:18px}
+.top{padding:clamp(20px,3vw,32px) var(--gut) clamp(40px,5vw,64px)}
 .top .wrap{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:end}
 @media(max-width:700px){.top .wrap{grid-template-columns:minmax(0,1fr)}.poster{max-width:160px}}
 .poster{aspect-ratio:2/3;border-radius:14px;background:var(--c);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
@@ -90,11 +91,10 @@ footer p{margin:0}
         <svg viewBox="0 0 54 30" aria-hidden="true"><g stroke="#9a9a9a" stroke-width="1"><circle cx="15" cy="15" r="13.5" fill="#d9d9d9"/><circle cx="27" cy="15" r="13.5" fill="#e3e3e3"/><circle cx="39" cy="15" r="13.5" fill="#ededed"/></g></svg>
         <span>Whatshouldwewatch.com</span>
       </a>
-      <a class="back" href="/">Back to the charts</a>
     </div>
   </nav>
   <div class="top">
-    <div class="wrap">
+    <div class="wrap"><a class="backbtn" id="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a>
       <div class="poster" id="poster"></div>
       <div>
         <div><span class="pill" id="pill"></span><span class="rank" id="rank"></span></div>
@@ -147,6 +147,8 @@ const TICKET='<svg class="tk" viewBox="0 0 24 24" fill="none" stroke="currentCol
 document.documentElement.style.setProperty('--c',svc.c);document.documentElement.style.setProperty('--t',svc.t);
 if(!t){location.replace('/')}
 document.title=t+' — Whatshouldwewatch.com';
+// Back returns to the exact spot on the previous page when they came from this site.
+document.getElementById('back').addEventListener('click',e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}});
 document.getElementById('t').textContent=t;
 const pill=document.getElementById('pill');
 const drawPill=logo=>{pill.innerHTML=(k==='theaters'?TICKET:logo?`<img src="${IMG}w92${logo}" alt="">`:'<i></i>')+esc(svc.n)};drawPill();

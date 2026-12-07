@@ -184,6 +184,11 @@ dialog.md[open]{display:flex;flex-direction:column}
 .sint span.svc{background:var(--c);color:var(--t)}
 .sint span.no{text-decoration:line-through;color:var(--dim)}
 .sr-i .why{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.slike{display:flex;align-items:center;gap:14px;padding:12px 12px 14px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.slike img{width:46px;height:69px;border-radius:8px;object-fit:cover;flex:none}
+.slike small{display:block;font-size:12px;color:var(--dim);margin-bottom:3px}
+.slike b{font-size:17px;font-weight:500}
+.slike b span{color:var(--dim);font-weight:400}
 .sempty{color:var(--dim);padding:24px 12px;margin:0}
 .brand{display:inline-flex;align-items:center;gap:16px;color:#fff;text-decoration:none}
 .brand svg{width:54px;height:30px;flex:none}
@@ -603,9 +608,30 @@ function askRank(I){
   sc+=(10-Math.min(o.r,10))/10;
   why.push(o.k==='theaters'?'In theaters':o.k==='rent'?'Rent or buy':`#${o.r+1} on ${S[o.k].n}`);
   return {...o,sc,why:why.join(' · ')}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||a.r-b.r).filter((o,i,a)=>a.findIndex(x=>x.t===o.t)===i)}
-const EX=['A funny movie to watch with my parents','Something scary for a group tonight','A cozy Christmas movie on Netflix','A gripping crime show to binge','Award winners I can stream','A sci-fi movie in theaters'];
+const EX=['I just watched Magnolia and want something similar','Shows like Severance','A funny movie to watch with my parents','Something scary for a group tonight','A cozy Christmas movie on Netflix','A gripping crime show to binge','Award winners I can stream'];
 function srItem(o){const B=S[o.k],m=mv(o.t,o.k==='rent'?'theaters':o.k,1);return `<a class="sr-i" href="${page(o.t,o.ty,o.k,0,'')}"${tgt}><span data-art="thumb" data-t="${esc(o.t)}" data-ty="${o.ty}" class="th ${m.c}" style="${m.s};background:${B.c}"></span><span><b>${esc(o.t)}</b><small>${o.ty==='tv'?'Show':'Movie'}${gOf(o.t)[0]?' · '+esc(gOf(o.t).join(', ')):''}</small>${o.why?`<span class="why">${esc(o.why)}</span>`:''}</span><span class="svp" style="--c:${B.c};--t:${B.t}">${svIco(o.k)}${esc(B.n)}</span></a>`}
-function drawSearch(){const raw=sq.value.trim();let h;
+// ---- "Something like X": pull the title out of the request and ask /api/similar ----
+const LIKE=/(?:just (?:watched|saw|finished|binged)|recently (?:watched|saw|finished)|(?:really |totally |so )?(?:loved|liked|enjoyed|adored)|similar to|more like|(?:something|anything|movies?|shows?|films?|series|stuff|more) (?:like|similar to)|in the vein of|vibes? (?:of|like)|reminds? me of|fans? of|if i liked)\s+(.+)$/i;
+const CUT=/[,.;!?]|\s[-–—]\s|\s+(?:and|but|so|then)\s+(?=(?:i|i'm|im|we|want|looking|need|now|something|anything|it|that|loved|liked|really)\b)|\s+(?:but|because|tonight|please|again)\b|\s+on\s+(?:netflix|hulu|hbo|max|prime|amazon|disney\+?|apple(?: tv)?|paramount\+?|peacock)\b|\s+(?:want|looking for|need|recommend|any ideas)\b/i;
+function likeTarget(raw){const m=raw.match(LIKE);if(!m)return null;let t=m[1].split(CUT)[0];
+ t=t.replace(/^["“'‘]|["”'’]$/g,'').replace(/^(?:the (?:movie|film|show|series)|watching)\s+/i,'').replace(/\s+(?:the )?(?:movie|film|show|series|tv show)$/i,'').trim();
+ if(t.length<2||/^(it|this|that|something|anything|them)$/i.test(t))return null;return{t,rest:raw.replace(m[1].split(CUT)[0],' ')}}
+const SIM=new Map();let simTimer=0;
+function getSimilar(q,ty){const key=q.toLowerCase()+'|'+ty;if(!SIM.has(key))SIM.set(key,fetch('/api/similar?'+new URLSearchParams(ty?{q,type:ty}:{q})).then(r=>r.ok?r.json():null).catch(()=>null));return SIM.get(key)}
+function drawLike(L,raw){const I=parseAsk(L.rest),tok=raw;
+ const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`)].filter(Boolean);
+ sres.innerHTML=`<div class="sint">Finding titles like <span>${esc(L.t)}</span>${tags.join('')}</div><p class="sempty">Looking it up…</p>`;
+ clearTimeout(simTimer);simTimer=setTimeout(()=>getSimilar(L.t,I.kind).then(j=>{if(sq.value.trim()!==tok)return;
+  if(!j||!j.source){sres.innerHTML=`<div class="sint">Couldn't find <span>${esc(L.t)}</span></div><p class="sempty">Check the spelling, or describe what you liked about it instead.</p>`;return}
+  const src=j.source;
+  let recs=j.recs.filter(r=>(r.on.length||r.rent)&&(!I.kind||r.ty===I.kind)&&(!I.svc.length||r.on.some(k=>I.svc.includes(k)))&&!I.no.some(g=>r.g.includes(g)));
+  if(I.g.length)recs=recs.filter(r=>r.g.some(g=>I.g.includes(g)));
+  recs.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
+  const items=recs.slice(0,12).map(r=>{const k=I.svc.find(x=>r.on.includes(x))||r.on[0]||'rent';const also=r.on.filter(x=>x!==k).map(x=>S[x].n);
+   return{t:r.t,ty:r.ty,k,why:[r.y,also.length?'Also on '+also.join(', '):''].filter(Boolean).join(' · ')}});
+  const head=`<div class="slike">${src.poster?`<img src="${IMG}w92${src.poster}" alt="">`:''}<div><small>Because you liked</small><b>${esc(src.t)}${src.y?` <span>(${src.y})</span>`:''}</b>${tags.length?`<div class="sint" style="padding:6px 0 0">${tags.join('')}</div>`:''}</div></div>`;
+  sres.innerHTML=head+(items.length?items.map(srItem).join(''):`<p class="sempty">Nothing like ${esc(src.t)} is streaming${I.svc.length?' on '+I.svc.map(k=>S[k].n).join(' or '):''} right now. Try removing a filter.</p>`);attachArt(sres)}),400)}
+function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarget(raw):null;if(L){drawLike(L,raw);return}
  if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,5).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
  else{const I=parseAsk(raw),hits=askRank(I).slice(0,12);
   const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`),I.award?'<span>Award contenders</span>':''].filter(Boolean);
@@ -648,7 +674,13 @@ function applyCatalog(j){
  XM.length=0;m.forEach(r=>XM.push(r));XT.length=0;t.forEach(r=>XT.push(r));
  X.length=0;for(let i=0;X.length<10&&(i<m.length||i<t.length);i++){if(m[i])X.push(m[i]);if(t[i]&&X.length<10)X.push(t[i])}
  Object.keys(S).forEach(k=>{if(k!=='theaters'&&BASE[k]){S[k].scope=BASE[k].scope='US · most popular now';S[k].src=BASE[k].src='TMDB'}});
- IDX=buildIdx();LIVE=j.updated||new Date().toISOString();render()}
+ IDX=buildIdx();LIVE=j.updated||new Date().toISOString();render();restoreY()}
+// Coming back from a title page: return to where they were once the lists have loaded.
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('wsww-y',String(scrollY))}catch(e){}});
+const backNav=(performance.getEntriesByType('navigation')[0]||{}).type==='back_forward';
+const restoreY=()=>{if(!backNav)return;try{const y=+sessionStorage.getItem('wsww-y');if(y)scrollTo(0,y)}catch(e){}};
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+restoreY();
 if(SUB)fetch('/api/catalog').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.services)applyCatalog(j)}).catch(()=>{});
 fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render();document.querySelectorAll('.slide .pill[data-k]').forEach(p=>{const l=LOGO[p.dataset.k],i=p.querySelector('i');if(l&&i){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='plogo';i.replaceWith(im)}})}}).catch(()=>{});
 }

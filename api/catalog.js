@@ -3,48 +3,7 @@
 // this week's trending titles, and every tracked service each title streams on.
 // Cached at the edge for 24 hours, so the first visitor each day triggers a fresh pull.
 
-const API = 'https://api.themoviedb.org/3';
-
-// Our service keys, TMDB watch-provider ids (US) and name fallbacks.
-const SERVICES = {
-  netflix: [8, /^netflix$/i],
-  max: [1899, /^(hbo )?max$/i],
-  prime: [9, /^amazon prime video$/i],
-  disney: [337, /^disney (plus|\+)$/i],
-  hulu: [15, /^hulu$/i],
-  apple: [350, /^apple tv\+?$/i],
-  para: [531, /^paramount(\+| plus)/i],
-  peacock: [386, /^peacock( premium)?/i],
-};
-
-// TMDB genre ids -> the site's genres (first match is the main genre).
-const GENRE = {
-  28: 'Action', 12: 'Action', 10759: 'Action', 10752: 'Action', 37: 'Action',
-  35: 'Comedy',
-  80: 'Crime',
-  99: 'Documentary', 10763: 'Documentary',
-  18: 'Drama', 36: 'Drama', 10402: 'Drama', 10770: 'Drama', 10766: 'Drama', 10768: 'Drama',
-  16: 'Family & Animation', 10751: 'Family & Animation', 10762: 'Family & Animation',
-  27: 'Horror',
-  10764: 'Reality & Game', 10767: 'Reality & Game',
-  10749: 'Romance',
-  878: 'Sci-Fi & Fantasy', 14: 'Sci-Fi & Fantasy', 10765: 'Sci-Fi & Fantasy',
-  53: 'Thriller', 9648: 'Thriller',
-};
-const HOLIDAY = /\b(christmas|xmas|santa|holiday|holidays|hanukkah|noel|north pole|mistletoe|grinch|elves|elf)\b/i;
-
-async function tmdb(path, token) {
-  const r = await fetch(API + path, { headers: { Authorization: `Bearer ${token}`, accept: 'application/json' } });
-  if (!r.ok) throw new Error(`TMDB ${r.status} ${path}`);
-  return r.json();
-}
-
-function genresOf(x) {
-  const out = [];
-  if (HOLIDAY.test(`${x.title || x.name || ''} ${x.overview || ''}`)) out.push('Holiday');
-  for (const id of x.genre_ids || []) { const g = GENRE[id]; if (g && !out.includes(g)) out.push(g) }
-  return out.slice(0, 3);
-}
+import { SERVICES, genresOf, tmdb, providerIds } from './_shared.js';
 
 function item(x, ty) {
   const date = x.release_date || x.first_air_date || '';
@@ -64,20 +23,6 @@ function item(x, ty) {
 // Skip obscure entries and anything without artwork or an English-friendly title.
 const keep = x => (x.poster_path || x.backdrop_path) && (x.vote_count || 0) >= 20 && !x.adult;
 
-async function providerIds(token) {
-  const [m, t] = await Promise.all([
-    tmdb('/watch/providers/movie?watch_region=US&language=en-US', token),
-    tmdb('/watch/providers/tv?watch_region=US&language=en-US', token),
-  ]);
-  const all = [...(m.results || []), ...(t.results || [])];
-  const ids = {};
-  for (const [k, [id, re]] of Object.entries(SERVICES)) {
-    const hit = all.find(p => p.provider_id === id) || all.find(p => re.test(p.provider_name || ''));
-    ids[k] = hit ? hit.provider_id : id;
-  }
-  return ids;
-}
-
 async function discover(ty, provider, token) {
   const q = new URLSearchParams({
     watch_region: 'US', with_watch_providers: String(provider), with_watch_monetization_types: 'flatrate',
@@ -92,7 +37,7 @@ export default async function handler(req, res) {
   if (!token) { res.status(500).json({ error: 'TMDB_TOKEN is not set' }); return }
 
   try {
-    const ids = await providerIds(token);
+    const { ids } = await providerIds(token);
     const keys = Object.keys(SERVICES);
 
     const [lists, nowPlaying, trendM, trendT] = await Promise.all([
