@@ -116,17 +116,19 @@ header h2{font-size:24px;font-weight:500}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--inv)}
 #q{flex:1 1 220px;max-width:340px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 18px;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:2px solid var(--c);background:var(--c);color:var(--t);border-radius:8px;padding:7px 12px;min-height:40px;cursor:pointer;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;transition:opacity .15s}
+.chip{border:2px solid var(--c);background:var(--c);color:var(--t);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;transition:opacity .15s}
 .chip[aria-pressed=false]{background:transparent;color:var(--dim);border-color:var(--line)}
 .chip[aria-pressed=false]:hover{color:var(--ink);border-color:var(--dim)}
 .chip.all{--c:var(--ink);--t:var(--inv)}
 .chip{display:inline-flex;align-items:center;gap:8px}
-.chip .lg{width:22px;height:22px;border-radius:6px;flex:none;object-fit:cover;margin-left:-4px}
+.chip .lg{width:24px;height:24px;border-radius:50%;flex:none;object-fit:cover;margin-left:-8px}
+.chip .x{width:14px;height:14px;flex:none;margin-right:-4px;opacity:.85}
+.chip:hover .x{opacity:1}
 .chip .tk{border-radius:0}
 .bar-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar-f .chips{display:contents}
 .gsel{position:relative;flex:none}
-.gsel select{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:8px;min-height:40px;padding:0 38px 0 14px;cursor:pointer}
+.gsel select{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;min-height:40px;padding:0 38px 0 16px;cursor:pointer}
 .gsel select:hover{border-color:var(--dim)}
 .gsel svg{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -287,10 +289,11 @@ function drawSrc(){document.getElementById('src').innerHTML=order.map(k=>`<li><s
 
 const chips=document.getElementById('chips');
 const IMG='https://image.tmdb.org/t/p/';
+const X_ICON='<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const TICKET='<svg class="lg tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>';
 let LOGO={};
 function drawChips(){const all=st.on.size===order.length,on=k=>!all&&st.on.has(k);
- const pill=k=>`<button class="chip${k==='theaters'?' th-chip':''}" style="--c:${S[k].c};--t:${S[k].t};${k==='peacock'&&on(k)?'border-image:'+S.peacock.bd+' 1;':''}" aria-pressed="${on(k)}" data-s="${k}">${k==='theaters'?TICKET:LOGO[k]?`<img class="lg" src="${IMG}w92${LOGO[k]}" alt="">`:''}${S[k].n}</button>`;
+ const pill=k=>`<button class="chip${k==='theaters'?' th-chip':''}" style="--c:${S[k].c};--t:${S[k].t};${k==='peacock'&&on(k)?'border-color:transparent;background:linear-gradient(#000,#000) padding-box,'+S.peacock.bd+' border-box;':''}" aria-pressed="${on(k)}" data-s="${k}"${on(k)?` aria-label="${S[k].n}, selected. Remove filter"`:''}>${k==='theaters'?TICKET:LOGO[k]?`<img class="lg" src="${IMG}w92${LOGO[k]}" alt="">`:''}${S[k].n}${on(k)?X_ICON:''}</button>`;
  chips.innerHTML=`<button class="chip all" aria-pressed="${all}" data-s="*">All</button>`+order.filter(k=>k!=='theaters').map(pill).join('')+'<span class="chip-sep" aria-hidden="true"></span>'+pill('theaters')}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
  if(k==='*'){st.on=new Set(order)}else if(st.on.size===order.length){st.on=new Set([k])}else{st.on.has(k)?st.on.delete(k):st.on.add(k);if(!st.on.size)st.on=new Set(order)}
