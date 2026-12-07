@@ -9,12 +9,19 @@
   "functions": {
     "api/catalog.js": {
       "maxDuration": 60
+    },
+    "api/title.js": {
+      "includeFiles": "title-shell.html"
     }
   },
   "rewrites": [
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
+    },
+    {
+      "source": "/title",
+      "destination": "/api/title"
     }
   ]
 }

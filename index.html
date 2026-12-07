@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Whatshouldwewatch.tv</title>
-<meta name="description" content="The top movies and shows on every streaming service, in one place.">
+<title>Whatshouldwewatch.tv: what to watch on every streaming service</title>
+<meta name="description" content="See what’s popular on Netflix, HBO Max, Prime Video, Disney+, Hulu, Apple TV, Paramount+ and Peacock in one place, and find something to watch tonight.">
+<link rel="canonical" href="https://www.whatshouldwewatch.tv/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Whatshouldwewatch.tv">
+<meta property="og:title" content="Whatshouldwewatch.tv">
+<meta property="og:description" content="Every streaming service in one place. Find something to watch, fast.">
+<meta property="og:url" content="https://www.whatshouldwewatch.tv/">
+<meta property="og:image" content="https://www.whatshouldwewatch.tv/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -572,6 +582,7 @@ function refine(){const out=document.getElementById('out'),bar=document.querySel
   out.classList.remove('leaving');out.classList.add('entering');
   setTimeout(()=>{if(tok!==refTok)return;out.classList.remove('sizing');out.style.height=''},650);
   setTimeout(()=>{if(tok===refTok)out.classList.remove('entering')},1700)},330)}
+const descEl=document.querySelector('meta[name=description]'),HOME_DESC=descEl.content;const setDesc=d=>{descEl.content=d};
 function render(){
  try{localStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind}))}catch(e){}
  drawChips();drawSrc();
@@ -612,10 +623,11 @@ function render(){
   const xs=(isTop?top:row?row[1]:[]).slice(0,25);
   const ttl=isTop?(st.on.size===order.length?topT.replace('Top 10','Top 25'):`Top 25 across${stack}`):`Top 25 ${esc(LV)}${st.kind==='movie'?' movies':st.kind==='tv'?' shows':''}`;
   document.title=(isTop?topT.replace('Top 10','Top 25'):`Top 25 ${LV}`)+' — Whatshouldwewatch.tv';
+  setDesc(isTop?'The 25 most popular movies and shows across every streaming service right now, and where to watch each one.':`The 25 most popular ${LV.toLowerCase()} titles streaming right now, and which service each one is on.`);
   document.getElementById('lvHead').innerHTML=`<div class="lv lv-h"><a class="lvback" href="./" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>${ttl}</h1><p>${xs.length?`${xs.length} titles · ${st.on.size===order.length?'every service':sel.map(k=>S[k].n).join(', ')}`:'Nothing matches these filters right now.'}</p></div>`;
   document.getElementById('out').innerHTML=`<section class="lv"><div class="lgrid">${xs.map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,isTop?'':LV])).join('')}</div></section>`;
   attachArt();return}
- document.title='Whatshouldwewatch.tv';document.getElementById('lvHead').innerHTML='';
+ document.title='Whatshouldwewatch.tv: what to watch on every streaming service';setDesc(HOME_DESC);document.getElementById('lvHead').innerHTML='';
  // Holiday sits right after the Top 10 while it's in season.
  const hol=st.genre?null:shown.find(([g])=>g==='Holiday');
  const rowsOut=hol?shown.filter(r=>r!==hol):shown;

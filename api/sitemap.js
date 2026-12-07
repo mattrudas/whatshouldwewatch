@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     const seen = new Set();
     for (const [k, L] of Object.entries((j && j.services) || {})) for (const ty of ['movie', 'tv']) for (const x of L[ty] || []) {
       if (seen.has(x.id)) continue; seen.add(x.id);
-      const q = new URLSearchParams({ t: x.t, ty: x.ty, s: k, ...(x.y ? { y: x.y } : {}), id: x.id });
+      const q = new URLSearchParams({ t: x.t, ty: x.ty, s: k, id: x.id });
       urls.push(`${base}/title?${q}`);
     }
   } catch (e) { /* fall back to the fixed pages */ }
