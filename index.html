@@ -114,6 +114,9 @@ button,input{font:inherit;color:inherit}
 .tile:hover{transform:translateY(-3px)}
 .tile .n{font:500 80px/0.85 Inter,system-ui,sans-serif;opacity:.9}
 .tile .ti{font:500 21px/1.15 Inter,system-ui,sans-serif;margin-top:10px}
+.tile .sv,.sr-i .svp{display:inline-flex;align-items:center;gap:6px}
+.tile .sv .svi,.sr-i .svp .svi{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none;margin:-3px 0 -3px -5px}
+.tile .sv svg.svi,.sr-i .svp svg.svi{width:16px;height:16px;border-radius:0;margin:-2px 0 -2px -2px}
 .tile .sv{font:500 13px/1 Inter,system-ui,sans-serif;margin-top:12px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);width:fit-content}
 .tile.light .sv{background:rgba(0,0,0,.12)}
 .tile .ty{font-size:12px;opacity:.85;margin-top:4px}
@@ -416,7 +419,8 @@ const tgt=SUB?'':' target="_blank" rel="noopener"';
 const vars=k=>`--c:${S[k].c};--t:${S[k].t};--cc:${S[k].cc}`+(S[k].bd?`;background:${S[k].bd.replace('90deg','135deg')}`:'');
 const bg=k=>S[k].bd?`background:${S[k].c};box-shadow:inset 0 -5px 0 0 #f7b500,inset 0 -10px 0 0 #ef3e36`:'';
 
-const tile=([t,k,ty,i,g])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};${k==='peacock'?'background:#000;border:3px solid transparent;background-image:linear-gradient(#000,#000),'+S.peacock.bd+';background-origin:border-box;background-clip:padding-box,border-box':''}" href="${page(t,ty==='Movie'?'movie':'tv',k,i+1,g)}"${tgt}><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div><div class="ty">${ty==='Movie'?'Movie':'Show'}</div><div class="sv">${S[k].n}</div></div></a>`};
+const svIco=k=>k==='theaters'?'<svg class="svi tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>':typeof LOGO!=='undefined'&&LOGO[k]?`<img class="svi" src="${IMG}w92${LOGO[k]}" alt="">`:'';
+const tile=([t,k,ty,i,g])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};${k==='peacock'?'background:#000;border:3px solid transparent;background-image:linear-gradient(#000,#000),'+S.peacock.bd+';background-origin:border-box;background-clip:padding-box,border-box':''}" href="${page(t,ty==='Movie'?'movie':'tv',k,i+1,g)}"${tgt}><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div><div class="ty">${ty==='Movie'?'Movie':'Show'}</div><div class="sv">${svIco(k)}${S[k].n}</div></div></a>`};
 
 function drawSrc(){document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
 
@@ -586,7 +590,7 @@ function askRank(I){
   why.push(o.k==='theaters'?'In theaters':o.k==='rent'?'Rent or buy':`#${o.r+1} on ${S[o.k].n}`);
   return {...o,sc,why:why.join(' · ')}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||a.r-b.r).filter((o,i,a)=>a.findIndex(x=>x.t===o.t)===i)}
 const EX=['A funny movie to watch with my parents','Something scary for a group tonight','A cozy Christmas movie on Netflix','A gripping crime show to binge','Award winners I can stream','A sci-fi movie in theaters'];
-function srItem(o){const B=S[o.k],m=mv(o.t,o.k==='rent'?'theaters':o.k,1);return `<a class="sr-i" href="${page(o.t,o.ty,o.k,0,'')}"${tgt}><span data-art="thumb" data-t="${esc(o.t)}" data-ty="${o.ty}" class="th ${m.c}" style="${m.s};background:${B.c}"></span><span><b>${esc(o.t)}</b><small>${o.ty==='tv'?'Show':'Movie'}${gOf(o.t)[0]?' · '+esc(gOf(o.t).join(', ')):''}</small>${o.why?`<span class="why">${esc(o.why)}</span>`:''}</span><span class="svp" style="--c:${B.c};--t:${B.t}">${esc(B.n)}</span></a>`}
+function srItem(o){const B=S[o.k],m=mv(o.t,o.k==='rent'?'theaters':o.k,1);return `<a class="sr-i" href="${page(o.t,o.ty,o.k,0,'')}"${tgt}><span data-art="thumb" data-t="${esc(o.t)}" data-ty="${o.ty}" class="th ${m.c}" style="${m.s};background:${B.c}"></span><span><b>${esc(o.t)}</b><small>${o.ty==='tv'?'Show':'Movie'}${gOf(o.t)[0]?' · '+esc(gOf(o.t).join(', ')):''}</small>${o.why?`<span class="why">${esc(o.why)}</span>`:''}</span><span class="svp" style="--c:${B.c};--t:${B.t}">${svIco(o.k)}${esc(B.n)}</span></a>`}
 function drawSearch(){const raw=sq.value.trim();let h;
  if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,5).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
  else{const I=parseAsk(raw),hits=askRank(I).slice(0,12);
