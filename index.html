@@ -361,14 +361,24 @@ header h2{font-size:24px;font-weight:500}
 
 <style>
 footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+.manifesto{max-width:720px;padding:clamp(32px,5vw,64px) 0 clamp(28px,4vw,48px)}
+.manifesto h2{font-size:clamp(26px,2.6vw,36px);font-weight:500;letter-spacing:-.015em;color:var(--ink);margin:0 0 18px;line-height:1.1}
+.manifesto p{font-size:17px;line-height:1.6;color:var(--dim);margin:0 0 14px}
+.manifesto em{font-style:italic;color:var(--ink)}
+.manifesto .sign{color:var(--ink);font-weight:500;margin-top:20px}
 footer ul{margin:8px 0 0;padding-left:18px}
 footer p{margin:0}
 footer .tmdb{margin-top:14px}
 </style>
 <footer class="band">
   <div class="wrap">
-    <p><strong style="color:var(--ink)">Where these charts come from.</strong> Rankings are daily or weekly top-10 snapshots and change constantly. Click any title for details and where to watch it.</p>
-    <ul id="src"></ul>
+    <div class="manifesto">
+      <h2>Why we made What Should We Watch</h2>
+      <p>Streaming was supposed to make movie night easy. Instead, everything you might want to watch is scattered across eight apps, each guarding its own corner and quietly steering you toward whatever it most wants you to see, not what you'd actually love. Rows reshuffle, trailers autoplay before you've decided, and “Top 10” only ever means top 10 <em>here</em>.</p>
+      <p>So you scroll. You open one app, then another, then a third. Forty minutes later you've watched three trailers, argued a little, and put on something you've already seen.</p>
+      <p>We think that's backwards. What Should We Watch puts every service on one calm page, tells you plainly where something lives, and points you to the big screen when a film deserves it. No service working an angle, no ads dressed up as picks. Just what's worth watching, and a timer for when you still can't decide.</p>
+      <p class="sign">Pick something. Press play. Enjoy your night.</p>
+    </div>
     <p class="tmdb">Posters, backdrops and service logos: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
   </div>
 </footer>
@@ -481,7 +491,7 @@ const bg=k=>S[k].bd?`background:${S[k].c};box-shadow:inset 0 -5px 0 0 #f7b500,in
 const svIco=k=>k==='theaters'?'<svg class="svi tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>':typeof LOGO!=='undefined'&&LOGO[k]?`<img class="svi" src="${IMG}w92${LOGO[k]}" alt="">`:'';
 const tile=([t,k,ty,i,g])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};" href="${page(t,ty==='Movie'?'movie':'tv',k,i+1,g)}"${tgt}><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div><div class="ty">${ty==='Movie'?'Movie':'Show'}</div><div class="sv">${svIco(k)}${S[k].n}</div></div></a>`};
 
-function drawSrc(){if(LIVE){document.getElementById('src').innerHTML=`<li><strong>Streaming lists</strong> — the most popular titles on each service in the US, from TMDB's popularity ranking. Refreshed daily; last updated ${esc(new Date(LIVE).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.</li><li><strong>Top 10 across all services</strong> — TMDB's trending this week, limited to titles on these services</li><li><strong>In theaters</strong> — TMDB's now playing list for the US${Object.keys(BO).some(t=>D.theaters.movie.includes(t))?'; weekend grosses are studio estimates via Comscore/Rentrak (AP), Dec 4–6':''}</li><li><strong>Genres</strong> — from TMDB, plus a Holiday tag for Christmas titles</li><li><strong>Awards season and the hero</strong> — picked by hand from awards news and each service's biggest new arrival</li>`;return}document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
+function drawSrc(){if(!document.getElementById('src'))return;if(LIVE){document.getElementById('src').innerHTML=`<li><strong>Streaming lists</strong> — the most popular titles on each service in the US, from TMDB's popularity ranking. Refreshed daily; last updated ${esc(new Date(LIVE).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.</li><li><strong>Top 10 across all services</strong> — TMDB's trending this week, limited to titles on these services</li><li><strong>In theaters</strong> — TMDB's now playing list for the US${Object.keys(BO).some(t=>D.theaters.movie.includes(t))?'; weekend grosses are studio estimates via Comscore/Rentrak (AP), Dec 4–6':''}</li><li><strong>Genres</strong> — from TMDB, plus a Holiday tag for Christmas titles</li><li><strong>Awards season and the hero</strong> — picked by hand from awards news and each service's biggest new arrival</li>`;return}document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
 
 const chips=document.getElementById('chips');
 const IMG='https://image.tmdb.org/t/p/';
