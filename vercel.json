@@ -22,6 +22,18 @@
     {
       "source": "/title",
       "destination": "/api/title"
+    },
+    {
+      "source": "/sports",
+      "destination": "/api/sports-page"
+    },
+    {
+      "source": "/sports/:sport",
+      "destination": "/api/sports-page?sport=:sport"
+    },
+    {
+      "source": "/game/:slug",
+      "destination": "/api/game?slug=:slug"
     }
   ]
 }

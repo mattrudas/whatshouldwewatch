@@ -1,0 +1,130 @@
+// Shared HTML for the server-rendered sports pages (/sports, /sports/<sport>, /game/<slug>).
+import { SVC, SPORTS } from './_sports.js';
+
+export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
+const IMG = 'https://image.tmdb.org/t/p/w92';
+
+// Times are written in Eastern for search engines and no-JS readers, then switched to the reader's own time zone.
+const fmt = (iso, opts) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', ...opts });
+export const timeEl = (iso, kind = 't') => {
+  const txt = kind === 'd' ? fmt(iso, { weekday: 'long', month: 'short', day: 'numeric' })
+    : kind === 'dt' ? `${fmt(iso, { weekday: 'short', month: 'short', day: 'numeric' })}, ${fmt(iso, { hour: 'numeric', minute: '2-digit' })} ET`
+    : `${fmt(iso, { hour: 'numeric', minute: '2-digit' })} ET`;
+  return `<time datetime="${esc(iso)}" data-k="${kind}">${esc(txt)}</time>`;
+};
+
+export const svcPill = (o, L) => {
+  const s = SVC[o.k];
+  return `<span class="sv">${L[o.k] ? `<img class="svi" src="${IMG}${esc(L[o.k])}" alt="">` : ''}${esc(s.n)}${o.via ? ' · ' + esc(o.via) : ''}</span>`;
+};
+
+export function card(g, L) {
+  const o = g.on[0], s = SVC[o.k], more = g.on.length - 1;
+  return `<a class="gm${s.t !== '#fff' ? ' light' : ''}" style="--c:${s.c};--t:${s.t}" href="/game/${esc(g.slug)}">
+  <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live ? '<span class="gm-live">Live</span>' : timeEl(g.at)}</div>
+  <div class="gm-teams">${[g.away, g.home].map(t => `<div class="gm-t">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : '<i></i>'}<b>${esc(t.n)}</b>${g.live && t.score ? `<span>${esc(t.score)}</span>` : ''}</div>`).join('')}</div>
+  ${g.live && g.st ? `<div class="gm-st">${esc(g.st)}</div>` : ''}
+  <div>${svcPill(o, L).replace('</span>', more ? ` +${more}</span>` : '</span>')}</div></a>`;
+}
+
+export const sportTabs = cur => `<nav class="tabs" aria-label="Sports"><a class="chip" aria-current="${!cur ? 'page' : 'false'}" href="/sports">All sports</a>${Object.entries(SPORTS).map(([k, n]) => `<a class="chip" aria-current="${cur === k ? 'page' : 'false'}" href="/sports/${k}">${n}</a>`).join('')}</nav>`;
+
+export function page({ title, desc, canon, robots, ld, body }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${robots ? `<meta name="robots" content="${robots}">` : `<link rel="canonical" href="${esc(canon)}">`}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Whatshouldwewatch.tv">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+${canon ? `<meta property="og:url" content="${esc(canon)}">` : ''}
+<meta property="og:image" content="https://www.whatshouldwewatch.tv/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.png">
+${ld ? `<script type="application/ld+json">${json(ld)}</script>` : ''}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gut:clamp(16px,4.4445vw,64px);--max:1600px;color-scheme:dark;--bg:#1c1c1c;--panel:#252525;--line:#333;--ink:#f5f5f5;--dim:#a3a3a3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+h1,h2,h3{font-weight:500;margin:0;line-height:1.1;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:var(--max);margin:0 auto}
+.nav{border-bottom:1px solid var(--line);padding:20px var(--gut)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:6px;display:block}
+.brand span{font:500 17px/1.2 "Hanken Grotesk",system-ui,sans-serif}
+.nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
+.crumbs{font-size:14px;color:var(--dim);margin-bottom:18px}.crumbs a{text-decoration:none}.crumbs a:hover{color:var(--ink)}
+.intro h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.02em}
+.intro p{color:var(--dim);margin:12px 0 0;max-width:720px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 8px}
+.chip{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);color:var(--dim);text-decoration:none;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
+.chip:hover{color:var(--ink);border-color:var(--dim)}
+.chip[aria-current=page]{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
+.day{margin-top:clamp(32px,4vw,48px)}
+.day h2{font-size:clamp(22px,2vw,28px);letter-spacing:-.01em;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px}
+.empty{color:var(--dim);margin-top:32px}
+.gm{background:var(--c);color:var(--t);border-radius:16px;padding:18px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-decoration:none;overflow:hidden;transition:transform .15s}
+.gm:hover{transform:translateY(-3px)}
+.gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
+.gm-lg{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-live,.live{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);color:#fff;font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif}
+.gm-live::before,.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3e36}
+.gm-teams{display:grid;gap:12px}
+.gm-t{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;font:500 19px/1.15 "Hanken Grotesk",system-ui,sans-serif}
+.gm-t img,.gm-t i{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:contain;padding:5px;display:block}
+.gm-t b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-st{font-size:13px;opacity:.85;margin-top:-6px}
+.sv{font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);width:fit-content;display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.light .sv{background:rgba(0,0,0,.12)}
+.svi{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none;margin:-3px 0 -3px -5px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,4vw,56px);align-items:start;margin-top:28px}
+@media(max-width:900px){.match{grid-template-columns:minmax(0,1fr)}}
+.teams{display:flex;align-items:center;gap:clamp(16px,3vw,32px);margin:24px 0 8px}
+.team{display:flex;align-items:center;gap:14px;font:500 clamp(20px,2.4vw,30px)/1.1 "Hanken Grotesk",system-ui,sans-serif}
+.team img{width:clamp(48px,6vw,72px);height:clamp(48px,6vw,72px);border-radius:50%;background:#fff;padding:8px;object-fit:contain}
+.team .sc{font-variant-numeric:tabular-nums;margin-left:6px}
+.at{color:var(--dim);font-size:18px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:24px 0 0;font-size:15px}
+.facts dt{color:var(--dim)}.facts dd{margin:0}
+.watch{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.watch h2{font-size:20px;margin-bottom:4px}
+.opt{display:flex;align-items:center;gap:12px;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;transition:background .15s,border-color .15s}
+.opt:hover{background:rgba(255,255,255,.05);border-color:var(--dim)}
+.opt.go{background:var(--c);color:var(--t);border-color:var(--c)}
+.opt img{width:32px;height:32px;border-radius:8px;flex:none}
+.opt b{display:block;font-weight:500}.opt small{display:block;color:var(--dim);font-size:14px}.opt.go small{color:inherit;opacity:.85}
+.note{font-size:12px;color:var(--dim);margin:14px 0 0}
+.more{margin-top:clamp(40px,5vw,64px)}
+footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}
+footer p{margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="brand" href="/"><img src="/logo.png" alt=""><span>Whatshouldwewatch.tv</span></a><a class="nsign" href="/#signin">Sign in</a></div></nav>
+<main><div class="wrap">
+${body}
+</div></main>
+<footer><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
+<script>
+document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateTime);if(isNaN(d))return;const k=el.dataset.k;
+ const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+ el.textContent=k==='d'?d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}):k==='dt'?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+t:t.replace(/ [A-Z]{2,4}$/,'')});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>`;
+}
