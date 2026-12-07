@@ -151,7 +151,6 @@ document.getElementById('back').addEventListener('click',e=>{try{if(document.ref
 document.getElementById('t').textContent=t;
 const pill=document.getElementById('pill');
 const drawPill=logo=>{pill.innerHTML=(k==='theaters'?TICKET:logo?`<img src="${IMG}w92${logo}" alt="">`:'<i></i>')+esc(svc.n)};drawPill();
-if(k==='peacock')pill.style.boxShadow='inset 0 0 0 2px #f7b500';
 document.getElementById('rank').textContent=k==='rent'?'':r?(k==='theaters'?`#${r} at the box office this weekend`:`#${r} on ${svc.n}${g?' in '+g:''}`):'';
 
 let ALSO=[],LOGOS={};
