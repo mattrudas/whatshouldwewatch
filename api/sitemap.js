@@ -1,3 +1,4 @@
+import { getGames, SPORTS } from './_sports.js';
 // /sitemap.xml -> home and one title page for everything in today's catalog.
 // The "See more" list pages (/?list=…) are left out: they share index.html, whose canonical is the home page.
 const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -14,6 +15,13 @@ export default async function handler(req, res) {
       urls.push(`${base}/title?id=${x.id}`); // the same one-URL-per-title form as the page's canonical
     }
   } catch (e) { /* fall back to the fixed pages */ }
+  // Sports: the hub, each sport with games on, and a page per upcoming game.
+  try {
+    const games = await getGames();
+    urls.push(`${base}/sports`);
+    for (const sp of Object.keys(SPORTS)) if (games.some(g => g.sp === sp)) urls.push(`${base}/sports/${sp}`);
+    for (const g of games) urls.push(`${base}/game/${g.slug}`);
+  } catch (e) { /* leave sports out */ }
   const day = new Date().toISOString().slice(0, 10);
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');

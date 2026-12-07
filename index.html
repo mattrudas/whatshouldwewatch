@@ -614,7 +614,7 @@ setInterval(()=>{if(st.kind==='sports'&&!document.hidden)loadSports()},60000);
 const dayKey=d=>d.toLocaleDateString('en-CA');
 function gameCard(g){const o=g.on[0],k=o.k,more=g.on.length-1,q=encodeURIComponent(g.away.n+' '+g.home.n);
  const time=new Date(g.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
- return `<a class="gm${S[k].t!=='#fff'?' light':''}" style="--c:${S[k].c};--t:${S[k].t}" href="${(GO[k]||GO.jw)(q)}" target="_blank" rel="noopener" aria-label="${esc(g.away.full||g.away.n)} at ${esc(g.home.full||g.home.n)}, ${g.live?'live now':time}, on ${esc(S[k].n)}">
+ return `<a class="gm${S[k].t!=='#fff'?' light':''}" style="--c:${S[k].c};--t:${S[k].t}" href="${SUB&&g.slug?'/game/'+encodeURIComponent(g.slug):(GO[k]||GO.jw)(q)}"${SUB&&g.slug?'':' target="_blank" rel="noopener"'} aria-label="${esc(g.away.full||g.away.n)} at ${esc(g.home.full||g.home.n)}, ${g.live?'live now':time}, on ${esc(S[k].n)}">
   <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live?'<span class="gm-live">Live</span>':`<span>${esc(time)}</span>`}</div>
   <div class="gm-teams">${[g.away,g.home].map(t=>`<div class="gm-t">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'<i></i>'}<b>${esc(t.n)}</b>${g.live&&t.score?`<span>${esc(t.score)}</span>`:''}</div>`).join('')}</div>
   ${g.live&&g.st?`<div class="gm-st">${esc(g.st)}</div>`:''}
@@ -632,7 +632,8 @@ function renderSports(){
  const live=gs.filter(g=>g.live);if(live.length)rows.push(['Live now',live]);
  for(const g of gs.filter(g=>!g.live)){const d=new Date(g.at),key=dayKey(d);if(!by.has(key))by.set(key,{d,xs:[]});by.get(key).xs.push(g)}
  for(const [key,{d,xs}] of by)rows.push([key===dayKey(today)?'Later today':key===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),xs]);
- out.innerHTML=rows.length?rows.map(([h,xs])=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2></div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sport?esc(st.sport.toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
+ const spSlug=st.sport?'/'+st.sport.toLowerCase():'';
+ out.innerHTML=rows.length?rows.map(([h,xs],ri)=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2>${ri===0&&SUB?`<a class="seeall" href="/sports${spSlug}">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:''}</div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sport?esc(st.sport.toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
 }
 function render(){
  try{localStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sport:st.sport}))}catch(e){}
