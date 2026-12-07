@@ -52,7 +52,8 @@ button,input{font:inherit;color:inherit}
 .trend{padding-top:clamp(28px,4vw,48px);padding-bottom:8px}
 .trend h2{font-size:24px;font-weight:500;margin-bottom:4px}
 .trend p{color:var(--dim);margin:0 0 14px;font-size:14px}
-.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,16vw,200px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(var(--gut),(100% - var(--max))/2);padding:0 max(var(--gut),(100% - var(--max))/2) 8px;scrollbar-width:thin}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(150px,16vw,200px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(var(--gut),(100% - var(--max))/2);padding:0 max(var(--gut),(100% - var(--max))/2) 8px;scrollbar-width:none;-ms-overflow-style:none}
+.strip::-webkit-scrollbar{display:none}
 .row{margin-top:clamp(22px,3vw,34px)}
 .awards{margin-top:clamp(28px,4vw,44px);padding:clamp(28px,4vw,44px) 0 clamp(30px,4vw,46px);background:radial-gradient(90% 140% at 12% 0,rgba(242,183,5,.16),rgba(242,183,5,0) 55%),linear-gradient(180deg,#17140c,#0e0d0a);color:#fff}
 .awards .ah{max-width:calc(var(--max) + 2*var(--gut));margin:0 auto 16px;padding:0 var(--gut);display:flex;align-items:center;gap:12px}
