@@ -48,7 +48,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
 
   const fBtn = document.createElement('button');
   fBtn.type = 'button'; fBtn.className = 'wt-float'; fBtn.setAttribute('aria-haspopup', 'dialog');
-  fBtn.innerHTML = ICO + '<span>Start a timer</span>';
+  fBtn.innerHTML = ICO + '<span>Set a time limit</span>';
   const dlg = document.createElement('dialog');
   dlg.className = 'wt'; dlg.setAttribute('aria-labelledby', 'wtH');
   dlg.innerHTML = `<button class="wt-x" type="button" data-close aria-label="Close">${X}</button><div class="wt-b" id="wtBody"></div>`;
@@ -73,7 +73,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
     : 'https://www.justwatch.com/us/search?q=' + encodeURIComponent(o.t);
 
   function paintBtns() {
-    const left = end - Date.now(), on = end && left > 0, txt = on ? fmt(left) + ' left' : 'Start a timer';
+    const left = end - Date.now(), on = end && left > 0, txt = on ? fmt(left) + ' left' : 'Set a time limit';
     [fBtn, navBtn].forEach(b => b && b.classList.toggle('running', !!on));
     fLbl.textContent = txt; if (navLbl) navLbl.textContent = txt;
     const el = body.querySelector('#wtLeft'); if (el && on) el.textContent = fmt(left);
