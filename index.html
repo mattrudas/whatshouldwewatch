@@ -125,6 +125,12 @@ header h2{font-size:24px;font-weight:500}
 .chip .tk{border-radius:0}
 .chip[aria-pressed=false] .lg:not(.tk){filter:grayscale(1);opacity:.75}
 .chip[aria-pressed=false]:hover .lg{filter:none;opacity:1}
+.bar-f{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;justify-content:space-between}
+.gsel{position:relative;flex:none}
+.gsel select{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:8px;min-height:40px;padding:0 38px 0 14px;cursor:pointer}
+.gsel select:hover{border-color:var(--dim)}
+.gsel svg{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:var(--dim)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .chip-sep{width:1px;align-self:stretch;background:var(--line);margin:4px 4px}
 .gl{font-size:13px;color:var(--dim);margin:16px 0 0}
 .gchips{margin-top:8px;gap:6px}
@@ -134,7 +140,10 @@ header h2{font-size:24px;font-weight:500}
 </style>
 <header class="band">
   <div class="wrap">
-    <div class="chips" id="chips" role="group" aria-label="Streaming service"></div>
+    <div class="bar-f">
+      <div class="chips" id="chips" role="group" aria-label="Streaming service"></div>
+      <label class="gsel"><span class="sr">Genre</span><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+    </div>
   </div>
 </header>
 
@@ -181,7 +190,7 @@ footer .tmdb{margin-top:14px}
 </style>
 <footer class="band">
   <div class="wrap">
-    <p><strong style="color:var(--ink)">Where these charts come from.</strong> Rankings are daily or weekly top-10 snapshots and change constantly. Click any title to find where to watch it on JustWatch.</p>
+    <p><strong style="color:var(--ink)">Where these charts come from.</strong> Rankings are daily or weekly top-10 snapshots and change constantly. Click any title for details and where to watch it.</p>
     <ul id="src"></ul>
     <p class="tmdb">Posters, backdrops and service logos: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
   </div>
@@ -263,14 +272,17 @@ const motSvg=(g,ink,op)=>`<svg xmlns='http://www.w3.org/2000/svg' width='48' hei
 const mv=(t,k,sm)=>{const g=gOf(t)[0]||'Drama',h=[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return{c:`mot m${GN.indexOf(g)}${S[k].t!=='#fff'?'d':''}`,s:`--ms:${sm?24+h%10:40+h%28}px;--mp:${h%48}px ${(h>>5)%48}px`}};
 
 const order=['netflix','max','prime','disney','hulu','apple','para','peacock','theaters'];
-const st={on:new Set(order)};
-try{const s=JSON.parse(localStorage.getItem('stv2')||'null');if(s){if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}
+const st={on:new Set(order),genre:''};
+try{const s=JSON.parse(localStorage.getItem('stv2')||'null');if(s){if(GN.includes(s.genre))st.genre=s.genre;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jw=t=>'https://www.justwatch.com/us/search?q='+encodeURIComponent(t);
+const SUB=!/claude/i.test(location.hostname)&&location.protocol.startsWith('http');
+const page=(t,ty,k,r,g)=>SUB?'/title?'+new URLSearchParams(Object.fromEntries(Object.entries({t,ty,s:k,r:r||'',g:g||'',y:YEAR[t]||''}).filter(([,v])=>v!==''))):jw(t);
+const tgt=SUB?'':' target="_blank" rel="noopener"';
 const vars=k=>`--c:${S[k].c};--t:${S[k].t};--cc:${S[k].cc}`+(S[k].bd?`;background:${S[k].bd.replace('90deg','135deg')}`:'');
 const bg=k=>S[k].bd?`background:${S[k].c};box-shadow:inset 0 -5px 0 0 #f7b500,inset 0 -10px 0 0 #ef3e36`:'';
 
-const tile=([t,k,ty,i])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};${k==='peacock'?'background:#000;border:3px solid transparent;background-image:linear-gradient(#000,#000),'+S.peacock.bd+';background-origin:border-box;background-clip:padding-box,border-box':''}" href="${jw(t)}" target="_blank" rel="noopener"><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div><div class="ty">${ty==='Movie'?'Movie':'Show'}</div><div class="sv">${S[k].n}</div></div></a>`};
+const tile=([t,k,ty,i,g])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};${k==='peacock'?'background:#000;border:3px solid transparent;background-image:linear-gradient(#000,#000),'+S.peacock.bd+';background-origin:border-box;background-clip:padding-box,border-box':''}" href="${page(t,ty==='Movie'?'movie':'tv',k,i+1,g)}"${tgt}><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div><div class="ty">${ty==='Movie'?'Movie':'Show'}</div><div class="sv">${S[k].n}</div></div></a>`};
 
 function drawSrc(){document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
 
@@ -304,7 +316,7 @@ function paint(el){const kind=el.dataset.art,t=el.dataset.t,ty=el.dataset.ty;
 const artObs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){artObs.unobserve(en.target);paint(en.target)}}),{rootMargin:'400px 600px'});
 function attachArt(root){(root||document).querySelectorAll('[data-art]:not([data-seen])').forEach(el=>{el.dataset.seen='1';el.dataset.art==='hero'?paint(el):artObs.observe(el)})}
 function render(){
- try{localStorage.setItem('stv2',JSON.stringify({on:[...st.on]}))}catch(e){}
+ try{localStorage.setItem('stv2',JSON.stringify({on:[...st.on],genre:st.genre}))}catch(e){}
  drawChips();drawSrc();
  const best=new Map();
  order.filter(k=>st.on.has(k)).forEach(k=>['movie','tv'].forEach(kd=>(D[k][kd]||[]).forEach((t,i)=>{const b=best.get(t);if(!b||i<b.i)best.set(t,{t,k,kd,i})})));
@@ -316,8 +328,11 @@ function render(){
  const rows=GN.map(g=>{const xs=all.filter(o=>gOf(o.t).includes(g));
    xs.sort((a,b)=>(gOf(a.t)[0]!==g)-(gOf(b.t)[0]!==g)||a.i-b.i||order.indexOf(a.k)-order.indexOf(b.k));return[g,xs]})
   .filter(([,xs])=>xs.length).sort((a,b)=>b[1].length-a[1].length);
- const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><h2>${esc(lbl)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i])).join('')}</div></section>`;
- document.getElementById('out').innerHTML=rowH('',topT,top)+rows.map(([g,xs])=>`<section class="row" aria-label="Top 10 ${esc(g)}"><h2>${esc(g)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i])).join('')}</div></section>`).join('');
+ const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><h2>${esc(lbl)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
+ const gs=document.getElementById('genre');
+ gs.innerHTML=`<option value="">All genres</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
+ const shown=st.genre?rows.filter(([x])=>x===st.genre):rows;
+ document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+(shown.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">No ${esc(st.genre)} titles on the selected services this week.</p>`)+shown.map(([g,xs])=>`<section class="row" aria-label="Top 10 ${esc(g)}"><h2>${esc(g)}</h2><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('');
  attachArt();
 }
 
@@ -346,8 +361,8 @@ slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const
  return `<article class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${FEAT.length}: ${esc(f.t)}"><div data-art="hero" data-t="${esc(f.t)}" data-ty="${f.ty}" class="bg ${cls}" style="--c:${B.c};--mp:${m.s.split('--mp:')[1]}"></div><div class="body"><div class="wrap">
  <div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
  ${i===0?'<h1>':'<h2>'}${esc(f.t)}${i===0?'</h1>':'</h2>'}
- <p><a href="${jw(f.t)}" target="_blank" rel="noopener">${esc(f.t)}</a>${esc(f.d)}</p>
- <a class="watch" href="${jw(f.t)}" target="_blank" rel="noopener" tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
+ <p><a href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt}>${esc(f.t)}</a>${esc(f.d)}</p>
+ <a class="watch" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
 dotsEl.innerHTML=FEAT.map((f,i)=>`<button aria-label="${esc(BASE[f.svc[0]].n)}: ${esc(f.t)}" data-i="${i}"></button>`).join('');
 let cur=0;
 function setCur(i){cur=i;dotsEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));slidesEl.querySelectorAll('.watch').forEach((a,j)=>a.tabIndex=j===i?0:-1)}
@@ -359,6 +374,7 @@ let settle,target=null;slidesEl.addEventListener('scroll',()=>{clearTimeout(sett
 ['pointerdown','wheel','touchstart'].forEach(ev=>slidesEl.addEventListener(ev,()=>{target=null},{passive:true}));
 addEventListener('resize',()=>slidesEl.scrollTo({left:cur*slidesEl.clientWidth}));
 setCur(0);
+document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;render()});
 attachArt(slidesEl);
 render();
 fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;drawChips()}}).catch(()=>{});

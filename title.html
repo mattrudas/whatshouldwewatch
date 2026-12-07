@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whatshouldwewatch.com</title>
+<meta name="description" content="Where to watch it, and what it's about.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gut:clamp(16px,4.4445vw,64px);--max:1312px;color-scheme:dark;--bg:#1c1c1c;--panel:#252525;--line:#333;--ink:#f5f5f5;--dim:#a3a3a3;--inv:#1c1c1c;--hov:rgba(255,255,255,.05)}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f5f7;--panel:#fff;--line:#e1e4ea;--ink:#111318;--dim:#5b6170;--inv:#fff;--hov:rgba(0,0,0,.04)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,b,strong{font-weight:500}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.hero{position:relative;color:#fff;background:#0b0b0b;overflow:hidden;isolation:isolate}
+.hero .bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 78% 35%,var(--c) 0,color-mix(in srgb,var(--c) 28%,#0b0b0b) 40%,#0b0b0b 78%)}
+.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:right center;opacity:0;transition:opacity .5s}
+.hero .bg img.on{opacity:1}
+.hero .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,11,.95) 0,rgba(11,11,11,.75) 45%,rgba(11,11,11,.2) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 50%)}
+.nav{border-bottom:1px solid rgba(255,255,255,.14);padding:20px var(--gut)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:16px;text-decoration:none}
+.brand svg{width:54px;height:30px;flex:none}
+.brand span{font:500 17px/1.2 Inter,system-ui,sans-serif}
+.back{font-size:14px;color:rgba(255,255,255,.8);text-decoration:none}
+.back:hover{color:#fff}
+.top{padding:clamp(40px,7vw,88px) var(--gut) clamp(40px,5vw,64px)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:end}
+@media(max-width:700px){.top .wrap{grid-template-columns:minmax(0,1fr)}.poster{max-width:160px}}
+.poster{aspect-ratio:2/3;border-radius:14px;background:var(--c);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--c);color:var(--t);border-radius:999px;padding:4px 12px 4px 4px;font:500 14px/1 Inter,system-ui,sans-serif}
+.pill img,.pill i{width:22px;height:22px;border-radius:50%;display:block;background:rgba(255,255,255,.9);object-fit:cover}
+.pill .tk{background:none;width:20px;height:20px;margin-left:4px}
+.rank{margin-left:10px;font-size:14px;color:rgba(255,255,255,.75)}
+.top h1{font-size:clamp(40px,6vw,72px);letter-spacing:-.02em;margin:16px 0 12px;line-height:1.02}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:rgba(255,255,255,.8);font-size:15px}
+.meta span+span::before{content:'';display:inline-block;width:2px;height:2px;border-radius:1px;background:currentColor;vertical-align:middle;margin-right:14px;opacity:.7}
+.tag{font-size:17px;color:rgba(255,255,255,.92);margin:18px 0 0;max-width:640px}
+
+main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.watch{order:-1}}
+h2{font-size:20px;margin-bottom:12px}
+.about p{margin:0 0 16px;font-size:16px;line-height:1.6;max-width:680px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:20px 0 0;font-size:15px}
+.facts dt{color:var(--dim)}
+.facts dd{margin:0}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px;margin-top:36px}
+.person{font-size:14px;line-height:1.3}
+.person .ph{aspect-ratio:1;border-radius:12px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.person .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.person small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.muted{color:var(--dim)}
+
+.watch{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:20px}
+.watch h2{display:flex;align-items:center;gap:10px}
+.watch h2 img{width:28px;height:28px;border-radius:7px}
+.opt{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;transition:background .15s,border-color .15s}
+.opt:hover{background:var(--hov);border-color:var(--dim)}
+.opt b{display:block;font-size:16px}
+.opt small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+.opt.go{background:var(--c);color:var(--t);border-color:var(--c)}
+.opt.go small{color:inherit;opacity:.85}
+.opt.go:hover{filter:brightness(1.08)}
+.note{font-size:12px;color:var(--dim);margin:14px 0 0}
+
+footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}
+footer p{margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="bg" id="bg"></div>
+  <nav class="nav">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Whatshouldwewatch.com home">
+        <svg viewBox="0 0 54 30" aria-hidden="true"><g stroke="#9a9a9a" stroke-width="1"><circle cx="15" cy="15" r="13.5" fill="#d9d9d9"/><circle cx="27" cy="15" r="13.5" fill="#e3e3e3"/><circle cx="39" cy="15" r="13.5" fill="#ededed"/></g></svg>
+        <span>Whatshouldwewatch.com</span>
+      </a>
+      <a class="back" href="/">Back to the charts</a>
+    </div>
+  </nav>
+  <div class="top">
+    <div class="wrap">
+      <div class="poster" id="poster"></div>
+      <div>
+        <div><span class="pill" id="pill"></span><span class="rank" id="rank"></span></div>
+        <h1 id="t"></h1>
+        <div class="meta" id="meta"></div>
+        <p class="tag" id="tag" hidden></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="about" aria-labelledby="ah">
+      <h2 id="ah">About</h2>
+      <div id="ov"><p class="muted">Loading…</p></div>
+      <dl class="facts" id="facts"></dl>
+      <div id="castWrap" hidden><h2 style="margin-top:36px">Cast</h2><div class="cast" id="cast"></div></div>
+    </section>
+    <aside class="watch" id="watch" aria-labelledby="wh"></aside>
+  </div>
+</main>
+
+<footer>
+  <p>Details, posters and service logos: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Free-trial offers change often; check the service's site for current terms.</p>
+</footer>
+
+<script>
+{
+const S={
+ netflix:{n:'Netflix',c:'#E50914',t:'#fff',go:q=>'https://www.netflix.com/search?q='+q,join:'https://www.netflix.com/signup'},
+ max:{n:'HBO Max',c:'#6A3BFF',t:'#fff',go:q=>'https://play.hbomax.com/search/result?q='+q,join:'https://www.hbomax.com/'},
+ prime:{n:'Prime Video',c:'#00A8E1',t:'#04131c',go:q=>'https://www.amazon.com/s?i=instant-video&k='+q,join:'https://www.amazon.com/amazonprime',trial:['https://www.amazon.com/amazonprime','30 days free with a new Amazon Prime membership']},
+ disney:{n:'Disney+',c:'#0F1F63',t:'#fff',go:()=>'https://www.disneyplus.com/',join:'https://www.disneyplus.com/'},
+ hulu:{n:'Hulu',c:'#1CE783',t:'#06140c',go:q=>'https://www.hulu.com/search?q='+q,join:'https://signup.hulu.com/plans'},
+ apple:{n:'Apple TV',c:'#EDEDF0',t:'#000',go:q=>'https://tv.apple.com/search?term='+q,join:'https://tv.apple.com/',trial:['https://tv.apple.com/','7 days free for new subscribers']},
+ para:{n:'Paramount+',c:'#0064FF',t:'#fff',go:q=>'https://www.paramountplus.com/search/?q='+q,join:'https://www.paramountplus.com/account/signup/'},
+ peacock:{n:'Peacock',c:'#000',t:'#fff',go:q=>'https://www.peacocktv.com/watch/search?q='+q,join:'https://www.peacocktv.com/plans'},
+ mgm:{n:'MGM+',c:'#C9A15A',t:'#14100a',go:()=>'https://www.mgmplus.com/',join:'https://www.mgmplus.com/'},
+ theaters:{n:'In theaters',c:'#F2B705',t:'#141006'}
+};
+const IMG='https://image.tmdb.org/t/p/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=new URLSearchParams(location.search);
+const t=(P.get('t')||'').slice(0,160),ty=P.get('ty')==='tv'?'tv':'movie',k=S[P.get('s')]?P.get('s'):'netflix',r=+P.get('r')||0,y=/^\d{4}$/.test(P.get('y')||'')?P.get('y'):'',g=P.get('g')||'';
+const svc=S[k],q=encodeURIComponent(t);
+const TICKET='<svg class="tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>';
+
+document.documentElement.style.setProperty('--c',svc.c);document.documentElement.style.setProperty('--t',svc.t);
+if(!t){location.replace('/')}
+document.title=t+' — Whatshouldwewatch.com';
+document.getElementById('t').textContent=t;
+const pill=document.getElementById('pill');
+const drawPill=logo=>{pill.innerHTML=(k==='theaters'?TICKET:logo?`<img src="${IMG}w92${logo}" alt="">`:'<i></i>')+esc(svc.n)};drawPill();
+if(k==='peacock')pill.style.boxShadow='inset 0 0 0 2px #f7b500';
+document.getElementById('rank').textContent=r?(k==='theaters'?`#${r} at the box office this weekend`:`#${r} on ${svc.n}${g?' in '+g:''}`):'';
+
+function drawWatch(logo){
+ const w=document.getElementById('watch');const head=`<h2 id="wh">${k==='theaters'?'':logo?`<img src="${IMG}w92${logo}" alt="">`:''}${k==='theaters'?'Watch it in theaters':'Watch on '+esc(svc.n)}</h2>`;
+ if(k==='theaters'){w.innerHTML=head+`<p class="muted" style="margin:0">Playing in cinemas now. It isn't on a streaming service yet.</p>
+  <a class="opt go" href="https://www.fandango.com/search?q=${q}&mode=all" target="_blank" rel="noopener"><b>Find showtimes</b><small>Tickets and times near you on Fandango</small></a>
+  <a class="opt" href="https://www.justwatch.com/us/search?q=${q}" target="_blank" rel="noopener"><b>Get notified when it streams</b><small>Track it on JustWatch</small></a>`;return}
+ w.innerHTML=head+`<a class="opt go" href="${svc.go(q)}" target="_blank" rel="noopener"><b>I have ${esc(svc.n)}</b><small>Continue to ${esc(svc.n)}</small></a>
+  <a class="opt" href="${svc.join}" target="_blank" rel="noopener"><b>Make an account</b><small>See plans and sign up for ${esc(svc.n)}</small></a>
+  ${svc.trial?`<a class="opt" href="${svc.trial[0]}" target="_blank" rel="noopener"><b>Get a free trial</b><small>${esc(svc.trial[1])}</small></a>`:''}
+  <p class="note">${svc.trial?'':`${esc(svc.n)} doesn't offer a free trial right now. `}Continuing opens ${esc(svc.n)}${k==='disney'||k==='mgm'?"'s home page":' with a search for this title'}; you may need to sign in first.</p>`}
+drawWatch();
+
+fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&j[k]){drawPill(j[k]);drawWatch(j[k])}}).catch(()=>{});
+
+const img=(box,src,cls)=>{const i=new Image();i.alt='';i.decoding='async';if(cls)i.className=cls;i.onload=()=>i.classList.add('on');i.src=src;box.appendChild(i)};
+const qs=new URLSearchParams({title:t,type:ty,full:'1'});if(y)qs.set('year',y);
+fetch('/api/tmdb?'+qs).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
+ const ov=document.getElementById('ov');
+ if(!d||!d.id){ov.innerHTML='<p class="muted">We couldn’t find more details for this title.</p>';return}
+ if(d.backdrop)img(document.getElementById('bg'),IMG+'w1280'+d.backdrop);
+ if(d.poster){const pb=document.getElementById('poster');const i=new Image();i.alt=t+' poster';i.src=IMG+'w500'+d.poster;pb.appendChild(i)}
+ const meta=[ty==='tv'?'Series':'Movie',d.year,ty==='movie'&&d.runtime?`${Math.floor(d.runtime/60)?Math.floor(d.runtime/60)+'h ':''}${d.runtime%60}m`:'',ty==='tv'&&d.seasons?`${d.seasons} season${d.seasons>1?'s':''}`:'',(d.genres||[]).slice(0,3).join(', '),d.rating?`TMDB ${d.rating}/10`:''].filter(Boolean);
+ document.getElementById('meta').innerHTML=meta.map(m=>`<span>${esc(m)}</span>`).join('');
+ if(d.tagline){const tg=document.getElementById('tag');tg.textContent=d.tagline;tg.hidden=false}
+ ov.innerHTML=d.overview?`<p>${esc(d.overview)}</p>`:'<p class="muted">No description yet.</p>';
+ const facts=[];if(d.by&&d.by.length)facts.push([ty==='tv'?'Created by':'Directed by',d.by.join(', ')]);
+ if(d.cast&&d.cast.length)facts.push(['Starring',d.cast.slice(0,3).map(c=>c.name).join(', ')]);
+ document.getElementById('facts').innerHTML=facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+ if(d.cast&&d.cast.length){document.getElementById('castWrap').hidden=false;
+  document.getElementById('cast').innerHTML=d.cast.map(c=>`<div class="person"><div class="ph">${c.photo?`<img src="${IMG}w185${c.photo}" alt="" loading="lazy">`:''}</div>${esc(c.name)}${c.role?`<small>${esc(c.role)}</small>`:''}</div>`).join('')}
+});
+}
+</script>
+</body>
+</html>

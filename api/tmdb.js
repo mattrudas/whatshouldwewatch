@@ -1,5 +1,6 @@
 // Looks up one title on TMDB and returns its poster and backdrop paths.
 // GET /api/tmdb?title=Dig&type=tv[&year=2026]   or   /api/tmdb?id=tv/123456
+// Add &full=1 for the title page: overview, tagline, year, runtime or seasons, genres, cast, director or creators.
 // GET /api/tmdb?providers=1  -> logo paths for the streaming services on the site.
 // The TMDB token stays on the server (Vercel env var TMDB_TOKEN).
 
@@ -114,6 +115,26 @@ export default async function handler(req, res) {
       hit = pick(results, title);
     }
 
+    let extra = {};
+    if (hit && u.searchParams.get('full')) {
+      const d = await tmdb(`/${hitType}/${hit.id}?language=en-US&append_to_response=credits`, token);
+      const crew = (d.credits && d.credits.crew) || [];
+      extra = {
+        overview: d.overview || null,
+        tagline: d.tagline || null,
+        year: (d.release_date || d.first_air_date || '').slice(0, 4) || null,
+        runtime: d.runtime || (d.episode_run_time && d.episode_run_time[0]) || null,
+        seasons: d.number_of_seasons || null,
+        genres: (d.genres || []).map(g => g.name),
+        cast: ((d.credits && d.credits.cast) || []).slice(0, 6).map(c => ({ name: c.name, role: c.character || '', photo: c.profile_path || null })),
+        by: hitType === 'tv'
+          ? (d.created_by || []).map(c => c.name).slice(0, 3)
+          : crew.filter(c => c.job === 'Director').map(c => c.name).slice(0, 3),
+        rating: d.vote_count > 20 ? Math.round(d.vote_average * 10) / 10 : null,
+      };
+      hit = { ...hit, poster_path: d.poster_path || hit.poster_path, backdrop_path: d.backdrop_path || hit.backdrop_path };
+    }
+
     res.setHeader('Cache-Control', 'public, s-maxage=604800, stale-while-revalidate=86400');
     res.status(200).json(
       hit
@@ -122,6 +143,7 @@ export default async function handler(req, res) {
             title: hit.title || hit.name || null,
             poster: hit.poster_path || null,
             backdrop: hit.backdrop_path || null,
+            ...extra,
           }
         : { id: null, title: null, poster: null, backdrop: null }
     );
