@@ -42,7 +42,7 @@ button,input{font:inherit;color:inherit}
         <span>Whatshouldwewatch.tv</span>
       </a>
       <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Describe what you want to watch…</span><kbd>/</kbd></button>
-      <div class="nright"><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Set a time limit</span></button></div>
+      <div class="nright"><a class="nsign" href="#signin">Sign in</a><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Set a time limit</span></button></div>
     </div>
   </nav>
   <div class="slides" id="slides" tabindex="0" aria-live="polite"></div>
@@ -173,7 +173,9 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .nsearch svg{width:18px;height:18px;flex:none}
 .nsearch span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nsearch kbd{font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 7px;color:rgba(255,255,255,.7)}
-.nright{display:flex;justify-content:flex-end}
+.nright{display:flex;justify-content:flex-end;align-items:center;gap:20px}
+.nsign{font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;color:rgba(255,255,255,.85);text-decoration:none;white-space:nowrap}
+.nsign:hover{color:#fff}
 .ncta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:0;background:#fff;color:#111;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .ncta:hover{background:#e9e9e9}
 .ncta svg{width:18px;height:18px;flex:none}
