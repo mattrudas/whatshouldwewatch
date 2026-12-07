@@ -193,7 +193,7 @@ dialog.md[open]{display:flex;flex-direction:column}
 .slide{position:relative;flex:0 0 100%;scroll-snap-align:start;min-height:clamp(520px,66vh,620px);display:flex;flex-direction:column;justify-content:flex-end}
 .slide .bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 78% 35%,var(--c) 0,color-mix(in srgb,var(--c) 28%,#0b0b0b) 40%,#0b0b0b 78%);--ms:150px}
 .slide .bg::after{background:linear-gradient(90deg,rgba(11,11,11,.94) 0,rgba(11,11,11,.7) 42%,rgba(11,11,11,.12) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 45%)}
-.slide .body{position:relative;padding:110px var(--gut) clamp(26px,3vw,34px)}
+.slide .body{position:relative;padding:110px var(--gut) 80px}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .slide p.eyebrow{margin:0 0 10px;font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
 .pill{display:inline-flex;align-items:center;gap:7px;background:var(--c);color:var(--t);border-radius:999px;padding:4px 10px 4px 5px;font:500 14px/1 Inter,system-ui,sans-serif}
@@ -205,7 +205,7 @@ dialog.md[open]{display:flex;flex-direction:column}
 .slide p a{text-underline-offset:3px}
 .watch{display:inline-flex;align-items:center;height:44px;box-sizing:border-box;margin-top:26px;background:rgba(28,28,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:0 16px;font:500 15px/1 Inter,system-ui,sans-serif;text-decoration:none;color:#fff}
 .watch:hover{background:#2a2a2a}
-.fxctl{position:absolute;left:0;right:0;bottom:clamp(26px,3vw,34px);z-index:3;padding:0 var(--gut);pointer-events:none}
+.fxctl{position:absolute;left:0;right:0;bottom:80px;z-index:3;padding:0 var(--gut);pointer-events:none}
 .fxctl .wrap{display:flex;align-items:center;justify-content:flex-end;gap:14px}
 .dots{display:flex;gap:2px;pointer-events:auto}
 .dots button{width:24px;height:24px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
