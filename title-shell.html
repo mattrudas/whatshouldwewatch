@@ -168,13 +168,15 @@ const S={
 const IMG='https://image.tmdb.org/t/p/';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=new URLSearchParams(location.search);
-const t=(P.get('t')||'').slice(0,160),ty=P.get('ty')==='tv'?'tv':'movie',k=S[P.get('s')]?P.get('s'):'netflix',r=+P.get('r')||0,y=/^\d{4}$/.test(P.get('y')||'')?P.get('y'):'',g=P.get('g')||'';
+// window.__T is filled in by the server, for links that carry only the title's id (/title?id=movie/123).
+const T=window.__T||{},pick=n=>P.get(n)||T[n]||'';
+const t=pick('t').slice(0,160),ty=pick('ty')==='tv'?'tv':'movie',k=S[pick('s')]?pick('s'):'netflix',r=+P.get('r')||0,y=/^\d{4}$/.test(pick('y'))?pick('y'):'',g=P.get('g')||'';
 const svc=S[k],q=encodeURIComponent(t);
 const TICKET='<svg class="tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>';
 
 document.documentElement.style.setProperty('--c',svc.c);document.documentElement.style.setProperty('--t',svc.t);
 if(!t){location.replace('/')}
-document.title=t+' — Whatshouldwewatch.tv';
+if(document.title==='Whatshouldwewatch.tv')document.title=t+' — Whatshouldwewatch.tv'; // keep the server's search-friendly title
 // Back returns to the exact spot on the previous page when they came from this site.
 document.getElementById('back').addEventListener('click',e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}});
 document.getElementById('t').textContent=t;
@@ -206,7 +208,7 @@ if(k!=='theaters'&&k!=='rent')fetch('/api/catalog').then(r=>r.ok?r.json():null).
   if((tid&&x.id===tid)||(!tid&&x.t===t&&x.ty===ty)){ALSO=(x.on||[]).filter(a=>a!==k&&S[a]);drawWatch(LOGOS[k]);return}}).catch(()=>{});
 
 const img=(box,src,cls)=>{const i=new Image();i.alt='';i.decoding='async';if(cls)i.className=cls;i.onload=()=>i.classList.add('on');i.src=src;box.appendChild(i)};
-const tid=/^(movie|tv)\/\d{1,9}$/.test(P.get('id')||'')?P.get('id'):'';
+const tid=/^(movie|tv)\/\d{1,9}$/.test(pick('id'))?pick('id'):'';
 
 // More like this: TMDB recommendations, limited to titles you can stream on a tracked service.
 fetch('/api/similar?'+(tid?'id='+encodeURIComponent(tid):'q='+q+'&type='+ty)).then(r=>r.ok?r.json():null).then(j=>{
