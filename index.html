@@ -617,7 +617,9 @@ function render(){
   const badge=a.k==='theaters'?TK:a.k==='rent'?'':LOGO[a.k]?`<img src="${IMG}w92${LOGO[a.k]}" alt="">`:'<i></i>';
   const cta=a.k==='theaters'?`<a class="tix" href="https://www.fandango.com/search?q=${encodeURIComponent(a.t)}&mode=all" target="_blank" rel="noopener">${TK}Get tickets</a>`:`<a class="tix" href="${page(a.t,'movie',a.k,0,'')}"${tgt}>${a.k==='rent'?'Rent or buy':'Watch on '+esc(B.n)}</a>`;
   return `<div class="mv ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="backdrop" data-t="${esc(a.t)}" data-ty="movie"><div class="mv-top"><span class="aw-svc">${badge}${a.k==='rent'?'<span style="padding-left:10px">Rent or buy</span>':esc(B.n)}</span><span class="mv-gross aw-p">${TROPHY}${esc(a.aw)}</span></div><div class="mv-bot"><div><a class="t" href="${page(a.t,'movie',a.k,0,'')}"${tgt}>${esc(a.t)}</a><small>${esc(gOf(a.t).join(' · '))}</small></div>${cta}</div></div>`}).join('')}</div></section>`;
- const LV=new URLSearchParams(location.search).get('list');
+ let LV=new URLSearchParams(location.search).get('list');
+ // A genre picked on the Top 25 page (or remembered from last time) turns it into that genre's list.
+ if(LV==='top'&&st.genre){LV=st.genre;history.replaceState(history.state,'','?list='+encodeURIComponent(LV))}
  document.body.classList.toggle('listmode',!!LV);
  if(LV){const isTop=LV==='top',row=isTop?null:rows.find(([x])=>x===LV);
   const xs=(isTop?top:row?row[1]:[]).slice(0,25);
@@ -810,7 +812,7 @@ document.getElementById('kind').addEventListener('change',e=>{st.kind=e.target.v
 const pw=document.getElementById('pwrap'),pc=document.getElementById('chips');
 const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e',pc.scrollLeft+pc.clientWidth>=pc.scrollWidth-2)};
 window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);new ResizeObserver(fades).observe(pc);
-document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;const lv=new URLSearchParams(location.search).get('list');if(lv&&lv!=='top'&&st.genre&&st.genre!==lv){history.replaceState(history.state,'','?list='+encodeURIComponent(st.genre))}refine()});
+document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;const lv=new URLSearchParams(location.search).get('list');if(lv){const nl=st.genre||'top';if(nl!==lv)history.replaceState(history.state,'','?list='+encodeURIComponent(nl))}refine()});
 // "See top 25" pages: same page, different view; Back returns to the spot they left.
 const vt=fn=>document.startViewTransition&&!calm.matches?document.startViewTransition(fn):fn();
 const listNav=e=>{const a=e.target.closest('[data-list],[data-home]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
