@@ -226,7 +226,8 @@ dialog.md[open]{display:flex;flex-direction:column}
 .slide h1,.slide h2{font-size:clamp(44px,6.4vw,72px);font-weight:500;letter-spacing:-.02em;margin:14px 0 16px;line-height:1.02}
 .slide p{max-width:590px;margin:0;font-size:15px;line-height:1.45;color:rgba(255,255,255,.86)}
 .slide p a{text-underline-offset:3px}
-.watch{display:inline-flex;align-items:center;height:44px;box-sizing:border-box;margin-top:26px;background:rgba(28,28,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:0 16px;font:500 15px/1 Inter,system-ui,sans-serif;text-decoration:none;color:#fff}
+.watch{display:inline-flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;margin-top:26px;background:rgba(28,28,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:0 18px;font:500 15px/1 Inter,system-ui,sans-serif;text-decoration:none;color:#fff}
+.watch .wlogo{width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-11px;flex:none}
 .watch:hover{background:#2a2a2a}
 .fxctl{position:absolute;left:0;right:0;bottom:80px;z-index:3;padding:0 var(--gut);pointer-events:none}
 .fxctl .wrap{display:flex;align-items:center;justify-content:flex-end;gap:14px}
@@ -277,7 +278,21 @@ header h2{font-size:24px;font-weight:500}
 .gsel{display:flex;align-items:center;gap:10px;flex:none}
 .gl2{font:500 14px/1 Inter,system-ui,sans-serif;color:var(--dim)}
 .gbox{position:relative;display:block}
-.gsel select{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;height:44px;padding:0 38px 0 16px;cursor:pointer}
+.gsel select{display:none}
+.dd-btn{appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;height:44px;padding:0 40px 0 16px;cursor:pointer;min-width:110px;text-align:left;white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
+.dd-btn:hover{border-color:var(--dim)}
+.gsel.on .dd-btn{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.gsel svg.chev{transition:transform .2s}
+.gbox.open svg.chev{transform:translateY(-50%) rotate(180deg)}
+.dd-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:max(100%,220px);max-height:min(380px,60vh);overflow:auto;margin:0;padding:6px;list-style:none;background:#262626;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .16s ease,transform .16s ease;scrollbar-width:thin}
+.gbox.open .dd-menu{opacity:1;transform:none;pointer-events:auto}
+.dd-menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;border:0;background:none;color:var(--ink);font:500 14px/1.2 Inter,system-ui,sans-serif;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}
+.dd-menu button:hover,.dd-menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
+.dd-menu button[aria-selected=true]{color:#fff}
+.gsel .dd-menu button svg{position:static;transform:none;width:16px;height:16px;flex:none;opacity:0;color:var(--ink)}
+.gsel .dd-menu button[aria-selected=true] svg{opacity:1}
+.dd-menu button[aria-selected=true]{background:rgba(255,255,255,.05)}
+.gsel select.x{appearance:none;-webkit-appearance:none;font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;height:44px;padding:0 38px 0 16px;cursor:pointer}
 .gsel select:hover{border-color:var(--dim)}
 .gsel.on select{background:var(--ink);color:var(--inv);border-color:var(--ink)}
 .gsel.on svg{color:var(--inv)}
@@ -297,8 +312,8 @@ header h2{font-size:24px;font-weight:500}
     <div class="bar-f">
       <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
       <div class="thslot" id="thSlot"></div>
-      <label class="gsel"><span class="gl2">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></label>
-      <label class="gsel"><span class="gl2">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></label>
+      <div class="gsel"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="gsel"><span class="gl2" id="genreL">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
     </div>
   </div>
 </header>
@@ -534,6 +549,7 @@ function render(){
  const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><div class="rh"><h2>${g===''&&lbl===topT?topLbl:esc(lbl)}</h2>${seeAll(g===''&&lbl===topT?'top':g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
  const gs=document.getElementById('genre');
  gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
+ window.__ddSync&&window.__ddSync();
  const shown=st.genre?rows.filter(([x])=>x===st.genre):rows;
  const emptyAll=!shown.length&&!top.length;
  const aws=AW.filter(a=>st.on.size===order.length||st.on.has(a.k));
@@ -579,7 +595,7 @@ slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const
  <p class="eyebrow">Biggest new arrival on</p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" data-k="${x}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
  ${i===0?'<h1>':'<h2>'}${esc(f.t)}${i===0?'</h1>':'</h2>'}
  <p><a href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt}>${esc(f.t)}</a>${esc(f.d)}</p>
- <a class="watch" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
+ <a class="watch" data-k="${k}" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">${esc(f.btn)}</a></div></div></article>`}).join('');
 dotsEl.innerHTML=FEAT.map((f,i)=>`<button aria-label="${esc(BASE[f.svc[0]].n)}: ${esc(f.t)}" data-i="${i}"></button>`).join('');
 let cur=0;
 function setCur(i){cur=i;dotsEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));slidesEl.querySelectorAll('.watch').forEach((a,j)=>a.tabIndex=j===i?0:-1)}
@@ -687,6 +703,35 @@ window.WSWW_POOL=()=>{const sel=order.filter(k=>k!=='theaters'&&(st.on.size===or
  AW.forEach(a=>{if(sel.includes(a.k)&&(!st.genre||gOf(a.t).includes(st.genre)))add(a.t,a.k)});
  if(!out.length)order.filter(k=>k!=='theaters').forEach(k=>(D[k].movie||[]).forEach(t=>add(t,k)));return out};
 document.getElementById('out').addEventListener('click',e=>{if(e.target.closest('[data-only-theaters]')){st.on=new Set(['theaters']);refine()}});
+
+// ---- Custom dropdowns for Type and Genre (the hidden <select>s keep the state) ----
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const DDS=[];
+function closeDDs(except){DDS.forEach(d=>{if(d!==except&&d.box.classList.contains('open')){d.box.classList.remove('open');d.btn.setAttribute('aria-expanded','false')}})}
+function enhance(sel){const box=sel.closest('.gbox'),lab=box.parentElement.querySelector('.gl2');
+ box.querySelector('svg').classList.add('chev');
+ const btn=document.createElement('button');btn.type='button';btn.className='dd-btn';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-labelledby',lab.id+' '+sel.id+'B');btn.id=sel.id+'B';
+ const menu=document.createElement('ul');menu.className='dd-menu';menu.setAttribute('role','listbox');menu.setAttribute('aria-labelledby',lab.id);
+ box.prepend(btn);box.append(menu);
+ const d={sel,box,btn,menu};DDS.push(d);
+ const items=()=>[...menu.querySelectorAll('button')];
+ const build=()=>{menu.innerHTML=[...sel.options].map(o=>`<li role="none"><button type="button" role="option" data-v="${esc(o.value)}" aria-selected="${o.value===sel.value}" tabindex="-1">${esc(o.text)}${CHECK}</button></li>`).join('')};
+ const open=()=>{closeDDs(d);build();box.classList.add('open');btn.setAttribute('aria-expanded','true');const cur=items().find(b=>b.getAttribute('aria-selected')==='true')||items()[0];cur&&cur.focus({preventScroll:true});cur&&cur.scrollIntoView({block:'nearest'})};
+ const close=(focus)=>{box.classList.remove('open');btn.setAttribute('aria-expanded','false');if(focus)btn.focus()};
+ const pick=v=>{close(true);if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change'))}};
+ btn.addEventListener('click',()=>box.classList.contains('open')?close():open());
+ btn.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();open()}});
+ menu.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.v)});
+ menu.addEventListener('keydown',e=>{const all=items(),i=all.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();all[Math.min(all.length-1,i+1)].focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();all[Math.max(0,i-1)].focus()}
+  else if(e.key==='Home'){e.preventDefault();all[0].focus()}else if(e.key==='End'){e.preventDefault();all[all.length-1].focus()}
+  else if(e.key==='Escape'){e.preventDefault();close(true)}else if(e.key==='Tab'){close()}});
+ d.sync=()=>{const o=sel.options[sel.selectedIndex];btn.textContent=o?o.text:''};d.sync();return d}
+document.addEventListener('click',e=>{if(!e.target.closest('.gbox'))closeDDs()});
+addEventListener('scroll',()=>closeDDs(),{passive:true});
+window.__ddSync=()=>DDS.forEach(d=>d.sync());
+
 document.getElementById('kind').addEventListener('change',e=>{st.kind=e.target.value;refine()});
 const pw=document.getElementById('pwrap'),pc=document.getElementById('chips');
 const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e',pc.scrollLeft+pc.clientWidth>=pc.scrollWidth-2)};
@@ -701,6 +746,7 @@ document.getElementById('out').addEventListener('click',listNav);document.getEle
 addEventListener('popstate',e=>{render();const y=e.state&&e.state.y;scrollTo(0,typeof y==='number'?y:0)});
 attachArt(slidesEl);
 render();
+enhance(document.getElementById('kind'));enhance(document.getElementById('genre'));
 // ---- Live catalog: refreshed daily by /api/catalog (TMDB). Static lists above stay as the fallback. ----
 function applyCatalog(j){
  const seen=new Map();
@@ -723,7 +769,7 @@ const restoreY=()=>{if(!backNav)return;try{const y=+sessionStorage.getItem('wsww
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 restoreY();
 if(SUB)fetch('/api/catalog').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.services)applyCatalog(j)}).catch(()=>{});
-fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render();document.querySelectorAll('.slide .pill[data-k]').forEach(p=>{const l=LOGO[p.dataset.k],i=p.querySelector('i');if(l&&i){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='plogo';i.replaceWith(im)}})}}).catch(()=>{});
+fetch('/api/tmdb?providers=2').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render();document.querySelectorAll('.slide .watch[data-k]').forEach(a=>{const l=LOGO[a.dataset.k];if(l&&!a.querySelector('img')){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='wlogo';a.prepend(im)}});document.querySelectorAll('.slide .pill[data-k]').forEach(p=>{const l=LOGO[p.dataset.k],i=p.querySelector('i');if(l&&i){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='plogo';i.replaceWith(im)}})}}).catch(()=>{});
 }
 </script>
 <script src="/timer.js"></script>
