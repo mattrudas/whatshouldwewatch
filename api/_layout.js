@@ -111,7 +111,7 @@ main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
 .opt b{display:block;font-weight:500}.opt small{display:block;color:var(--dim);font-size:14px}.opt.go small{color:inherit;opacity:.85}
 .note{font-size:12px;color:var(--dim);margin:14px 0 0}
 .more{margin-top:clamp(40px,5vw,64px)}
-footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}
+footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px}footer .flinks a{color:var(--dim);text-decoration:none}footer .flinks a:hover{color:var(--ink)}
 footer p{margin:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -121,7 +121,7 @@ footer p{margin:0}
 <main><div class="wrap">
 ${body}
 </div></main>
-<footer><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
+<footer><nav class="flinks" aria-label="Site"><a href="/">Home</a><a href="/sports">Sports on TV</a><a href="/sports/football">Football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a></nav><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
 <script>
 document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateTime);if(isNaN(d))return;const k=el.dataset.k;
  const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
