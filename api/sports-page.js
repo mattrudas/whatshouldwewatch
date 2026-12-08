@@ -16,8 +16,10 @@ export default async function handler(req, res) {
   const svcs = [...new Set(games.flatMap(g => g.on.map(o => SVC[o.k].n)))];
   const leagues = [...new Set(games.map(g => g.lg))];
 
-  const title = sport ? `${name} on TV & streaming this week: channels and where to watch | Whatshouldwewatch.tv`
-    : 'Sports on TV & streaming this week: games on Peacock, Prime Video, Paramount+ and more | Whatshouldwewatch.tv';
+  // Dated like the daily "what's on today" roundups people search for. Eastern time, since US schedules are.
+  const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
+  const title = sport ? `${name} on TV today (${today}): every game, channel & how to stream | Whatshouldwewatch.tv`
+    : `Sports on TV today (${today}): every game, channel & how to stream | Whatshouldwewatch.tv`;
   const desc = games.length
     ? `${games.length} ${name ? name.toLowerCase() + ' ' : ''}game${games.length > 1 ? 's' : ''} streaming this week${leagues.length ? ` (${list(leagues.slice(0, 4))})` : ''}, on ${list(svcs.slice(0, 4))}. See what's live now and where to watch each game.`
     : `Which ${name ? name.toLowerCase() : 'sports'} games are streaming today, and on which service: Peacock, Prime Video, Paramount+, HBO Max, Disney+, Netflix, Apple TV, YouTube TV and Fubo.`;
@@ -35,7 +37,7 @@ export default async function handler(req, res) {
   for (const [, xs] of byDay) groups.push(['', xs[0].at, xs]);
 
   const body = `<div class="crumbs"><a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}</div>
-<section class="intro"><h1>${sport ? `${esc(name)} streaming today` : 'Live sports on streaming'}</h1>
+<section class="intro"><h1>${sport ? `${esc(name)} on TV today` : 'Sports on TV today'}<span class="hd"> · ${esc(today)}</span></h1>
 <p>${sport ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix, Apple TV, YouTube TV and Fubo this week, including games on NBC, CBS, FOX, TNT and ESPN that stream on those services.</p></section>
 ${sportTabs(sport)}
 ${groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2><div class="grid">${xs.map(g => card(g, L)).join('')}</div></section>`).join('')

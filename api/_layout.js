@@ -69,7 +69,7 @@ a{color:inherit}
 .nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
 .crumbs{font-size:14px;color:var(--dim);margin-bottom:18px}.crumbs a{text-decoration:none}.crumbs a:hover{color:var(--ink)}
-.intro h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.02em}
+.intro h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.02em}.intro h1 .hd{color:var(--dim);font-weight:inherit}
 .intro p{color:var(--dim);margin:12px 0 0;max-width:720px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 8px}
 .chip{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);color:var(--dim);text-decoration:none;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
