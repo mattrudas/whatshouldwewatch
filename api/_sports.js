@@ -3,6 +3,8 @@
 // kept only when a tracked streaming service carries them. A game counts for a service when ESPN lists
 // the service itself, or a network whose games the service streams:
 // NBC -> Peacock, CBS -> Paramount+, TNT/TBS/truTV -> HBO Max, ESPN/ABC -> Disney+.
+// YouTube TV (sports only) carries all of those plus FOX, FS1, NFL Network and the conference networks;
+// it's listed last, after any cheaper service that has the game, and is the only option for FOX-only games.
 
 export const BASE = 'https://www.whatshouldwewatch.tv';
 
@@ -28,6 +30,7 @@ export const SVC = {
   apple: { n: 'Apple TV', c: '#EDEDF0', t: '#000', go: q => 'https://tv.apple.com/search?term=' + q },
   para: { n: 'Paramount+', c: '#0064FF', t: '#fff', go: q => 'https://www.paramountplus.com/search/?q=' + q },
   peacock: { n: 'Peacock', c: '#000', t: '#fff', go: q => 'https://www.peacocktv.com/watch/search?q=' + q },
+  ytv: { n: 'YouTube TV', c: '#FF0033', t: '#fff', go: () => 'https://tv.youtube.com/' },
 };
 
 // [service, pattern on ESPN's national network/stream name]. Order is the order shown on a card.
@@ -40,9 +43,15 @@ const NETS = [
   ['apple', /^(apple tv\+?|apple tv|mls season pass)$/i],
   ['disney', /^(disney\+|espn|espn\+|espn2|espnu|abc)$/i],
   ['hulu', /^hulu$/i],
+  ['ytv', /^(youtube tv|abc|cbs|nbc|fox|espn|espn2|espnu|espnews|tnt|tbs|trutv|tru tv|fs1|fs2|nfl net(work)?|cbs sports net(work)?|cbssn|nba tv|golf( channel)?|big ten network|btn|sec network|secn|acc network|accn|usa( net(work)?)?|nbcsn)$/i],
 ];
 // When a service carries a game through a network, show that network ("Peacock · NBC").
-const VIA = { nbc: 'NBC', cbs: 'CBS', tnt: 'TNT', tbs: 'TBS', trutv: 'truTV', 'tru tv': 'truTV', espn: 'ESPN', espn2: 'ESPN2', espnu: 'ESPNU', abc: 'ABC', 'mls season pass': 'MLS Season Pass' };
+const VIA = {
+  nbc: 'NBC', cbs: 'CBS', tnt: 'TNT', tbs: 'TBS', trutv: 'truTV', 'tru tv': 'truTV', espn: 'ESPN', espn2: 'ESPN2', espnu: 'ESPNU', espnews: 'ESPNews', abc: 'ABC', 'mls season pass': 'MLS Season Pass',
+  fox: 'FOX', fs1: 'FS1', fs2: 'FS2', 'nfl net': 'NFL Network', 'nfl network': 'NFL Network', 'cbs sports net': 'CBS Sports Network', 'cbs sports network': 'CBS Sports Network', cbssn: 'CBS Sports Network',
+  'nba tv': 'NBA TV', golf: 'Golf Channel', 'golf channel': 'Golf Channel', 'big ten network': 'Big Ten Network', btn: 'Big Ten Network', 'sec network': 'SEC Network', secn: 'SEC Network',
+  'acc network': 'ACC Network', accn: 'ACC Network', usa: 'USA Network', 'usa net': 'USA Network', 'usa network': 'USA Network', nbcsn: 'NBCSN',
+};
 
 export const easternDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const slugify = s => String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -122,5 +131,5 @@ export async function getGames() {
 
 // Service logo paths from TMDB (via our own cached /api/tmdb route), or {} if unavailable.
 export async function logos() {
-  try { const r = await fetch(`${BASE}/api/tmdb?providers=1`); return r.ok ? await r.json() : {} } catch (e) { return {} }
+  try { const r = await fetch(`${BASE}/api/tmdb?providers=3`); return r.ok ? await r.json() : {} } catch (e) { return {} }
 }

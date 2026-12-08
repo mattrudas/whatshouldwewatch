@@ -59,7 +59,7 @@ export default async function handler(req, res) {
   const o0 = g.on[0], s0 = SVC[o0.k];
   const opts = g.on.map((o, i) => {
     const s = SVC[o.k];
-    return `<a class="opt${i === 0 ? ' go' : ''}" style="--c:${s.c};--t:${s.t}" href="${esc(s.go(q))}" target="_blank" rel="noopener">${L[o.k] ? `<img src="https://image.tmdb.org/t/p/w92${esc(L[o.k])}" alt="">` : ''}<span><b>${i === 0 ? 'Watch on ' : ''}${esc(s.n)}</b><small>${o.via ? `Streams the ${esc(o.via)} broadcast` : 'Streaming'}${o.k === 'disney' && /ESPN/.test(o.via) ? ' with an ESPN plan' : ''}</small></span></a>`;
+    return `<a class="opt${i === 0 ? ' go' : ''}" style="--c:${s.c};--t:${s.t}" href="${esc(s.go(q))}" target="_blank" rel="noopener">${L[o.k] ? `<img src="https://image.tmdb.org/t/p/w92${esc(L[o.k])}" alt="">` : ''}<span><b>${i === 0 ? 'Watch on ' : ''}${esc(s.n)}</b><small>${o.via ? `Streams the ${esc(o.via)} broadcast${o.k === 'ytv' ? ' live' : ''}` : 'Streaming'}${o.k === 'disney' && /ESPN/.test(o.via) ? ' with an ESPN plan' : ''}</small></span></a>`;
   }).join('');
   const more = games.filter(x => x.sp === g.sp && x.id !== g.id).slice(0, 8);
   // Plain-language answers to the questions people search for this game.
@@ -79,7 +79,7 @@ export default async function handler(req, res) {
 <div class="teams"><div class="team">${A.logo ? `<img src="${esc(A.logo)}" alt="">` : ''}${esc(A.n)}${g.live && A.score ? `<span class="sc">${esc(A.score)}</span>` : ''}</div><span class="at">at</span><div class="team">${H.logo ? `<img src="${esc(H.logo)}" alt="">` : ''}${esc(H.n)}${g.live && H.score ? `<span class="sc">${esc(H.score)}</span>` : ''}</div></div>
 <dl class="facts"><dt>${g.live ? 'Started' : 'Starts'}</dt><dd>${timeEl(g.at, 'dt')}</dd><dt>League</dt><dd>${esc(g.lg)}</dd>${g.venue ? `<dt>Venue</dt><dd>${esc(g.venue)}</dd>` : ''}<dt>Streaming on</dt><dd>${esc(svcNames.join(', '))}</dd></dl>
 </div>
-<aside class="watch"><h2>Where to watch</h2>${opts}<p class="note">Continuing opens ${esc(s0.n)}${o0.k === 'disney' ? "'s home page" : ' with a search for this game'}; you may need to sign in first. Channels can change, so check the service before the game.</p></aside></div>
+<aside class="watch"><h2>Where to watch</h2>${opts}<p class="note">Continuing opens ${esc(s0.n)}${o0.k === 'disney' || o0.k === 'ytv' ? "'s home page" : ' with a search for this game'}; you may need to sign in first. Channels can change, so check the service before the game.</p></aside></div>
 <section class="more"><h2 style="font-size:24px;margin-bottom:16px">${esc(A.n)} vs ${esc(H.n)}: quick answers</h2><dl class="facts">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></section>
 ${more.length ? `<section class="more"><h2 style="font-size:24px;margin-bottom:16px">More ${esc(sport.toLowerCase())} on streaming</h2><div class="grid">${more.map(x => card(x, L)).join('')}</div></section>` : ''}`;
 
