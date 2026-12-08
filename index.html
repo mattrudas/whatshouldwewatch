@@ -617,7 +617,7 @@ const descEl=document.querySelector('meta[name=description]'),HOME_DESC=descEl.c
 // ---- Live sports: games on the tracked services today and the next two days, from /api/sports (ESPN schedules) ----
 let SP=null,spAt=0;
 // Sport filter: each league's sport.
-const SPORT_OF={'NFL':'Football','College Football':'Football','NBA':'Basketball','WNBA':'Basketball','NHL':'Hockey','MLB':'Baseball','MLS':'Soccer','Premier League':'Soccer','Champions League':'Soccer'};
+const SPORT_OF={'NFL':'Football','College Football':'Football','NBA':'Basketball','WNBA':'Basketball',"Men's College Basketball":'Basketball',"Women's College Basketball":'Basketball','NHL':'Hockey','MLB':'Baseball','MLS':'Soccer','Premier League':'Soccer','Champions League':'Soccer'};
 function loadSports(){spAt=Date.now();return fetch('/api/sports').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{SP=j&&j.games?j:{games:[]};if(st.kind==='sports')render()})}
 setInterval(()=>{if(st.kind==='sports'&&!document.hidden)loadSports()},60000);
 const dayKey=d=>d.toLocaleDateString('en-CA');
