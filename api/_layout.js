@@ -111,7 +111,7 @@ main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
 .opt b{display:block;font-weight:500}.opt small{display:block;color:var(--dim);font-size:14px}.opt.go small{color:inherit;opacity:.85}
 .note{font-size:12px;color:var(--dim);margin:14px 0 0}
 .more{margin-top:clamp(40px,5vw,64px)}
-.qa{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:36px}.qa>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0}.qa>summary::-webkit-details-marker{display:none}.qa>summary h2{margin:0}.qa>summary svg{width:20px;height:20px;flex:none;color:var(--dim);transition:transform .2s}.qa[open]>summary svg{transform:rotate(180deg)}.qa dl{margin:0 0 20px}.qa dt{font-weight:500;margin:16px 0 0}.qa dt:first-child{margin-top:0}.qa dd{margin:4px 0 0;color:var(--dim);max-width:70ch}footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px}footer .flinks a{color:var(--dim);text-decoration:none}footer .flinks a:hover{color:var(--ink)}
+.qa{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:36px}.qa>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0}.qa>summary::-webkit-details-marker{display:none}.qa>summary h2{margin:0}.qa>summary svg{width:20px;height:20px;flex:none;color:var(--dim);transition:transform .2s}.qa[open]>summary svg{transform:rotate(180deg)}.qa dl{margin:0;padding:0 0 20px;overflow:hidden}.qa dt{font-weight:500;margin:16px 0 0}.qa dt:first-child{margin-top:0}.qa dd{margin:4px 0 0;color:var(--dim);max-width:70ch}footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px}footer .flinks a{color:var(--dim);text-decoration:none}footer .flinks a:hover{color:var(--ink)}
 footer p{margin:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -128,6 +128,7 @@ document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateT
  el.textContent=k==='d'?d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}):k==='dt'?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+t:t.replace(/ [A-Z]{2,4}$/,'')});
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script>/* Quick answers: glide open and closed instead of snapping. */document.querySelectorAll('details.qa').forEach(function(d){var s=d.querySelector('summary'),c=d.querySelector('dl');if(!s||!c)return;s.addEventListener('click',function(e){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;e.preventDefault();if(d._a)return;var ease='cubic-bezier(.2,.7,.2,1)';if(!d.open){d.open=true;var h=c.scrollHeight-20;d._a=c.animate([{height:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingBottom:'20px',opacity:1}],{duration:320,easing:ease});d._a.onfinish=function(){d._a=null}}else{var h2=c.offsetHeight;d._a=c.animate([{height:(h2-20)+'px',paddingBottom:'20px',opacity:1},{height:'0px',paddingBottom:'0px',opacity:0}],{duration:260,easing:ease});d._a.onfinish=function(){d.open=false;d._a=null}}})});</script>
 </body>
 </html>`;
 }
