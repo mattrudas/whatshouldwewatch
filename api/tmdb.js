@@ -50,6 +50,7 @@ const PROVIDERS = {
   apple: [350, /^apple tv\+?$/i],
   para: [531, /^paramount(\+| plus)/i],
   peacock: [386, /^peacock( premium)?$/i],
+  ytv: [-1, /^youtube tv$/i], // sports only
 };
 
 async function providers(token) {
