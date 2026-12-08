@@ -721,7 +721,10 @@ function genreRows(g,xs,sel){const MIN=window.__GMIN||6,yr=String(new Date().get
  const add=(title,list,kFor)=>{if(list.length<MIN||list.length>=xs.length)return;
   out.push(`<section class="row" aria-label="${esc(title)}"><div class="rh"><h2>${esc(title)}</h2></div><div class="strip">${list.slice(0,10).map((o,i)=>tile([o.t,kFor||o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`)};
  add('New this year',xs.filter(o=>YEAR[o.t]===yr));
- sel.filter(k=>k!=='theaters').forEach(k=>add(`${g} on ${S[k].n}`,xs.filter(o=>(ON[o.t]&&ON[o.t].length?ON[o.t]:[o.k]).includes(k)),k));
+ // Service rows: up to 3, Netflix, HBO Max and Prime Video first, then whichever other services the visitor picked.
+ const PRI=['netflix','max','prime'];let svcN=0;
+ sel.filter(k=>k!=='theaters').sort((x,y)=>(PRI.indexOf(x)<0?9:PRI.indexOf(x))-(PRI.indexOf(y)<0?9:PRI.indexOf(y))).forEach(k=>{if(svcN>=3)return;const n=out.length;
+  add(`${g} on ${S[k].n}`,xs.filter(o=>(ON[o.t]&&ON[o.t].length?ON[o.t]:[o.k]).includes(k)),k);if(out.length>n)svcN++});
  (COMBOS[g]||[]).forEach(([lab,og])=>add(lab,xs.filter(o=>gOf(o.t).includes(og))));
  add('Classics',xs.filter(o=>YEAR[o.t]&&+YEAR[o.t]<2000));
  return out.join('')}
