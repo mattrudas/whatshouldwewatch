@@ -349,7 +349,7 @@ header h2{font-size:24px;font-weight:500}
 .gsel.on .dd-btn{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;border-color:transparent}
 .gsel svg.chev{transition:transform .2s}
 .gbox.open svg.chev{transform:translateY(-50%) rotate(180deg)}
-.dd-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:max(100%,220px);max-height:min(380px,60vh);overflow:auto;margin:0;padding:6px;list-style:none;background:#262626;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .16s ease,transform .16s ease;scrollbar-width:thin}
+.dd-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:max(100%,220px);max-width:calc(100vw - 24px);max-height:min(380px,60vh);overflow:auto;margin:0;padding:6px;list-style:none;background:#262626;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .16s ease,transform .16s ease;scrollbar-width:thin}
 .gbox.open .dd-menu{opacity:1;transform:none;pointer-events:auto}
 .dd-menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;border:0;background:none;color:var(--ink);font:500 14px/1.2 "Hanken Grotesk",system-ui,sans-serif;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}
 .dd-menu button:hover,.dd-menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
@@ -858,7 +858,11 @@ function enhance(sel){const box=sel.closest('.gbox'),lab=box.parentElement.query
  const d={sel,box,btn,menu};DDS.push(d);
  const items=()=>[...menu.querySelectorAll('button')];
  const build=()=>{menu.innerHTML=[...sel.options].map(o=>`<li role="none"><button type="button" role="option" data-v="${esc(o.value)}" aria-selected="${o.value===sel.value}" tabindex="-1">${esc(o.text)}${CHECK}</button></li>`).join('')};
- const open=()=>{closeDDs(d);build();box.classList.add('open');btn.setAttribute('aria-expanded','true');const cur=items().find(b=>b.getAttribute('aria-selected')==='true')||items()[0];cur&&cur.focus({preventScroll:true});cur&&cur.scrollIntoView({block:'nearest'})};
+ const open=()=>{closeDDs(d);build();box.classList.add('open');btn.setAttribute('aria-expanded','true');fit();const cur=items().find(b=>b.getAttribute('aria-selected')==='true')||items()[0];cur&&cur.focus({preventScroll:true});cur&&cur.scrollIntoView({block:'nearest'})};
+ // Keep the menu on screen: it hangs from the button's right edge, which on phones pushes it off the left side.
+ const fit=()=>{menu.style.left='';menu.style.right='';const pad=12,m=menu.getBoundingClientRect(),bx=box.getBoundingClientRect();
+  if(m.left<pad){menu.style.right='auto';menu.style.left=(pad-bx.left)+'px'}
+  else if(m.right>innerWidth-pad){menu.style.right=(bx.right-(innerWidth-pad))+'px'}};
  const close=(focus)=>{box.classList.remove('open');btn.setAttribute('aria-expanded','false');if(focus)btn.focus()};
  const pick=v=>{close(true);if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change'))}};
  btn.addEventListener('click',()=>box.classList.contains('open')?close():open());
