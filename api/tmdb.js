@@ -51,6 +51,7 @@ const PROVIDERS = {
   para: [531, /^paramount(\+| plus)/i],
   peacock: [386, /^peacock( premium)?$/i],
   ytv: [-1, /^youtube tv$/i], // sports only
+  fubo: [257, /^fubo ?tv$|^fubo$/i], // sports only
 };
 
 async function providers(token) {

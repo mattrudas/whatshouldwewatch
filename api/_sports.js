@@ -5,6 +5,8 @@
 // NBC -> Peacock, CBS -> Paramount+, TNT/TBS/truTV -> HBO Max, ESPN/ABC -> Disney+.
 // YouTube TV (sports only) carries all of those plus FOX, FS1, NFL Network and the conference networks;
 // it's listed last, after any cheaper service that has the game, and is the only option for FOX-only games.
+// Fubo (sports only) carries the broadcast networks, ESPN, FS1/FS2, NFL Network, CBS Sports Network and the
+// conference networks, but not TNT, TBS or truTV (gone since 2024), so it's never offered for those games.
 
 export const BASE = 'https://www.whatshouldwewatch.tv';
 
@@ -31,6 +33,7 @@ export const SVC = {
   para: { n: 'Paramount+', c: '#0064FF', t: '#fff', go: q => 'https://www.paramountplus.com/search/?q=' + q },
   peacock: { n: 'Peacock', c: '#000', t: '#fff', go: q => 'https://www.peacocktv.com/watch/search?q=' + q },
   ytv: { n: 'YouTube TV', c: '#FF0033', t: '#fff', go: () => 'https://tv.youtube.com/' },
+  fubo: { n: 'Fubo', c: '#FA4616', t: '#fff', go: () => 'https://www.fubo.tv/' },
 };
 
 // [service, pattern on ESPN's national network/stream name]. Order is the order shown on a card.
@@ -44,6 +47,7 @@ const NETS = [
   ['disney', /^(disney\+|espn|espn\+|espn2|espnu|abc)$/i],
   ['hulu', /^hulu$/i],
   ['ytv', /^(youtube tv|abc|cbs|nbc|fox|espn|espn2|espnu|espnews|tnt|tbs|trutv|tru tv|fs1|fs2|nfl net(work)?|cbs sports net(work)?|cbssn|nba tv|golf( channel)?|big ten network|btn|sec network|secn|acc network|accn|usa( net(work)?)?|nbcsn)$/i],
+  ['fubo', /^(fubo( ?tv)?|abc|cbs|nbc|fox|espn|espn2|espnu|espnews|fs1|fs2|nfl net(work)?|cbs sports net(work)?|cbssn|nba tv|big ten network|btn|sec network|secn|acc network|accn|nbcsn)$/i],
 ];
 // When a service carries a game through a network, show that network ("Peacock · NBC").
 const VIA = {
@@ -131,5 +135,5 @@ export async function getGames() {
 
 // Service logo paths from TMDB (via our own cached /api/tmdb route), or {} if unavailable.
 export async function logos() {
-  try { const r = await fetch(`${BASE}/api/tmdb?providers=3`); return r.ok ? await r.json() : {} } catch (e) { return {} }
+  try { const r = await fetch(`${BASE}/api/tmdb?providers=4`); return r.ok ? await r.json() : {} } catch (e) { return {} }
 }
