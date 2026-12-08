@@ -1,5 +1,5 @@
 // Shared live-sports helpers (files starting with _ are not routes on Vercel).
-// Games come from ESPN's public scoreboards: today + the next two days (US Eastern), live or upcoming,
+// Games come from ESPN's public scoreboards: today + the next six days (US Eastern), live or upcoming,
 // kept only when a tracked streaming service carries them. A game counts for a service when ESPN lists
 // the service itself, or a network whose games the service streams:
 // NBC -> Peacock, CBS -> Paramount+, TNT/TBS/truTV -> HBO Max, ESPN/ABC -> Disney+.
@@ -83,7 +83,8 @@ async function board(path, league, sport, day) {
       const comp = (e.competitions || [])[0];
       const state = e.status && e.status.type && e.status.type.state;
       if (!comp || state === 'post') continue;
-      const on = servicesOf(networksOf(comp));
+      const nets = networksOf(comp);
+      const on = servicesOf(nets);
       if (!on.length) continue;
       const cs = comp.competitors || [];
       const home = cs.find(c => c.homeAway === 'home') || cs[0], away = cs.find(c => c.homeAway === 'away') || cs[1];
@@ -96,19 +97,26 @@ async function board(path, league, sport, day) {
         slug: `${slugify(league)}-${slugify(A.full || A.n)}-vs-${slugify(H.full || H.n)}-${easternDay(new Date(e.date))}`,
         venue: [v.fullName, v.address && [v.address.city, v.address.state].filter(Boolean).join(', ')].filter(Boolean).join(', '),
         away: A, home: H, on,
+        tv: [...new Set(nets.map(n => VIA[n.toLowerCase()]).filter(Boolean))], // TV networks (NBC, ESPN…) for "what channel"
       });
     }
     return out;
   } catch (e) { return [] }
 }
 
+// A week ahead, so game pages exist (and can be crawled) days before kickoff.
+// Kept in memory for a minute so one warm function doesn't refetch ~60 scoreboards per request.
+const DAYS = 7, TTL = 60e3;
+let memo = null;
 export async function getGames() {
   const now = Date.now();
-  const days = [0, 1, 2].map(i => easternDay(new Date(now + i * 864e5)));
+  if (memo && now - memo.t < TTL) return memo.games;
+  const days = Array.from({ length: DAYS }, (_, i) => easternDay(new Date(now + i * 864e5)));
   const lists = await Promise.all(LEAGUES.flatMap(([p, l, s]) => days.map(d => board(p, l, s, d))));
   const seen = new Set(), games = [];
   for (const g of lists.flat()) if (!seen.has(g.id)) { seen.add(g.id); games.push(g) }
   games.sort((a, b) => (b.live - a.live) || (new Date(a.at) - new Date(b.at)));
+  if (games.length) memo = { t: now, games };
   return games;
 }
 

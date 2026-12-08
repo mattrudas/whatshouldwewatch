@@ -3,6 +3,8 @@
 import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
 import { page, card, timeEl, esc } from './_layout.js';
 
+const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+
 export default async function handler(req, res) {
   const u = new URL(req.url, BASE);
   const slug = (u.searchParams.get('slug') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 200);
@@ -22,8 +24,14 @@ export default async function handler(req, res) {
   const A = g.away, H = g.home, sport = SPORTS[g.sp];
   const svcNames = g.on.map(o => SVC[o.k].n + (o.via ? ` (${o.via})` : ''));
   const etTime = new Date(g.at).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const title = `How to watch ${A.n} vs ${H.n}: ${svcNames[0]}${g.live ? ', live now' : `, ${etTime} ET`} | Whatshouldwewatch.tv`;
-  const desc = `${A.full} vs ${H.full} (${g.lg}) ${g.live ? 'is live now' : `starts ${etTime} ET`}. Stream it on ${svcNames.join(' or ')}${g.venue ? `. ${g.venue}` : ''}.`;
+  const etDay = new Date(g.at).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  const etClock = new Date(g.at).toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+  // TV networks first ("NBC"), then the streaming services that carry them: how people phrase the search.
+  const nets = (g.tv && g.tv.length ? g.tv : [...new Set(g.on.map(o => o.via).filter(Boolean))]).filter(n => n !== 'MLS Season Pass');
+  const svcs = [...new Set(g.on.map(o => SVC[o.k].n))];
+  const channel = [...nets, ...svcs.filter(s => !nets.includes(s))];
+  const title = `${A.n} vs ${H.n} (${etDay}): channel, time & how to stream | Whatshouldwewatch.tv`;
+  const desc = `${A.full} vs ${H.full} ${g.live ? 'is live now' : `starts ${etTime} ET`} on ${list(channel)}. Here's what channel it's on, what time it starts, and how to stream the ${g.lg} game${g.venue ? ` from ${g.venue.split(', ')[0]}` : ''}.`;
   const canon = `${BASE}/game/${g.slug}`;
   const q = encodeURIComponent(`${A.n} ${H.n}`);
 
@@ -39,6 +47,7 @@ export default async function handler(req, res) {
     awayTeam: { '@type': 'SportsTeam', name: A.full, ...(A.logo && { logo: A.logo }) },
     homeTeam: { '@type': 'SportsTeam', name: H.full, ...(H.logo && { logo: H.logo }) },
     competitor: [{ '@type': 'SportsTeam', name: A.full }, { '@type': 'SportsTeam', name: H.full }],
+    ...([A.logo, H.logo].some(Boolean) && { image: [A.logo, H.logo].filter(Boolean) }),
     location: g.venue ? { '@type': 'Place', name: g.venue.split(', ')[0], address: g.venue } : { '@type': 'VirtualLocation', url: canon },
     description: desc,
     subjectOf: g.on.map(o => ({
@@ -53,6 +62,15 @@ export default async function handler(req, res) {
     return `<a class="opt${i === 0 ? ' go' : ''}" style="--c:${s.c};--t:${s.t}" href="${esc(s.go(q))}" target="_blank" rel="noopener">${L[o.k] ? `<img src="https://image.tmdb.org/t/p/w92${esc(L[o.k])}" alt="">` : ''}<span><b>${i === 0 ? 'Watch on ' : ''}${esc(s.n)}</b><small>${o.via ? `Streams the ${esc(o.via)} broadcast` : 'Streaming'}${o.k === 'disney' && /ESPN/.test(o.via) ? ' with an ESPN plan' : ''}</small></span></a>`;
   }).join('');
   const more = games.filter(x => x.sp === g.sp && x.id !== g.id).slice(0, 8);
+  // Plain-language answers to the questions people search for this game.
+  const streamNote = g.on.map(o => o.via ? `${SVC[o.k].n} streams the ${o.via} broadcast${o.k === 'disney' && /ESPN/.test(o.via) ? ' (with an ESPN plan)' : ''}` : `It streams on ${SVC[o.k].n}`).join('. ');
+  const faq = [
+    [`What channel is ${A.n} vs ${H.n} on?`, `${nets.length ? `The game is on ${list(nets)}, and you can stream it on ${list(svcs)}.` : `It's streaming on ${list(svcs)}.`}`],
+    [`What time does ${A.n} vs ${H.n} start?`, g.live ? `It's live now${g.st ? ` (${g.st})` : ''}.` : `Kickoff is ${etClock} ET (${new Date(g.at).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })} PT) on ${new Date(g.at).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' })}.`],
+    [`How can I stream ${A.n} vs ${H.n} without cable?`, `${streamNote}.`],
+    ...(g.venue ? [[`Where is ${A.n} vs ${H.n} being played?`, `${g.venue}.`]] : []),
+  ];
+  if (g.sp !== 'football') faq[1][1] = faq[1][1].replace('Kickoff is', 'It starts at');
 
   const body = `<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${g.sp}">${esc(sport)}</a></div>
 <section class="intro"><h1>How to watch ${esc(A.full)} vs ${esc(H.full)}</h1>
@@ -62,6 +80,7 @@ export default async function handler(req, res) {
 <dl class="facts"><dt>${g.live ? 'Started' : 'Starts'}</dt><dd>${timeEl(g.at, 'dt')}</dd><dt>League</dt><dd>${esc(g.lg)}</dd>${g.venue ? `<dt>Venue</dt><dd>${esc(g.venue)}</dd>` : ''}<dt>Streaming on</dt><dd>${esc(svcNames.join(', '))}</dd></dl>
 </div>
 <aside class="watch"><h2>Where to watch</h2>${opts}<p class="note">Continuing opens ${esc(s0.n)}${o0.k === 'disney' ? "'s home page" : ' with a search for this game'}; you may need to sign in first. Channels can change, so check the service before the game.</p></aside></div>
+<section class="more"><h2 style="font-size:24px;margin-bottom:16px">${esc(A.n)} vs ${esc(H.n)}: quick answers</h2><dl class="facts">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></section>
 ${more.length ? `<section class="more"><h2 style="font-size:24px;margin-bottom:16px">More ${esc(sport.toLowerCase())} on streaming</h2><div class="grid">${more.map(x => card(x, L)).join('')}</div></section>` : ''}`;
 
   res.setHeader('Cache-Control', `public, s-maxage=${g.live ? 60 : 300}, stale-while-revalidate=600`);
