@@ -69,6 +69,8 @@ h2{font-size:20px;margin-bottom:12px}
 .muted{color:var(--dim)}
 
 .watch{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:20px}
+/* Stacked above the content on phones and portrait tablets: don't pin it, or it covers what scrolls beneath. */
+@media(max-width:900px){.watch{position:static}}
 .watch h2{display:flex;align-items:center;gap:10px}
 .watch h2 img{width:28px;height:28px;border-radius:7px}
 .opt{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;transition:background .15s,border-color .15s}
