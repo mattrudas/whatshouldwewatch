@@ -698,9 +698,33 @@ function render(){
  const hol=st.genre?null:shown.find(([g])=>g==='Holiday');
  const rowsOut=hol?shown.filter(r=>r!==hol):shown;
  const holH=hol?`<section class="row" aria-label="Top 10 Holiday"><div class="rh"><h2>Holiday</h2>${seeAll('Holiday',hol[1].length)}</div><div class="strip">${hol[1].slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,'Holiday'])).join('')}</div></section>`:'';
- document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(g)}"><div class="rh"><h2>${esc(g)}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'');
+ document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(g)}"><div class="rh"><h2>${esc(g)}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
  attachArt();
 }
+
+// Genre view: extra, more specific rows under the main genre row. A row shows only with at least 6 titles,
+// and never when it would just repeat the main row.
+const COMBOS={
+ 'Action':[['Sci-fi action','Sci-Fi & Fantasy'],['Action thrillers','Thriller'],['Crime action','Crime'],['Action comedies','Comedy']],
+ 'Comedy':[['Romantic comedies','Romance'],['Crime comedies','Crime'],['Family comedies','Family & Animation'],['Action comedies','Action']],
+ 'Crime':[['Crime thrillers','Thriller'],['Crime dramas','Drama'],['Crime comedies','Comedy']],
+ 'Documentary':[['True crime','Crime']],
+ 'Drama':[['Romantic dramas','Romance'],['Crime dramas','Crime'],['Dramatic thrillers','Thriller'],['Family dramas','Family & Animation']],
+ 'Family & Animation':[['Family comedies','Comedy'],['Family adventures','Action'],['Family fantasy','Sci-Fi & Fantasy']],
+ 'Holiday':[['Holiday comedies','Comedy'],['Holiday romances','Romance'],['Holiday picks for the family','Family & Animation']],
+ 'Horror':[['Horror thrillers','Thriller'],['Sci-fi horror','Sci-Fi & Fantasy'],['Horror comedies','Comedy']],
+ 'Romance':[['Romantic comedies','Comedy'],['Romantic dramas','Drama']],
+ 'Sci-Fi & Fantasy':[['Sci-fi action','Action'],['Sci-fi thrillers','Thriller'],['Family fantasy','Family & Animation']],
+ 'Thriller':[['Crime thrillers','Crime'],['Action thrillers','Action'],['Sci-fi thrillers','Sci-Fi & Fantasy']]
+};
+function genreRows(g,xs,sel){const MIN=window.__GMIN||6,yr=String(new Date().getFullYear()),out=[];
+ const add=(title,list,kFor)=>{if(list.length<MIN||list.length>=xs.length)return;
+  out.push(`<section class="row" aria-label="${esc(title)}"><div class="rh"><h2>${esc(title)}</h2></div><div class="strip">${list.slice(0,10).map((o,i)=>tile([o.t,kFor||o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`)};
+ add('New this year',xs.filter(o=>YEAR[o.t]===yr));
+ sel.filter(k=>k!=='theaters').forEach(k=>add(`${g} on ${S[k].n}`,xs.filter(o=>(ON[o.t]&&ON[o.t].length?ON[o.t]:[o.k]).includes(k)),k));
+ (COMBOS[g]||[]).forEach(([lab,og])=>add(lab,xs.filter(o=>gOf(o.t).includes(og))));
+ add('Classics',xs.filter(o=>YEAR[o.t]&&+YEAR[o.t]<2000));
+ return out.join('')}
 
 const BASE=JSON.parse(JSON.stringify(S));
 const LT={netflix:{cc:'#cf0812'},max:{cc:'#5a2be0'},prime:{cc:'#0080ad'},disney:{cc:'#0F1F63'},hulu:{cc:'#08924d'},apple:{c:'#1d1d1f',t:'#fff',cc:'#1d1d1f'},para:{cc:'#0055d4'},peacock:{cc:'#a87300'},mgm:{cc:'#85662b'}};
