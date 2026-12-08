@@ -302,6 +302,18 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .arw:hover{background:#2a2a2a}
 .arw svg{width:18px;height:18px}
 @media(max-width:600px){.fxctl .wrap{justify-content:space-between}.fxctl{bottom:36px}.slide .body{padding-top:104px;padding-bottom:128px}.hctas{gap:10px}}
+/* Compact hero on phones: shorter slide, smaller title, 3-line blurb, smaller buttons; swipe or tap the dots (no arrows). */
+@media(max-width:600px){
+ .slide{min-height:0}
+ .slide .body{padding-top:92px;padding-bottom:64px}
+ .slide p.eyebrow{font-size:13px;margin-bottom:8px}
+ .slide h1,.slide h2{font-size:clamp(28px,8.2vw,34px);margin:10px 0 10px;line-height:1.05}
+ .slide p{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .hctas{margin-top:16px;gap:8px}
+ .watch,.hmore{height:40px;font-size:14px;padding:0 14px}
+ .watch .wlogo{width:24px;height:24px;margin-left:-8px}
+ .fxctl{bottom:24px}.fxctl .wrap{justify-content:flex-start}.arw{display:none}
+}
 @media(max-width:600px){.lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:520px){.nsign{min-height:40px;padding:0 16px;font-size:14px}.nright{gap:14px}}
 header.band{padding-top:clamp(18px,2.5vw,28px);padding-bottom:0}
