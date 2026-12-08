@@ -80,7 +80,7 @@ export default async function handler(req, res) {
 <dl class="facts"><dt>${g.live ? 'Started' : 'Starts'}</dt><dd>${timeEl(g.at, 'dt')}</dd><dt>League</dt><dd>${esc(g.lg)}</dd>${g.venue ? `<dt>Venue</dt><dd>${esc(g.venue)}</dd>` : ''}<dt>Streaming on</dt><dd>${esc(svcNames.join(', '))}</dd></dl>
 </div>
 <aside class="watch"><h2>Where to watch</h2>${opts}<p class="note">Continuing opens ${esc(s0.n)}${o0.k === 'disney' || o0.k === 'ytv' || o0.k === 'fubo' ? "'s home page" : ' with a search for this game'}; you may need to sign in first. Channels can change, so check the service before the game.</p></aside></div>
-<section class="more qa"><h2 style="font-size:24px;margin-bottom:12px">${esc(A.n)} vs ${esc(H.n)}: quick answers</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>${esc(a)}</p></details>`).join('')}</section>
+<section class="more"><details class="qa"><summary><h2 style="font-size:24px">${esc(A.n)} vs ${esc(H.n)}: quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></section>
 ${more.length ? `<section class="more"><h2 style="font-size:24px;margin-bottom:16px">More ${esc(sport.toLowerCase())} on streaming</h2><div class="grid">${more.map(x => card(x, L)).join('')}</div></section>` : ''}`;
 
   res.setHeader('Cache-Control', `public, s-maxage=${g.live ? 60 : 300}, stale-while-revalidate=600`);

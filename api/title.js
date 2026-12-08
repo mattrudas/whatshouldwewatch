@@ -114,7 +114,7 @@ export default async function handler(req, res) {
     .replace('<h1 id="t"></h1>', `<h1 id="t">${attr(t)}</h1>`);
   if (overview) html = html.replace('<div id="ov"><p class="muted">Loading…</p></div>', `<div id="ov"><p>${attr(overview)}</p></div>`);
   if (facts.length) html = html.replace('<dl class="facts" id="facts"></dl>', `<dl class="facts" id="facts">${facts.map(([a, b]) => `<dt>${attr(a)}</dt><dd>${attr(b)}</dd>`).join('')}</dl>`);
-  if (qa.length) html = html.replace('<div id="qa" hidden></div>', `<div class="qa" id="qa"><h2 style="margin-top:36px;margin-bottom:12px">Quick answers</h2>${qa.map(([q, a]) => `<details><summary>${attr(q)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>${attr(a)}</p></details>`).join('')}</div>`);
+  if (qa.length) html = html.replace('<div id="qa" hidden></div>', `<details class="qa" id="qa"><summary><h2>Quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${qa.map(([q, a]) => `<dt>${attr(q)}</dt><dd>${attr(a)}</dd>`).join('')}</dl></details>`);
   if (watchHead) html = html.replace('<aside class="watch" id="watch" aria-labelledby="wh"></aside>', `<aside class="watch" id="watch" aria-labelledby="wh"><h2 id="wh">${attr(watchHead)}</h2></aside>`);
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
