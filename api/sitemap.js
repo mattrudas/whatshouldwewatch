@@ -24,6 +24,7 @@ export default async function handler(req, res) {
   } catch (e) { /* leave sports out */ }
   const day = new Date().toISOString().slice(0, 10);
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
+  // Refreshed every few hours so new game pages reach Google well before kickoff.
+  res.setHeader('Cache-Control', 'public, s-maxage=10800, stale-while-revalidate=10800');
   res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${xml(u)}</loc><lastmod>${day}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 }

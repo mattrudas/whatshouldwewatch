@@ -16,10 +16,10 @@ export default async function handler(req, res) {
   const svcs = [...new Set(games.flatMap(g => g.on.map(o => SVC[o.k].n)))];
   const leagues = [...new Set(games.map(g => g.lg))];
 
-  const title = sport ? `${name} on streaming today: what's live and where to watch | Whatshouldwewatch.tv`
-    : 'Live sports on streaming today: games on Peacock, Prime Video, Paramount+ and more | Whatshouldwewatch.tv';
+  const title = sport ? `${name} on TV & streaming this week: channels and where to watch | Whatshouldwewatch.tv`
+    : 'Sports on TV & streaming this week: games on Peacock, Prime Video, Paramount+ and more | Whatshouldwewatch.tv';
   const desc = games.length
-    ? `${games.length} ${name ? name.toLowerCase() + ' ' : ''}game${games.length > 1 ? 's' : ''} streaming over the next few days${leagues.length ? ` (${list(leagues.slice(0, 4))})` : ''}, on ${list(svcs.slice(0, 4))}. See what's live now and where to watch each game.`
+    ? `${games.length} ${name ? name.toLowerCase() + ' ' : ''}game${games.length > 1 ? 's' : ''} streaming this week${leagues.length ? ` (${list(leagues.slice(0, 4))})` : ''}, on ${list(svcs.slice(0, 4))}. See what's live now and where to watch each game.`
     : `Which ${name ? name.toLowerCase() : 'sports'} games are streaming today, and on which service: Peacock, Prime Video, Paramount+, HBO Max, Disney+, Netflix and Apple TV.`;
   const canon = `${BASE}/sports${sport ? '/' + sport : ''}`;
 
@@ -36,10 +36,10 @@ export default async function handler(req, res) {
 
   const body = `<div class="crumbs"><a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}</div>
 <section class="intro"><h1>${sport ? `${esc(name)} streaming today` : 'Live sports on streaming'}</h1>
-<p>${sport ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix and Apple TV over the next few days, including games on NBC, CBS, TNT and ESPN that stream on those services.</p></section>
+<p>${sport ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix and Apple TV this week, including games on NBC, CBS, TNT and ESPN that stream on those services.</p></section>
 ${sportTabs(sport)}
 ${groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2><div class="grid">${xs.map(g => card(g, L)).join('')}</div></section>`).join('')
-    : `<p class="empty">No ${name ? esc(name.toLowerCase()) + ' ' : ''}games on these services in the next few days. ${sport === 'baseball' ? 'MLB is in its off-season.' : ''}</p>`}`;
+    : `<p class="empty">No ${name ? esc(name.toLowerCase()) + ' ' : ''}games on these services this week. ${sport === 'baseball' ? 'MLB is in its off-season.' : ''}</p>`}`;
 
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: title.split(' | ')[0], url: canon, description: desc,
