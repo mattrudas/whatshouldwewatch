@@ -1,7 +1,7 @@
 // /title -> the title page, with its <title>, description, share image and main content filled in on the server,
 // so search engines and link previews (iMessage, Slack, social) see the real movie or show without running JavaScript.
 import { readFileSync } from 'node:fs';
-import { tmdb } from './_shared.js';
+import { tmdb, SERVICES } from './_shared.js';
 
 const SHELL = readFileSync(new URL('../title-shell.html', import.meta.url), 'utf8');
 const BASE = 'https://www.whatshouldwewatch.tv';
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   const token = process.env.TMDB_TOKEN;
   if (id && token) {
     const [detail, svc] = await Promise.all([
-      tmdb(`/${id}?language=en-US&append_to_response=credits`, token).catch(() => null),
+      tmdb(`/${id}?language=en-US&append_to_response=credits,watch/providers`, token).catch(() => null),
       s ? s : serviceFor(id, ty),
     ]);
     d = detail; s = svc;
@@ -84,6 +84,26 @@ export default async function handler(req, res) {
     `<script>window.__T=${json({ t, ty, s, id, y: year })}</script>`,
   ].filter(Boolean).join('\n');
 
+  // Quick answers to what people search ("Is Elf on Netflix?"), from TMDB's US where-to-watch data for this title.
+  const qa = [];
+  const us = d && d['watch/providers'] && d['watch/providers'].results ? d['watch/providers'].results.US : null;
+  if (t && d && d['watch/providers']) {
+    const subs = [...((us && us.flatrate) || []), ...((us && us.ads) || [])];
+    const on = Object.entries(SERVICES).filter(([, [pid, re]]) => subs.some(p => p.provider_id === pid || re.test(p.provider_name || ''))).map(([k]) => k);
+    const canRent = !!(us && ((us.rent && us.rent.length) || (us.buy && us.buy.length)));
+    const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+    const names = on.map(k => NAMES[k]);
+    const where = names.length ? `${t} is streaming on ${list(names)}.`
+      : s === 'theaters' ? `${t} is in theaters now and isn't on a streaming service yet.`
+      : canRent ? `${t} isn't on a subscription streaming service right now, but you can rent or buy it.` : '';
+    if (where) qa.push([`Where can I watch ${t}?`, where]);
+    // Netflix is the most-searched check; then each other service that does have it.
+    qa.push([`Is ${t} on Netflix?`, on.includes('netflix') ? `Yes, ${t} is streaming on Netflix.` : `No, ${t} isn't on Netflix right now.${names.length ? ` You can stream it on ${list(names)}.` : s === 'theaters' ? ' It\'s in theaters now.' : canRent ? ' You can rent or buy it instead.' : ''}`]);
+    for (const k of on.filter(k => k !== 'netflix').slice(0, 2)) qa.push([`Is ${t} on ${NAMES[k]}?`, `Yes, ${t} is streaming on ${NAMES[k]}${on.length > 1 ? ` (and ${list(names.filter(n => n !== NAMES[k]))})` : ''}.`]);
+    if (ty === 'tv' && d.number_of_seasons) qa.push([`How many seasons of ${t} are there?`, `${d.number_of_seasons} season${d.number_of_seasons === 1 ? '' : 's'}${d.number_of_episodes ? `, ${d.number_of_episodes} episodes in all` : ''}.`]);
+    if (ty === 'movie' && d.runtime) qa.push([`How long is ${t}?`, `${Math.floor(d.runtime / 60) ? `${Math.floor(d.runtime / 60)} hr ` : ''}${d.runtime % 60 ? `${d.runtime % 60} min` : ''}`.trim() + '.']);
+  }
+
   const facts = [[ty === 'tv' ? 'Created by' : 'Directed by', by.join(', ')], ['Starring', cast.join(', ')]].filter(([, v]) => v);
   const watchHead = s === 'theaters' ? 'Watch it in theaters' : s === 'rent' ? 'Rent or buy it' : NAMES[s] ? `Watch on ${NAMES[s]}` : '';
 
@@ -94,6 +114,7 @@ export default async function handler(req, res) {
     .replace('<h1 id="t"></h1>', `<h1 id="t">${attr(t)}</h1>`);
   if (overview) html = html.replace('<div id="ov"><p class="muted">Loading…</p></div>', `<div id="ov"><p>${attr(overview)}</p></div>`);
   if (facts.length) html = html.replace('<dl class="facts" id="facts"></dl>', `<dl class="facts" id="facts">${facts.map(([a, b]) => `<dt>${attr(a)}</dt><dd>${attr(b)}</dd>`).join('')}</dl>`);
+  if (qa.length) html = html.replace('<div id="qa" hidden></div>', `<div class="qa" id="qa"><h2 style="margin-top:36px">Quick answers</h2><dl>${qa.map(([q, a]) => `<dt>${attr(q)}</dt><dd>${attr(a)}</dd>`).join('')}</dl></div>`);
   if (watchHead) html = html.replace('<aside class="watch" id="watch" aria-labelledby="wh"></aside>', `<aside class="watch" id="watch" aria-labelledby="wh"><h2 id="wh">${attr(watchHead)}</h2></aside>`);
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
