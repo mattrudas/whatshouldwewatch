@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     : 'Sports on TV & streaming this week: games on Peacock, Prime Video, Paramount+ and more | Whatshouldwewatch.tv';
   const desc = games.length
     ? `${games.length} ${name ? name.toLowerCase() + ' ' : ''}game${games.length > 1 ? 's' : ''} streaming this week${leagues.length ? ` (${list(leagues.slice(0, 4))})` : ''}, on ${list(svcs.slice(0, 4))}. See what's live now and where to watch each game.`
-    : `Which ${name ? name.toLowerCase() : 'sports'} games are streaming today, and on which service: Peacock, Prime Video, Paramount+, HBO Max, Disney+, Netflix, Apple TV and YouTube TV.`;
+    : `Which ${name ? name.toLowerCase() : 'sports'} games are streaming today, and on which service: Peacock, Prime Video, Paramount+, HBO Max, Disney+, Netflix, Apple TV, YouTube TV and Fubo.`;
   const canon = `${BASE}/sports${sport ? '/' + sport : ''}`;
 
   // Group: live now, then one section per day (Eastern).
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
 
   const body = `<div class="crumbs"><a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}</div>
 <section class="intro"><h1>${sport ? `${esc(name)} streaming today` : 'Live sports on streaming'}</h1>
-<p>${sport ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix, Apple TV and YouTube TV this week, including games on NBC, CBS, FOX, TNT and ESPN that stream on those services.</p></section>
+<p>${sport ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix, Apple TV, YouTube TV and Fubo this week, including games on NBC, CBS, FOX, TNT and ESPN that stream on those services.</p></section>
 ${sportTabs(sport)}
 ${groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2><div class="grid">${xs.map(g => card(g, L)).join('')}</div></section>`).join('')
     : `<p class="empty">No ${name ? esc(name.toLowerCase()) + ' ' : ''}games on these services this week. ${sport === 'baseball' ? 'MLB is in its off-season.' : ''}</p>`}`;

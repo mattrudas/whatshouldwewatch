@@ -472,7 +472,8 @@ const S={
  theaters:{n:'In theaters',c:'#F2B705',t:'#141006',cc:'#F2B705',scope:'US and Canada box office · Dec 4–6',src:'weekend studio estimates via Comscore/Rentrak (AP)'},
  rent:{n:'Rent or buy',c:'#2f2f33',t:'#fff',cc:'#c8c8cc'},
  mgm:{n:'MGM+',c:'#C9A15A',t:'#14100a',cc:'#C9A15A'},
- ytv:{n:'YouTube TV',c:'#FF0033',t:'#fff',cc:'#FF0033'} // sports only; not a chip
+ ytv:{n:'YouTube TV',c:'#FF0033',t:'#fff',cc:'#FF0033'}, // sports only; not a chip
+ fubo:{n:'Fubo',c:'#FA4616',t:'#fff',cc:'#FA4616'} // sports only; not a chip
 };
 const D={
  netflix:{movie:['The Super Mario Galaxy Movie','In a Holidaze','The Peanuts Movie','The Kitchen','The Good Liar','Shrek','The Three Burials of Melquiades Estrada','The Mosquito Bowl','All for Christmas','Steps'],
@@ -910,7 +911,7 @@ const restoreY=()=>{if(!backNav)return;try{const y=+sessionStorage.getItem('wsww
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 restoreY();
 if(SUB)fetch('/api/catalog').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.services)applyCatalog(j)}).catch(()=>{});
-fetch('/api/tmdb?providers=3').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render();document.querySelectorAll('.slide .watch[data-k]').forEach(a=>{const l=LOGO[a.dataset.k];if(l&&!a.querySelector('img')){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='wlogo';a.prepend(im)}});document.querySelectorAll('.slide .pill[data-k]').forEach(p=>{const l=LOGO[p.dataset.k],i=p.querySelector('i');if(l&&i){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='plogo';i.replaceWith(im)}})}}).catch(()=>{});
+fetch('/api/tmdb?providers=4').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render();document.querySelectorAll('.slide .watch[data-k]').forEach(a=>{const l=LOGO[a.dataset.k];if(l&&!a.querySelector('img')){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='wlogo';a.prepend(im)}});document.querySelectorAll('.slide .pill[data-k]').forEach(p=>{const l=LOGO[p.dataset.k],i=p.querySelector('i');if(l&&i){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='plogo';i.replaceWith(im)}})}}).catch(()=>{});
 }
 </script>
 <script src="/timer.js"></script>
