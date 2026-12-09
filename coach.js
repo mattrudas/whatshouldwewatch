@@ -8,7 +8,7 @@
   const kindBox = kind.closest('.gsel') || kind;
 
   const STEPS = [
-    { el: pwrap, title: 'Pick your services', body: 'Tap the streaming services you have. Everything below updates to show only what you can watch.', btn: 'Next' },
+    { el: pwrap, title: 'Pick your services', body: 'Tap the services you have to see only what you can watch.', btn: 'Next' },
     { el: kindBox, title: 'Movies, shows or sports', body: 'Use Type to switch between movies, shows and live sports on TV.', btn: 'Got it' }
   ];
 
