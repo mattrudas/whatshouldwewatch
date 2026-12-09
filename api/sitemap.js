@@ -5,7 +5,7 @@ const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 
 export default async function handler(req, res) {
   const base = 'https://www.whatshouldwewatch.tv';
-  const urls = [`${base}/`];
+  const urls = [`${base}/`, `${base}/privacy`];
   try {
     const r = await fetch(`${base}/api/catalog`);
     const j = r.ok ? await r.json() : null;
