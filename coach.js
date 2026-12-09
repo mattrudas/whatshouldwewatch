@@ -29,14 +29,12 @@
 .coach .cx svg{width:16px;height:16px}
 .coach i{position:absolute;width:12px;height:12px;background:#2a2a2a;border-left:1px solid #3a3a3a;border-top:1px solid #3a3a3a;transform:rotate(45deg);top:-7px}
 .coach.up i{top:auto;bottom:-7px;transform:rotate(225deg)}
-.coach-ring{outline:2px solid rgba(245,245,245,.7);outline-offset:4px;border-radius:12px;transition:outline-color .4s ease}
 @media(prefers-reduced-motion:reduce){.coach{transition:none}}`;
   document.head.appendChild(css);
 
   let i = -1, box = null, raf = 0;
   const done = () => {
     try { localStorage.setItem(KEY, '1') } catch (e) {}
-    STEPS.forEach(s => s.el.classList.remove('coach-ring'));
     if (box) { const b = box; b.classList.add('out'); setTimeout(() => b.remove(), 220) } box = null;
     removeEventListener('scroll', place, true); removeEventListener('resize', place);
     document.removeEventListener('keydown', onKey);
@@ -48,14 +46,14 @@
     raf = requestAnimationFrame(() => {
       if (!box) return;
       const s = STEPS[i], r = s.el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, vw = innerWidth;
-      // Above the target, aligned to its left edge (the chips) or right edge (the Type menu); below only if there's no room above.
-      let x = i === 0 ? r.left : r.right - w;
+      // Above the target: centred on the chips, right-aligned to the Type menu; below only if there's no room above.
+      let x = i === 0 ? r.left + r.width / 2 - w / 2 : r.right - w;
       x = Math.max(12, Math.min(x, vw - w - 12));
       const above = r.top - 14 - h > 8;
       box.classList.toggle('up', above);
       box.style.left = x + 'px';
       box.style.top = (above ? r.top - 14 - h : r.bottom + 14) + 'px';
-      const ax = Math.max(16, Math.min((i === 0 ? r.left + 28 : r.left + r.width / 2) - x - 6, w - 28));
+      const ax = Math.max(16, Math.min(r.left + r.width / 2 - x - 6, w - 28));
       box.querySelector('i').style.left = ax + 'px';
       box.style.setProperty('--ox', ax + 6 + 'px');
     });
@@ -71,7 +69,6 @@
     render(n);
   }
   function render(n) {
-    STEPS.forEach(s => s.el.classList.remove('coach-ring'));
     i = n;
     if (i >= STEPS.length) return done();
     const s = STEPS[i];
@@ -86,7 +83,6 @@
     box.innerHTML = `<i></i><button class="cx" type="button" aria-label="Close tips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${s.title}</h3><p>${s.body}</p><div class="cf"><span class="cn">${i + 1} of ${STEPS.length}</span><button class="cb" type="button">${s.btn}</button></div>`;
     box.querySelector('.cx').onclick = done;
     box.querySelector('.cb').onclick = () => show(i + 1);
-    s.el.classList.add('coach-ring');
     place();
     requestAnimationFrame(() => requestAnimationFrame(() => box && box.classList.add('on')));
   }
