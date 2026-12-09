@@ -14,8 +14,10 @@
 
   const css = document.createElement('style');
   css.textContent = `
-.coach{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));background:#2a2a2a;color:#f5f5f5;border:1px solid #3a3a3a;border-radius:14px;padding:16px 16px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:400 14px/1.45 "Hanken Grotesk",system-ui,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .24s cubic-bezier(.2,.7,.2,1),transform .28s cubic-bezier(.2,.7,.2,1)}
+.coach{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));background:#2a2a2a;color:#f5f5f5;border:1px solid #3a3a3a;border-radius:14px;padding:16px 16px 14px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:400 14px/1.45 "Hanken Grotesk",system-ui,sans-serif;opacity:0;transform:translateY(-10px) scale(.97);transform-origin:var(--ox,24px) 100%;transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .52s cubic-bezier(.22,1,.36,1)}
+.coach:not(.up){transform:translateY(10px) scale(.97);transform-origin:var(--ox,24px) 0}
 .coach.on{opacity:1;transform:none}
+.coach.out{opacity:0;transition:opacity .2s ease,transform .2s ease}
 .coach h3{margin:0 28px 4px 0;font:500 16px/1.25 "Hanken Grotesk",system-ui,sans-serif}
 .coach p{margin:0 0 14px;color:#cfcfcf}
 .coach .cf{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -27,7 +29,7 @@
 .coach .cx svg{width:16px;height:16px}
 .coach i{position:absolute;width:12px;height:12px;background:#2a2a2a;border-left:1px solid #3a3a3a;border-top:1px solid #3a3a3a;transform:rotate(45deg);top:-7px}
 .coach.up i{top:auto;bottom:-7px;transform:rotate(225deg)}
-.coach-ring{outline:2px solid rgba(245,245,245,.7);outline-offset:4px;border-radius:12px}
+.coach-ring{outline:2px solid rgba(245,245,245,.7);outline-offset:4px;border-radius:12px;transition:outline-color .4s ease}
 @media(prefers-reduced-motion:reduce){.coach{transition:none}}`;
   document.head.appendChild(css);
 
@@ -35,7 +37,7 @@
   const done = () => {
     try { localStorage.setItem(KEY, '1') } catch (e) {}
     STEPS.forEach(s => s.el.classList.remove('coach-ring'));
-    if (box) box.remove(); box = null;
+    if (box) { const b = box; b.classList.add('out'); setTimeout(() => b.remove(), 220) } box = null;
     removeEventListener('scroll', place, true); removeEventListener('resize', place);
     document.removeEventListener('keydown', onKey);
   };
@@ -46,19 +48,29 @@
     raf = requestAnimationFrame(() => {
       if (!box) return;
       const s = STEPS[i], r = s.el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, vw = innerWidth;
-      // Under the target, aligned to its left edge (the chips) or right edge (the Type menu); flip above if there's no room.
+      // Above the target, aligned to its left edge (the chips) or right edge (the Type menu); below only if there's no room above.
       let x = i === 0 ? r.left : r.right - w;
       x = Math.max(12, Math.min(x, vw - w - 12));
-      const below = r.bottom + 12 + h < innerHeight;
-      box.classList.toggle('up', !below);
+      const above = r.top - 14 - h > 8;
+      box.classList.toggle('up', above);
       box.style.left = x + 'px';
-      box.style.top = (below ? r.bottom + 12 : r.top - 12 - h) + 'px';
+      box.style.top = (above ? r.top - 14 - h : r.bottom + 14) + 'px';
       const ax = Math.max(16, Math.min((i === 0 ? r.left + 28 : r.left + r.width / 2) - x - 6, w - 28));
       box.querySelector('i').style.left = ax + 'px';
+      box.style.setProperty('--ox', ax + 6 + 'px');
     });
   }
 
+  let busy = false;
   function show(n) {
+    if (busy) return;
+    if (box && box.classList.contains('on') && n < STEPS.length) {
+      busy = true; box.classList.add('out');
+      return setTimeout(() => { busy = false; if (box) { box.classList.remove('on', 'out'); render(n) } }, 200);
+    }
+    render(n);
+  }
+  function render(n) {
     STEPS.forEach(s => s.el.classList.remove('coach-ring'));
     i = n;
     if (i >= STEPS.length) return done();
@@ -70,7 +82,6 @@
       addEventListener('scroll', place, true); addEventListener('resize', place);
       document.addEventListener('keydown', onKey);
     }
-    box.classList.remove('on');
     box.setAttribute('aria-label', s.title);
     box.innerHTML = `<i></i><button class="cx" type="button" aria-label="Close tips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${s.title}</h3><p>${s.body}</p><div class="cf"><span class="cn">${i + 1} of ${STEPS.length}</span><button class="cb" type="button">${s.btn}</button></div>`;
     box.querySelector('.cx').onclick = done;
@@ -85,9 +96,11 @@
   kind.addEventListener('change', () => { if (i === 1) done() });
   kindBox.addEventListener('click', () => { if (i === 1) done() });
 
-  // Wait until the filter bar is actually on screen, then give the page a beat.
-  const io = new IntersectionObserver(es => {
-    if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(() => { if (i < 0) show(0) }, 700) }
-  }, { threshold: 1 });
+  // Show after the visitor's first scroll, once the filter bar is fully on screen with room for the tip.
+  let scrolled = false, inView = false;
+  const go = () => { if (scrolled && inView && i < 0) { io.disconnect(); removeEventListener('scroll', onScroll); setTimeout(() => { if (i < 0) show(0) }, 350) } };
+  const onScroll = () => { if (scrollY > 24) { scrolled = true; go() } };
+  const io = new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); go() }, { threshold: 1 });
   io.observe(pwrap);
+  addEventListener('scroll', onScroll, { passive: true });
 })();
