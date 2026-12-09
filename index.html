@@ -285,6 +285,7 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .pill.dk i{background:rgba(0,0,0,.75)}
 .slide h1,.slide h2{font-size:clamp(44px,6.4vw,72px);font-weight:500;letter-spacing:-.02em;margin:14px 0 16px;line-height:1.02}
 .slide p{max-width:590px;margin:0;font-size:15px;line-height:1.45;color:rgba(255,255,255,.86)}
+.slide p:not(.eyebrow){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .slide p a{text-underline-offset:3px}
 .watch{display:inline-flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;margin-top:26px;background:rgba(28,28,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:0 18px;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;color:#fff}
 .watch .wlogo{width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-11px;flex:none}
@@ -309,7 +310,7 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
  .slide .body{padding-top:92px;padding-bottom:64px}
  .slide p.eyebrow{font-size:13px;margin-bottom:8px}
  .slide h1,.slide h2{font-size:clamp(28px,8.2vw,34px);margin:10px 0 10px;line-height:1.05}
- .slide p{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .slide p{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .hctas{margin-top:16px;gap:8px}
  .watch,.hmore{height:40px;font-size:14px;padding:0 14px}
  .watch .wlogo{width:24px;height:24px;margin-left:-8px}
@@ -766,14 +767,14 @@ const themeObs=new MutationObserver(()=>{if(mode==='auto'){applyTheme();render()
 applyTheme();
 
 const FEAT=[
- {t:'The Murder of JonBenét Ramsey',ty:'tv',svc:['netflix'],btn:'Watch on Netflix',d:' is Netflix’s new limited series about the unsolved 1996 case, starring Melissa McCarthy and Clive Owen as Patsy and John Ramsey, from showrunner Richard LaGravenese. Every episode arrives on December 10.'},
- {t:'Only Murders in the Building',ty:'tv',svc:['hulu'],btn:'Watch on Hulu',d:' heads to London for season six, with Steve Martin, Martin Short and Selena Gomez back on the case. It returns with two episodes on December 8, then a new one every Tuesday.'},
- {t:'Maxton Hall',ty:'tv',svc:['prime'],btn:'Watch on Prime',d:' wraps up Ruby and James’s story in its third and final season, with Harriet Herbig-Matten and Damian Hardung. Two episodes arrive December 9, and two more each week until the finale on December 23.'},
- {t:'Percy Jackson and the Olympians',ty:'tv',svc:['disney'],btn:'Watch on Disney+',d:' wraps season three, adapted from The Titan’s Curse, with Walker Scobell as Percy and Leah Sava Jeffries as Annabeth. Two new episodes have dropped every Friday, and the two-part finale arrives December 11.'},
- {t:'C.B. Strike',ty:'tv',svc:['max'],btn:'Watch on HBO Max',d:' returns with The Running Grave: Tom Burke and Holliday Grainger’s detectives go undercover in a religious cult. The first two episodes are streaming now, and the last three arrive December 14.'},
- {t:'Bad Monkey',ty:'tv',svc:['apple'],btn:'Watch on Apple TV',d:' is back for season two, with Vince Vaughn’s detective-turned-health-inspector chasing another strange Florida murder. Bill Lawrence’s series has new episodes every week through January 20.'},
- {t:'By Any Means',ty:'movie',svc:['para'],btn:'Watch on Paramount+',d:' is a historical crime thriller starring Mark Wahlberg and Yahya Abdul-Mateen II. After its run in theaters this year, it made its streaming debut on Paramount+ on December 3.'},
- {t:'One Night Only',ty:'movie',svc:['peacock'],btn:'Watch on Peacock',d:' is Will Gluck’s rom-com starring Monica Barbaro and Callum Turner as strangers who meet on the one night a year their city allows hookups. After its summer run in theaters, it arrived on Peacock on December 4.'}
+ {t:'The Murder of JonBenét Ramsey',ty:'tv',svc:['netflix'],btn:'Watch on Netflix',d:' stars Melissa McCarthy and Clive Owen, out December 10.'},
+ {t:'Only Murders in the Building',ty:'tv',svc:['hulu'],btn:'Watch on Hulu',d:' heads to London for season six. New episodes every Tuesday.'},
+ {t:'Maxton Hall',ty:'tv',svc:['prime'],btn:'Watch on Prime',d:' begins its final season, with two new episodes each week until December 23.'},
+ {t:'Percy Jackson and the Olympians',ty:'tv',svc:['disney'],btn:'Watch on Disney+',d:' wraps season three with a two-part finale on December 11.'},
+ {t:'C.B. Strike',ty:'tv',svc:['max'],btn:'Watch on HBO Max',d:' goes undercover in a religious cult. The last three episodes arrive December 14.'},
+ {t:'Bad Monkey',ty:'tv',svc:['apple'],btn:'Watch on Apple TV',d:' is back for season two, with Vince Vaughn on another strange Florida murder.'},
+ {t:'By Any Means',ty:'movie',svc:['para'],btn:'Watch on Paramount+',d:' stars Mark Wahlberg and Yahya Abdul-Mateen II, now streaming on Paramount+.'},
+ {t:'One Night Only',ty:'movie',svc:['peacock'],btn:'Watch on Peacock',d:' is a rom-com with Monica Barbaro and Callum Turner, now on Peacock.'}
 ];
 const slidesEl=document.getElementById('slides'),dotsEl=document.getElementById('dots');
 slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const cls=m.c.replace(/(m\d+)d$/,'$1');
