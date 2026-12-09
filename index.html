@@ -563,10 +563,13 @@ const AW=[
 const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
 const order=['netflix','max','prime','disney','hulu','apple','para','peacock','theaters'];
 const st={on:new Set(order),genre:'',kind:'movie',sport:''};
-const loadSt=()=>{try{const s=JSON.parse(localStorage.getItem('stv3')||'null');if(s){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(['Football','Basketball','Hockey','Baseball','Soccer'].includes(s.sport))st.sport=s.sport;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}};loadSt();
+// Filters carry over only within a visit: back/forward, a reload or a See-more list page, within 30 minutes. A fresh visit, or clicking Home from another page, starts from the default view.
+const NAVT=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type,KEEP=NAVT==='back_forward'||NAVT==='reload'||/[?&]list=/.test(location.search);
+try{localStorage.removeItem('stv3')}catch(e){}
+const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(['Football','Basketball','Hockey','Baseball','Soccer'].includes(s.sport))st.sport=s.sport;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}};loadSt();
 // Coming back to a page the browser kept in memory (or filters changed in another tab): pick up the latest filters.
-const resync=()=>{loadSt();const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
-addEventListener('pageshow',e=>{if(e.persisted)resync()});addEventListener('storage',e=>{if(e.key==='stv3')resync()});
+const resync=()=>{loadSt(true);const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
+addEventListener('pageshow',e=>{if(e.persisted)resync()});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jw=t=>'https://www.justwatch.com/us/search?q='+encodeURIComponent(t);
 const SUB=!/claude/i.test(location.hostname)&&location.protocol.startsWith('http');
@@ -657,7 +660,7 @@ function renderSports(){
  out.innerHTML=rows.length?rows.map(([h,xs],ri)=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2>${ri===0&&SUB?`<a class="seeall" href="/sports${spSlug}">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:''}</div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sport?esc(st.sport.toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
 }
 function render(){
- try{localStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sport:st.sport}))}catch(e){}
+ try{sessionStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sport:st.sport,t:Date.now()}))}catch(e){}
  drawChips();drawSrc();
  document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';document.getElementById('sportG').style.display=st.kind==='sports'?'':'none';
  if(st.kind==='sports'){renderSports();return}
