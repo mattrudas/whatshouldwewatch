@@ -121,7 +121,7 @@ footer p{margin:0}
 <main><div class="wrap">
 ${body}
 </div></main>
-<footer><nav class="flinks" aria-label="Site"><a href="/">Home</a><a href="/sports">Sports on TV</a><a href="/sports/football">Football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a></nav><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
+<footer><nav class="flinks" aria-label="Site"><a href="/">Home</a><a href="/sports">Sports on TV</a><a href="/sports/football">Football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a><a href="/privacy">Privacy</a></nav><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
 <script>
 document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateTime);if(isNaN(d))return;const k=el.dataset.k;
  const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
