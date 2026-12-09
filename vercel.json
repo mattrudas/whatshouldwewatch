@@ -4,6 +4,10 @@
     {
       "path": "/api/catalog",
       "schedule": "7 12 * * *"
+    },
+    {
+      "path": "/api/indexnow",
+      "schedule": "37 13 * * *"
     }
   ],
   "functions": {
