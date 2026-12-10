@@ -727,6 +727,8 @@ function render(){
  if(LV==='top'&&st.genre){LV=st.genre;history.replaceState(history.state,'','?list='+encodeURIComponent(LV))}
  document.body.classList.toggle('listmode',!!LV);
  if(LV){const isTop=LV==='top',row=isTop?null:rows.find(([x])=>x===LV);
+  // A genre list (e.g. ?list=Romance) shows that genre in the Genre dropdown; picking another genre or All switches lists.
+  if(!isTop){if(![...gs.options].some(o=>o.value===LV))gs.insertAdjacentHTML('beforeend',`<option value="${esc(LV)}">${esc(LV)}</option>`);gs.value=LV;gs.closest('.gsel').classList.add('on');window.__ddSync&&window.__ddSync()}
   const xs=(isTop?top:row?row[1]:[]).slice(0,50);
   const ttl=isTop?(st.on.size===order.length?topT.replace('Top 10','Top 50'):`Top 50 across${stack}`):`Top 50 ${esc(LV)}${st.kind==='movie'?' movies':st.kind==='tv'?' shows':''}`;
   document.title=(isTop?topT.replace('Top 10','Top 50'):`Top 50 ${LV}`)+' — Whatshouldwewatch.tv';
