@@ -82,7 +82,7 @@ export default async function handler(req, res) {
 
     // Extra lists: [service, type, kind] -> pages.
     const extraCombos = keys.flatMap(k => [[k, 'tv', 'reality'], [k, 'tv', 'korean'], [k, 'movie', 'korean']]);
-    const [lists, nowPlaying, trendM, trendT, extraPages] = await Promise.all([
+    const [lists, nowPlaying, trendM, trendT, trendDeep, extraPages] = await Promise.all([
       (async () => {
         const combos = keys.flatMap(k => ['movie', 'tv'].map(ty => [k, ty]));
         const jobs = combos.flatMap(([k, ty]) => discoverJobs(ty, ids[k], token));
@@ -97,16 +97,22 @@ export default async function handler(req, res) {
       tmdb('/movie/now_playing?region=US&language=en-US&page=1', token).catch(() => ({ results: [] })),
       tmdb('/trending/movie/week?language=en-US', token).catch(() => ({ results: [] })),
       tmdb('/trending/tv/week?language=en-US', token).catch(() => ({ results: [] })),
+      // Deeper trending list (top 100 shows this week) for spotting new and trending reality.
+      pool([1, 2, 3, 4, 5].map(n => () => page(`/trending/tv/week?language=en-US&page=${n}`, token)), 5),
       pool(extraCombos.flatMap(([k, ty, kind]) => extraJobs(ty, ids[k], token, kind)), 8),
     ]);
 
     // Reality shows with new episodes are flagged (nw) and ranked first in the Reality row; extra
     // reality and Korean titles that missed the main lists are added at the end of their service's list.
+    // "New" means airing now AND either trending this week or premiered in the last six months, so
+    // long-running daily shows (game shows, wrestling) don't crowd out new seasons and new series.
+    const trendingTv = new Set(trendDeep.flatMap(p => (p && p.results) || []).map(x => `tv/${x.id}`));
+    const recent = day(-183);
     const fresh = new Set();
     const extras = {};
     extraCombos.forEach(([k, ty, kind], c) => {
       const xs = extraPages.slice(c * EXTRA_PAGES, (c + 1) * EXTRA_PAGES).flatMap(p => (p && p.results) || []).filter(keepNew);
-      if (kind === 'reality') xs.forEach(x => fresh.add(`tv/${x.id}`));
+      if (kind === 'reality') xs.filter(x => trendingTv.has(`tv/${x.id}`) || (x.first_air_date || '') >= recent).forEach(x => fresh.add(`tv/${x.id}`));
       (extras[`${k}|${ty}`] = extras[`${k}|${ty}`] || []).push(...xs);
     });
     for (const L of lists) {

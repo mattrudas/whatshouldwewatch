@@ -31,7 +31,11 @@ export function genresOf(x) {
   const ids = x.genre_ids || (x.genres || []).map(g => g.id);
   for (const id of ids) { const g = GENRE[id]; if (g && !out.includes(g)) out.push(g) }
   // Talk shows and news are often also tagged reality on TMDB; keep them out of the Reality row.
-  if (out.includes('Talk & News')) { const i = out.indexOf('Reality & Game'); if (i >= 0) out.splice(i, 1) }
+  // Shows tagged both that aren't in English are usually variety or dating shows (Single's Inferno),
+  // so those stay Reality instead.
+  if (out.includes('Talk & News') && out.includes('Reality & Game')) {
+    out.splice(out.indexOf(x.original_language && x.original_language !== 'en' ? 'Talk & News' : 'Reality & Game'), 1);
+  }
   const top = out.slice(0, 3);
   // Korean titles get a Korean tag on top of their genres, for the Korean row and list.
   if (x.original_language === 'ko') top.push('Korean');
