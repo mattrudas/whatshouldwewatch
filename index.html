@@ -204,6 +204,9 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .tile.has-art .sv,.tile.has-art.light .sv,.cvr.has-art .ctop span,.cvr.has-art.light .ctop span{background:var(--c);color:var(--t)}
 .th.has-art::after{background:none}
 .slide .bg.has-art .art{object-position:right center}
+/* Hero: no genre pattern or service-colour glow, before or after the image loads. */
+.slide .bg::before{display:none}
+.slide .bg.has-art{background:#0b0b0b}
 .mot::after{content:'';position:absolute;inset:0;background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%,rgba(0,0,0,.24));z-index:-1;pointer-events:none}
 /* Loading: a plain grey placeholder with a soft shimmer until the artwork arrives (no service colour or pattern). */
 [data-art]:not(.has-art){background:#2a2a2a!important;color:#fff}
