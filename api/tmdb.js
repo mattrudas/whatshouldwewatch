@@ -3,6 +3,7 @@
 // Add &full=1 for the title page: overview, tagline, year, runtime or seasons, genres, cast, director or creators.
 // GET /api/tmdb?providers=1  -> logo paths for the streaming services on the site.
 // The TMDB token stays on the server (Vercel env var TMDB_TOKEN).
+import { nextEpisode } from './_shared.js';
 
 const API = 'https://api.themoviedb.org/3';
 
@@ -133,11 +134,13 @@ export default async function handler(req, res) {
           ? (d.created_by || []).map(c => c.name).slice(0, 3)
           : crew.filter(c => c.job === 'Director').map(c => c.name).slice(0, 3),
         rating: d.vote_count > 20 ? Math.round(d.vote_average * 10) / 10 : null,
+        next: hitType === 'tv' ? nextEpisode(d) : null,
       };
       hit = { ...hit, poster_path: d.poster_path || hit.poster_path, backdrop_path: d.backdrop_path || hit.backdrop_path };
     }
 
-    res.setHeader('Cache-Control', 'public, s-maxage=604800, stale-while-revalidate=86400');
+    // A show that's still airing changes weekly, so cache it for a day rather than a week.
+    res.setHeader('Cache-Control', `public, s-maxage=${extra.next ? 86400 : 604800}, stale-while-revalidate=86400`);
     res.status(200).json(
       hit
         ? {

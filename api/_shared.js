@@ -16,10 +16,10 @@ export const SERVICES = {
 // TMDB genre ids -> the site's genres.
 export const GENRE = {
   28: 'Action', 12: 'Action', 10759: 'Action', 10752: 'Action', 37: 'Action',
-  35: 'Comedy', 80: 'Crime', 99: 'Documentary', 10763: 'Documentary',
+  35: 'Comedy', 80: 'Crime', 99: 'Documentary', 10763: 'Talk & News',
   18: 'Drama', 36: 'Drama', 10402: 'Drama', 10770: 'Drama', 10766: 'Drama', 10768: 'Drama',
   16: 'Family & Animation', 10751: 'Family & Animation', 10762: 'Family & Animation',
-  27: 'Horror', 10764: 'Reality & Game', 10767: 'Reality & Game', 10749: 'Romance',
+  27: 'Horror', 10764: 'Reality & Game', 10767: 'Talk & News', 10749: 'Romance',
   878: 'Sci-Fi & Fantasy', 14: 'Sci-Fi & Fantasy', 10765: 'Sci-Fi & Fantasy',
   53: 'Thriller', 9648: 'Thriller',
 };
@@ -30,7 +30,12 @@ export function genresOf(x) {
   if (HOLIDAY.test(`${x.title || x.name || ''} ${x.overview || ''}`)) out.push('Holiday');
   const ids = x.genre_ids || (x.genres || []).map(g => g.id);
   for (const id of ids) { const g = GENRE[id]; if (g && !out.includes(g)) out.push(g) }
-  return out.slice(0, 3);
+  // Talk shows and news are often also tagged reality on TMDB; keep them out of the Reality row.
+  if (out.includes('Talk & News')) { const i = out.indexOf('Reality & Game'); if (i >= 0) out.splice(i, 1) }
+  const top = out.slice(0, 3);
+  // Korean titles get a Korean tag on top of their genres, for the Korean row and list.
+  if (x.original_language === 'ko') top.push('Korean');
+  return top;
 }
 
 export async function tmdb(path, token) {
@@ -53,4 +58,11 @@ export async function providerIds(token) {
     logos[k] = hit && hit.logo_path ? hit.logo_path : null;
   }
   return { ids, logos };
+}
+
+// A show's next episode, from a TMDB tv detail response: { s, e, date: 'YYYY-MM-DD' } or null.
+export function nextEpisode(d) {
+  const n = d && d.next_episode_to_air;
+  if (!n || !n.air_date) return null;
+  return { s: n.season_number, e: n.episode_number, date: n.air_date };
 }

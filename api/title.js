@@ -1,7 +1,7 @@
 // /title -> the title page, with its <title>, description, share image and main content filled in on the server,
 // so search engines and link previews (iMessage, Slack, social) see the real movie or show without running JavaScript.
 import { readFileSync } from 'node:fs';
-import { tmdb, SERVICES } from './_shared.js';
+import { tmdb, SERVICES, nextEpisode } from './_shared.js';
 
 const SHELL = readFileSync(new URL('../title-shell.html', import.meta.url), 'utf8');
 const BASE = 'https://www.whatshouldwewatch.tv';
@@ -73,7 +73,12 @@ export default async function handler(req, res) {
 
   const where = s === 'theaters' ? 'in theaters' : s === 'rent' ? 'to rent or buy' : NAMES[s] ? `on ${NAMES[s]}` : '';
   const title = t ? `${t}${year ? ` (${year})` : ''}: where to watch${where ? ` ${where}` : ''} | Whatshouldwewatch.tv` : 'Whatshouldwewatch.tv';
-  const desc = clip(overview ? `${where ? `Watch ${t} ${where}. ` : ''}${overview}` : `Where to watch ${t || 'it'}${where ? ` (${where})` : ''}, and what it's about.`, 160);
+  // Shows still airing: the next episode, e.g. "S6 E4 · Tue, Dec 15".
+  const nx = ty === 'tv' ? nextEpisode(d) : null;
+  const nxDate = nx && new Date(nx.date + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+  const nxText = nx && `S${nx.s} E${nx.e} · ${nxDate}`;
+  const soon = nx && (new Date(nx.date + 'T12:00:00Z') - Date.now()) < 14 * 864e5;
+  const desc = clip((soon ? `Next episode ${nxDate}. ` : '') + (overview ? `${where ? `Watch ${t} ${where}. ` : ''}${overview}` : `Where to watch ${t || 'it'}${where ? ` (${where})` : ''}, and what it's about.`), 160);
   // One URL per title: links can carry rank, genre or service, but they all point Google at /title?id=…
   const canon = id ? `${BASE}/title?id=${id}` : `${BASE}/title?${new URLSearchParams(Object.fromEntries(Object.entries({ t, ty, s }).filter(([, v]) => v)))}`;
 
@@ -128,7 +133,7 @@ export default async function handler(req, res) {
     if (ty === 'movie' && d.runtime) qa.push([`How long is ${t}?`, `${Math.floor(d.runtime / 60) ? `${Math.floor(d.runtime / 60)} hr ` : ''}${d.runtime % 60 ? `${d.runtime % 60} min` : ''}`.trim() + '.']);
   }
 
-  const facts = [[ty === 'tv' ? 'Created by' : 'Directed by', by.join(', ')], ['Starring', cast.join(', ')]].filter(([, v]) => v);
+  const facts = [[ty === 'tv' ? 'Created by' : 'Directed by', by.join(', ')], ['Starring', cast.join(', ')], ['Next episode', nxText || '']].filter(([, v]) => v);
   const watchHead = s === 'theaters' ? 'Watch it in theaters' : s === 'rent' ? 'Rent or buy it' : NAMES[s] ? `Watch on ${NAMES[s]}` : '';
 
   let html = SHELL
