@@ -232,6 +232,8 @@ dialog.md[open]{display:flex;flex-direction:column}
 .md-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--hov);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .md-x svg{width:18px;height:18px}
 dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
+#searchDlg{margin:clamp(16px,12vh,120px) auto auto;max-height:calc(100vh - clamp(16px,12vh,120px) - 24px)}
+#searchDlg .sres{overscroll-behavior:contain}
 .sgn{padding:36px 32px 32px;text-align:center}
 .sgn h2{font:500 24px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 6px}
 .sgn>p{margin:0;color:var(--dim);font-size:15px}
@@ -874,7 +876,7 @@ function drawLike(L,raw){const I=parseAsk(L.rest),tok=raw;
   const head=`<div class="slike">${src.poster?`<img src="${IMG}w92${src.poster}" alt="">`:''}<div><small>Because you liked</small><b>${esc(src.t)}${src.y?` <span>(${src.y})</span>`:''}</b>${tags.length?`<div class="sint" style="padding:6px 0 0">${tags.join('')}</div>`:''}</div></div>`;
   sres.innerHTML=head+(items.length?items.map(srItem).join(''):`<p class="sempty">Nothing like ${esc(src.t)} is streaming${I.svc.length?' on '+I.svc.map(k=>S[k].n).join(' or '):''} right now. Try removing a filter.</p>`);attachArt(sres)}),400)}
 // ---- Games in search: "Chiefs game this week", "lakers tonight", "where is the cowboys game" ----
-let WK=null;const getWeek=()=>WK||(WK=fetch('/api/sports?days=7').then(r=>r.ok?r.json():null).then(j=>(j&&j.games)||[]).catch(()=>[]));
+let WK=null,WKD=null;const getWeek=()=>WK||(WK=fetch('/api/sports?days=7').then(r=>r.ok?r.json():null).then(j=>(WKD=(j&&j.games)||[])).catch(()=>(WKD=[])));
 const GSTOP=new Set('game games match matches play plays playing this week weekend tonight today tomorrow next the a an vs v at where what when which channel is are on to watch stream streaming find time start starts kickoff tipoff tip off how can i see live'.split(' '));
 function gameHits(raw,games){const q=norm(raw);if(!q)return [];const words=q.split(/\s+/),toks=words.filter(w=>!GSTOP.has(w));if(!toks.length)return [];
  const isTeam=t=>{const n=norm(t.n),f=norm(t.full),a=(t.a||'').toLowerCase();
@@ -889,10 +891,11 @@ function gameItem(g){const o=g.on[0],k=o.k,d=new Date(g.at);
  const logo=t=>t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'<i></i>';
  return `<a class="sr-i sr-g" href="${g.slug?'/game/'+encodeURIComponent(g.slug):(GO[k]||GO.jw)(encodeURIComponent(g.away.n+' '+g.home.n))}"${g.slug?'':' target="_blank" rel="noopener"'}><span class="th gl">${logo(g.away)}${logo(g.home)}</span><span><b>${esc(g.away.n)} at ${esc(g.home.n)}</b><small>${esc(g.lg)} · ${esc(when)}</small><span class="why">Watch on ${esc(where)}</span></span><span class="svp" style="--c:${S[k].c};--t:${S[k].t}">${svIco(k)}${esc(S[k].n)}</span></a>`}
 let gTok=0;
-function addGames(raw){const tok=++gTok;getWeek().then(games=>{if(tok!==gTok||sq.value.trim()!==raw)return;const hits=gameHits(raw,games);if(!hits.length)return;
+function addGames(raw){const tok=++gTok;const put=games=>{if(tok!==gTok||sq.value.trim()!==raw)return;const hits=gameHits(raw,games);if(!hits.length)return;
  sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='sgames';box.innerHTML='<h3>Games</h3>'+hits.map(gameItem).join('');sres.prepend(box);
  // A sports-only request ("chiefs game this week") shouldn't also show unrelated movies.
- if(/\b(game|games|match|play|playing|vs|kickoff)\b/i.test(raw)){[...sres.children].forEach(c=>{if(c!==box)c.remove()})}})}
+ if(/\b(game|games|match|play|playing|vs|kickoff)\b/i.test(raw)){[...sres.children].forEach(c=>{if(c!==box)c.remove()})}};
+ if(WKD)put(WKD);else getWeek().then(g=>glide(()=>put(g)))}
 function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarget(raw):null;if(L){drawLike(L,raw);return}
  if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,3).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
  else{const I=parseAsk(raw),meant=I.svc.length||I.kind||I.g.length||I.no.length||I.award;
@@ -903,11 +906,17 @@ function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarge
  sres.innerHTML=h;attachArt(sres);clampEx();if(raw)addGames(raw)}
 // Keep the example prompts to two rows, whatever the screen width.
 function clampEx(){const ex=sres.querySelector('.sex');if(!ex||!ex.offsetParent)return;const bs=[...ex.children],tops=[...new Set(bs.map(b=>b.offsetTop))].sort((x,y)=>x-y);if(tops.length>2)bs.forEach(b=>{if(b.offsetTop>tops[1])b.remove()})}
-sres.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){sq.value=b.dataset.ex;drawSearch();sq.focus()}});
+sres.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){sq.value=b.dataset.ex;glide(drawSearch);sq.focus()}});
+// Smooth height changes in the search dialog: measure, swap content, animate from the old height to the new one.
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function glide(fn){const d=document.getElementById('searchDlg');if(!d||!d.open||RM.matches){fn();return}
+ const a=d.getBoundingClientRect().height;d.getAnimations().forEach(x=>x.cancel());fn();const b=d.getBoundingClientRect().height;
+ if(Math.abs(a-b)>2)d.animate([{height:a+'px'},{height:b+'px'}],{duration:220,easing:'cubic-bezier(.2,.7,.2,1)'})}
+let sTimer=0;
 function openSearch(){getWeek();sq.value='';drawSearch();sDlg.showModal();clampEx();sq.focus()}
 document.getElementById('openSearch').onclick=openSearch;
-sq.addEventListener('input',drawSearch);
-sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){const a=sres.querySelector('a');if(a){e.preventDefault();a.click()}}});
+sq.addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>{sTimer=0;glide(drawSearch)},90)});
+sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){if(sTimer){clearTimeout(sTimer);sTimer=0;drawSearch()}const a=sres.querySelector('a');if(a){e.preventDefault();a.click()}}});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
  if((e.key==='/'&&!typing)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){e.preventDefault();openSearch()}});
 document.querySelectorAll('dialog.md').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
