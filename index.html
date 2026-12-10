@@ -263,6 +263,9 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .sint span.svc{background:var(--c);color:var(--t)}
 .sint span.no{text-decoration:line-through;color:var(--dim)}
 .sr-i .why{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.sr-g .th.gl{height:52px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px;background:var(--hov)}.sr-g .th.gl img,.sr-g .th.gl i{width:24px;height:24px;object-fit:contain;justify-self:center}
+.snone{padding:20px 12px 8px}.snone b{display:block;font:500 17px/1.3 "Hanken Grotesk",system-ui,sans-serif;margin-bottom:6px}.snone p{margin:0 0 16px;color:var(--dim);font-size:14px;line-height:1.45}
+.sgames{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}.sgames:last-child{border:0}
 .slike{display:flex;align-items:center;gap:14px;padding:12px 12px 14px;margin:0 0 6px;border-bottom:1px solid var(--line)}
 .slike img{width:46px;height:69px;border-radius:8px;object-fit:cover;flex:none}
 .slike small{display:block;font-size:12px;color:var(--dim);margin-bottom:3px}
@@ -870,16 +873,38 @@ function drawLike(L,raw){const I=parseAsk(L.rest),tok=raw;
    return{t:r.t,ty:r.ty,k,why:[r.y,also.length?'Also on '+also.join(', '):''].filter(Boolean).join(' · ')}});
   const head=`<div class="slike">${src.poster?`<img src="${IMG}w92${src.poster}" alt="">`:''}<div><small>Because you liked</small><b>${esc(src.t)}${src.y?` <span>(${src.y})</span>`:''}</b>${tags.length?`<div class="sint" style="padding:6px 0 0">${tags.join('')}</div>`:''}</div></div>`;
   sres.innerHTML=head+(items.length?items.map(srItem).join(''):`<p class="sempty">Nothing like ${esc(src.t)} is streaming${I.svc.length?' on '+I.svc.map(k=>S[k].n).join(' or '):''} right now. Try removing a filter.</p>`);attachArt(sres)}),400)}
+// ---- Games in search: "Chiefs game this week", "lakers tonight", "where is the cowboys game" ----
+let WK=null;const getWeek=()=>WK||(WK=fetch('/api/sports?days=7').then(r=>r.ok?r.json():null).then(j=>(j&&j.games)||[]).catch(()=>[]));
+const GSTOP=new Set('game games match matches play plays playing this week weekend tonight today tomorrow next the a an vs v at where what when which channel is are on to watch stream streaming find time start starts kickoff tipoff tip off how can i see live'.split(' '));
+function gameHits(raw,games){const q=norm(raw);if(!q)return [];const words=q.split(/\s+/),toks=words.filter(w=>!GSTOP.has(w));if(!toks.length)return [];
+ const isTeam=t=>{const n=norm(t.n),f=norm(t.full),a=(t.a||'').toLowerCase();
+  return toks.some(w=>w.length>2&&(n.split(' ').includes(w)||f.split(' ').includes(w)))||(n.length>2&&q.includes(n))||(f.length>3&&q.includes(f))||(a.length>1&&words.includes(a)&&words.some(w=>GSTOP.has(w)))};
+ const now=new Date(),dayKey=d=>d.toLocaleDateString('en-US',{timeZone:'America/New_York'});
+ const today=dayKey(now),tmr=dayKey(new Date(now.getTime()+864e5));
+ const onDay=g=>words.includes('tonight')||words.includes('today')?(g.live||dayKey(new Date(g.at))===today):words.includes('tomorrow')?dayKey(new Date(g.at))===tmr:true;
+ return games.filter(g=>(isTeam(g.away)||isTeam(g.home))&&onDay(g)).sort((a,b)=>(b.live-a.live)||new Date(a.at)-new Date(b.at)).slice(0,6)}
+function gameItem(g){const o=g.on[0],k=o.k,d=new Date(g.at);
+ const when=g.live?'Live now':d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ const where=[...(g.tv||[]).slice(0,2),S[k].n].filter((x,i,a)=>a.indexOf(x)===i).join(' / ');
+ const logo=t=>t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'<i></i>';
+ return `<a class="sr-i sr-g" href="${g.slug?'/game/'+encodeURIComponent(g.slug):(GO[k]||GO.jw)(encodeURIComponent(g.away.n+' '+g.home.n))}"${g.slug?'':' target="_blank" rel="noopener"'}><span class="th gl">${logo(g.away)}${logo(g.home)}</span><span><b>${esc(g.away.n)} at ${esc(g.home.n)}</b><small>${esc(g.lg)} · ${esc(when)}</small><span class="why">Watch on ${esc(where)}</span></span><span class="svp" style="--c:${S[k].c};--t:${S[k].t}">${svIco(k)}${esc(S[k].n)}</span></a>`}
+let gTok=0;
+function addGames(raw){const tok=++gTok;getWeek().then(games=>{if(tok!==gTok||sq.value.trim()!==raw)return;const hits=gameHits(raw,games);if(!hits.length)return;
+ sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='sgames';box.innerHTML='<h3>Games</h3>'+hits.map(gameItem).join('');sres.prepend(box);
+ // A sports-only request ("chiefs game this week") shouldn't also show unrelated movies.
+ if(/\b(game|games|match|play|playing|vs|kickoff)\b/i.test(raw)){[...sres.children].forEach(c=>{if(c!==box)c.remove()})}})}
 function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarget(raw):null;if(L){drawLike(L,raw);return}
  if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,3).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
- else{const I=parseAsk(raw),hits=askRank(I).slice(0,12);
+ else{const I=parseAsk(raw),meant=I.svc.length||I.kind||I.g.length||I.no.length||I.award;
+  // Nothing understood (no service, type or genre): only show titles whose name matches, never a random chart.
+  const hits=askRank(I).filter(o=>meant||o.sc>=12).slice(0,12);
   const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`),I.award?'<span>Award contenders</span>':''].filter(Boolean);
-  h=(tags.length?`<div class="sint">Looking for ${tags.join('')}</div>`:'')+(hits.length?hits.map(srItem).join(''):`<p class="sempty">Nothing on this week's charts fits that. Try fewer details, or a different service.</p>`)}
- sres.innerHTML=h;attachArt(sres);clampEx()}
+  h=(tags.length?`<div class="sint">Looking for ${tags.join('')}</div>`:'')+(hits.length?hits.map(srItem).join(''):meant?`<p class="sempty">Nothing on this week's charts fits that. Try fewer details, or a different service.</p>`:`<div class="snone"><b>No matches for “${esc(raw)}”</b><p>Try a title, a genre like “cozy mysteries”, a streaming service, or a team like “Chiefs game this week”.</p><div class="sex">${EX.slice(0,3).map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`)}
+ sres.innerHTML=h;attachArt(sres);clampEx();if(raw)addGames(raw)}
 // Keep the example prompts to two rows, whatever the screen width.
 function clampEx(){const ex=sres.querySelector('.sex');if(!ex||!ex.offsetParent)return;const bs=[...ex.children],tops=[...new Set(bs.map(b=>b.offsetTop))].sort((x,y)=>x-y);if(tops.length>2)bs.forEach(b=>{if(b.offsetTop>tops[1])b.remove()})}
 sres.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){sq.value=b.dataset.ex;drawSearch();sq.focus()}});
-function openSearch(){sq.value='';drawSearch();sDlg.showModal();clampEx();sq.focus()}
+function openSearch(){getWeek();sq.value='';drawSearch();sDlg.showModal();clampEx();sq.focus()}
 document.getElementById('openSearch').onclick=openSearch;
 sq.addEventListener('input',drawSearch);
 sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){const a=sres.querySelector('a');if(a){e.preventDefault();a.click()}}});
