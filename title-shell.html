@@ -178,8 +178,9 @@ const IMG='https://image.tmdb.org/t/p/';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=new URLSearchParams(location.search);
 // window.__T is filled in by the server, for links that carry only the title's id (/title?id=movie/123).
-const T=window.__T||{},pick=n=>P.get(n)||T[n]||'';
-const t=pick('t').slice(0,160),ty=pick('ty')==='tv'?'tv':'movie',k=S[pick('s')]?pick('s'):'netflix',r=+P.get('r')||0,y=/^\d{4}$/.test(pick('y'))?pick('y'):'',g=P.get('g')||'';
+// Details after the # (service, rank, genre) come from the link that brought the reader here.
+const H=new URLSearchParams(location.hash.slice(1)),T=window.__T||{},pick=n=>P.get(n)||H.get(n)||T[n]||'';
+const t=pick('t').slice(0,160),ty=pick('ty')==='tv'?'tv':'movie',k=S[pick('s')]?pick('s'):'netflix',r=+pick('r')||0,y=/^\d{4}$/.test(pick('y'))?pick('y'):'',g=pick('g');
 const svc=S[k],q=encodeURIComponent(t);
 const TICKET='<svg class="tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>';
 
@@ -223,7 +224,7 @@ const tid=/^(movie|tv)\/\d{1,9}$/.test(pick('id'))?pick('id'):'';
 fetch('/api/similar?'+(tid?'id='+encodeURIComponent(tid):'q='+q+'&type='+ty)).then(r=>r.ok?r.json():null).then(j=>{
  if(!j||!j.recs)return;
  const xs=j.recs.filter(x=>x.on&&x.on.length&&x.poster&&x.t!==t).slice(0,12);if(xs.length<3)return;
- const href=x=>'/title?'+new URLSearchParams(Object.fromEntries(Object.entries({t:x.t,ty:x.ty,s:x.on[0],y:x.y||'',id:x.id}).filter(([,v])=>v)));
+ const href=x=>(x.id?'/title?id='+x.id+(x.on[0]?'#s='+x.on[0]:''):'/title?'+new URLSearchParams(Object.fromEntries(Object.entries({t:x.t,ty:x.ty,s:x.on[0],y:x.y||''}).filter(([,v])=>v))));
  const draw=()=>{document.getElementById('mstrip').innerHTML=xs.map(x=>{const s=S[x.on[0]],lg=LOGOS[x.on[0]];return `<a class="mt" href="${href(x)}"><div class="ph"><img class="pst" src="${IMG}w342${x.poster}" alt="" loading="lazy"><span class="sv">${lg?`<img src="${IMG}w92${lg}" alt="">`:''}${esc(s.n)}</span></div><b>${esc(x.t)}</b><small>${[x.y,x.ty==='tv'?'Series':''].filter(Boolean).join(' · ')}</small></a>`}).join('')};
  draw();document.getElementById('more').hidden=false;window.__moreDraw=draw;
 }).catch(()=>{});
