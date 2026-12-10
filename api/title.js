@@ -30,8 +30,32 @@ export default async function handler(req, res) {
   const ty = id ? id.split('/')[0] : u.searchParams.get('ty') === 'tv' ? 'tv' : 'movie';
   let s = NAMES[u.searchParams.get('s')] ? u.searchParams.get('s') : '';
 
-  let d = null, image = `${BASE}/og.png`, year = u.searchParams.get('y') || '';
   const token = process.env.TMDB_TOKEN;
+
+  // One URL per title. Any other form (extra details, or a name with no id) redirects permanently to
+  // /title?id=…, and the details the page uses (service, rank, genre) move after the # where search
+  // engines ignore them.
+  const extra = [...u.searchParams.keys()].some(k => k !== 'id');
+  if (extra || !id) {
+    let to = id;
+    if (!to && t && token) {
+      const y = /^\d{4}$/.test(u.searchParams.get('y') || '') ? u.searchParams.get('y') : '';
+      const find = async yr => (await tmdb(`/search/${ty}?query=${encodeURIComponent(t)}&include_adult=false&language=en-US${yr ? `&${ty === 'tv' ? 'first_air_date_year' : 'year'}=${yr}` : ''}`, token).catch(() => ({}))).results || [];
+      let hits = await find(y);
+      if (!hits.length && y) hits = await find('');
+      const exact = hits.find(h => (h.title || h.name || '').toLowerCase() === t.toLowerCase()) || hits[0];
+      if (exact) to = `${ty}/${exact.id}`;
+    }
+    if (to) {
+      const hash = new URLSearchParams(Object.fromEntries(['s', 'r', 'g'].map(k => [k, u.searchParams.get(k) || '']).filter(([, v]) => v))).toString();
+      res.setHeader('Location', `/title?id=${to}${hash ? '#' + hash : ''}`);
+      res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
+      res.status(308).end();
+      return;
+    }
+  }
+
+  let d = null, image = `${BASE}/og.png`, year = u.searchParams.get('y') || '';
   if (id && token) {
     const [detail, svc] = await Promise.all([
       tmdb(`/${id}?language=en-US&append_to_response=credits,watch/providers`, token).catch(() => null),
