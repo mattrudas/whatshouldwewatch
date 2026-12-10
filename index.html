@@ -533,6 +533,8 @@ const D={
 const X=[['Blade Runner 2099','prime','Series'],['The Mosquito Bowl','netflix','Movie'],['The Body','netflix','Series'],['Dig','peacock','Series'],['Way of the Warrior Kid','apple','Movie'],['The End of Oak Street','max','Movie'],['Planes, Trains & Automobiles','para','Movie'],['The Lord of the Rings: The Rings of Power','prime','Series'],['The Hunting Wives','netflix','Series'],['From','mgm','Series']];
 const XM=[['The Mosquito Bowl','netflix'],['Way of the Warrior Kid','apple'],['The End of Oak Street','max'],['Planes, Trains & Automobiles','para'],['Guarding Stars','netflix'],['Runner','hulu'],['Clashing Through the Snow','prime'],['Madden','prime'],['Elf','prime'],['The Man with the Bag','prime']].map(x=>[...x,'Movie']);
 const XT=[['Blade Runner 2099','prime'],['The Body','netflix'],['Dig','peacock'],['The Lord of the Rings: The Rings of Power','prime'],['The Hunting Wives','netflix'],['From','mgm'],['Nocturne','apple'],['Yellowjackets','para'],['The Gilded Age','max'],['The Altruists','netflix']].map(x=>[...x,'Series']);
+// Display name for a genre. Korean reads as Korean cinema / television, depending on the Type filter.
+const gLabel=g=>g!=='Korean'?g:st.kind==='movie'?'Korean cinema':st.kind==='tv'?'Korean television':'Korean cinema & TV';
 const GN=['Action','Comedy','Crime','Documentary','Drama','Family & Animation','Holiday','Horror','Korean','Reality & Game','Romance','Sci-Fi & Fantasy','Talk & News','Thriller'];
 const A='Action',C='Comedy',CR='Crime',DO='Documentary',DR='Drama',F='Family & Animation',H='Holiday',HO='Horror',R='Reality & Game',RO='Romance',SF='Sci-Fi & Fantasy',T='Thriller';
 const G={
@@ -720,7 +722,7 @@ function render(){
  const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">See more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:'';
  const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><div class="rh"><h2>${g===''&&lbl===topT?topLbl:esc(lbl)}</h2>${seeAll(g===''&&lbl===topT?'top':g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
  const gs=document.getElementById('genre');
- gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(x)}</option>`).join('');
+ gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(gLabel(x))}</option>`).join('');
  window.__ddSync&&window.__ddSync();
  const shown=st.genre?rows.filter(([x])=>x===st.genre):rows.filter(([,xs])=>xs.length>=6);
  const emptyAll=!shown.length&&!top.length;
@@ -737,9 +739,9 @@ function render(){
   // A genre list (e.g. ?list=Romance) shows that genre in the Genre dropdown; picking another genre or All switches lists.
   if(!isTop){if(![...gs.options].some(o=>o.value===LV))gs.insertAdjacentHTML('beforeend',`<option value="${esc(LV)}">${esc(LV)}</option>`);gs.value=LV;gs.closest('.gsel').classList.add('on');window.__ddSync&&window.__ddSync()}
   const xs=(isTop?top:row?row[1]:[]).slice(0,50);
-  const ttl=isTop?(st.on.size===order.length?topT.replace('Top 10','Top 50'):`Top 50 across${stack}`):`Top 50 ${esc(LV)}${st.kind==='movie'?' movies':st.kind==='tv'?' shows':''}`;
-  document.title=(isTop?topT.replace('Top 10','Top 50'):`Top 50 ${LV}`)+' — Whatshouldwewatch.tv';
-  setDesc(isTop?'The 50 most popular movies and shows across every streaming service right now, and where to watch each one.':`The 50 most popular ${LV.toLowerCase()} titles streaming right now, and which service each one is on.`);
+  const ttl=isTop?(st.on.size===order.length?topT.replace('Top 10','Top 50'):`Top 50 across${stack}`):`${LV==='Korean'?esc(gLabel(LV)):`Top 50 ${esc(LV)}${st.kind==='movie'?' movies':st.kind==='tv'?' shows':''}`}`;
+  document.title=(isTop?topT.replace('Top 10','Top 50'):(LV==='Korean'?gLabel(LV):`Top 50 ${LV}`))+' — Whatshouldwewatch.tv';
+  setDesc(isTop?'The 50 most popular movies and shows across every streaming service right now, and where to watch each one.':`The 50 most popular ${LV==='Korean'?'Korean movies and shows':LV.toLowerCase()} titles streaming right now, and which service each one is on.`);
   document.getElementById('lvHead').innerHTML=`<div class="lv lv-h"><a class="lvback" href="./" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>${ttl}</h1><p>${xs.length?`${xs.length} titles · ${st.on.size===order.length?'every service':sel.map(k=>S[k].n).join(', ')}`:'Nothing matches these filters right now.'}</p></div>`;
   document.getElementById('out').innerHTML=`<section class="lv"><div class="lgrid">${xs.map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,isTop?'':LV])).join('')}</div></section>`;
   attachArt();return}
@@ -748,7 +750,7 @@ function render(){
  const hol=st.genre?null:shown.find(([g])=>g==='Holiday');
  const rowsOut=hol?shown.filter(r=>r!==hol):shown;
  const holH=hol?`<section class="row" aria-label="Top 10 Holiday"><div class="rh"><h2>Holiday</h2>${seeAll('Holiday',hol[1].length)}</div><div class="strip">${hol[1].slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,'Holiday'])).join('')}</div></section>`:'';
- document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(g)}"><div class="rh"><h2>${esc(g)}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
+ document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(gLabel(g))}"><div class="rh"><h2>${esc(gLabel(g))}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
  attachArt();
 }
 
