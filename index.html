@@ -205,6 +205,13 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .th.has-art::after{background:none}
 .slide .bg.has-art .art{object-position:right center}
 .mot::after{content:'';position:absolute;inset:0;background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%,rgba(0,0,0,.24));z-index:-1;pointer-events:none}
+/* Loading: a plain grey placeholder with a soft shimmer until the artwork arrives (no service colour or pattern). */
+[data-art]:not(.has-art){background:#2a2a2a!important;color:#fff}
+[data-art]:not(.has-art)::before{display:none}
+[data-art]:not(.has-art)::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.06) 50%,rgba(255,255,255,0) 70%);background-size:250% 100%;animation:skel 1.4s linear infinite}
+[data-art].no-art::after{animation:none;background:none}
+@keyframes skel{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){[data-art]:not(.has-art)::after{animation:none}}
 </style>
 
 
@@ -626,10 +633,10 @@ function slot(fn){return new Promise(r=>{const go=()=>{active++;fn().then(r,()=>
 function artFor(t,ty){const key=ty+'|'+t;if(!ART.has(key)){const q=new URLSearchParams(PIN[t]?{id:PIN[t]}:{title:t,type:ty});if(!PIN[t]&&YEAR[t])q.set('year',YEAR[t]);
  ART.set(key,slot(()=>fetch('/api/tmdb?'+q).then(r=>r.ok?r.json():null).catch(()=>null)))}return ART.get(key)}
 function paint(el){const kind=el.dataset.art,t=el.dataset.t,ty=el.dataset.ty;
- artFor(t,ty).then(d=>{if(!d||!el.isConnected||el.querySelector('.art'))return;const wide=kind==='backdrop'||kind==='hero';const p=wide?(d.backdrop||d.poster):(d.poster||d.backdrop);if(!p)return;
+ artFor(t,ty).then(d=>{if(!el.isConnected||el.querySelector('.art'))return;if(!d){el.classList.add('no-art');return}const wide=kind==='backdrop'||kind==='hero';const p=wide?(d.backdrop||d.poster):(d.poster||d.backdrop);if(!p){el.classList.add('no-art');return}
   const src=IMG+SZ[kind]+p,img=new Image();img.className='art';img.alt='';img.decoding='async';
   const show=()=>{img.classList.add('on');el.classList.add('has-art');SHOWN.add(src)};
-  if(SHOWN.has(src)){img.src=src;show()}else{img.onload=show;img.src=src}
+  if(SHOWN.has(src)){img.src=src;show()}else{img.onload=show;img.onerror=()=>el.classList.add('no-art');img.src=src}
   el.prepend(img)})}
 const artObs=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){artObs.unobserve(en.target);paint(en.target)}}),{rootMargin:'400px 600px'});
 function attachArt(root){(root||document).querySelectorAll('[data-art]:not([data-seen])').forEach(el=>{el.dataset.seen='1';el.dataset.art==='hero'?paint(el):artObs.observe(el)})}
@@ -720,6 +727,8 @@ function render(){
  if(LV==='top'&&st.genre){LV=st.genre;history.replaceState(history.state,'','?list='+encodeURIComponent(LV))}
  document.body.classList.toggle('listmode',!!LV);
  if(LV){const isTop=LV==='top',row=isTop?null:rows.find(([x])=>x===LV);
+  // A genre list (e.g. ?list=Romance) shows that genre in the Genre dropdown; picking another genre or All switches lists.
+  if(!isTop){if(![...gs.options].some(o=>o.value===LV))gs.insertAdjacentHTML('beforeend',`<option value="${esc(LV)}">${esc(LV)}</option>`);gs.value=LV;gs.closest('.gsel').classList.add('on');window.__ddSync&&window.__ddSync()}
   const xs=(isTop?top:row?row[1]:[]).slice(0,50);
   const ttl=isTop?(st.on.size===order.length?topT.replace('Top 10','Top 50'):`Top 50 across${stack}`):`Top 50 ${esc(LV)}${st.kind==='movie'?' movies':st.kind==='tv'?' shows':''}`;
   document.title=(isTop?topT.replace('Top 10','Top 50'):`Top 50 ${LV}`)+' — Whatshouldwewatch.tv';
