@@ -7,13 +7,13 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Whatshouldwewatch.tv: what to watch on every streaming service</title>
-<meta name="description" content="See what’s popular on Netflix, HBO Max, Prime Video, Disney+, Hulu, Apple TV, Paramount+ and Peacock in one place, and find something to watch tonight.">
+<title>What should we watch? Top 10s on every streaming service</title>
+<meta name="description" content="Not sure what to watch? See today’s top 10 shows and movies on Netflix, HBO Max, Prime Video, Disney+, Hulu and more, and where each one is streaming.">
 <link rel="canonical" href="https://www.whatshouldwewatch.tv/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Whatshouldwewatch.tv","alternateName":["What Should We Watch","WSWW"],"url":"https://www.whatshouldwewatch.tv/"}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Whatshouldwewatch.tv">
-<meta property="og:title" content="Whatshouldwewatch.tv">
+<meta property="og:title" content="What should we watch? Top 10s on every streaming service">
 <meta property="og:description" content="Every streaming service in one place. Find something to watch, fast.">
 <meta property="og:url" content="https://www.whatshouldwewatch.tv/">
 <meta property="og:image" content="https://www.whatshouldwewatch.tv/og.png">
@@ -736,7 +736,7 @@ function render(){
   document.getElementById('lvHead').innerHTML=`<div class="lv lv-h"><a class="lvback" href="./" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>${ttl}</h1><p>${xs.length?`${xs.length} titles · ${st.on.size===order.length?'every service':sel.map(k=>S[k].n).join(', ')}`:'Nothing matches these filters right now.'}</p></div>`;
   document.getElementById('out').innerHTML=`<section class="lv"><div class="lgrid">${xs.map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,isTop?'':LV])).join('')}</div></section>`;
   attachArt();return}
- document.title='Whatshouldwewatch.tv: what to watch on every streaming service';setDesc(HOME_DESC);document.getElementById('lvHead').innerHTML='';
+ document.title='What should we watch? Top 10s on every streaming service';setDesc(HOME_DESC);document.getElementById('lvHead').innerHTML='';
  // Holiday sits right after the Top 10 while it's in season.
  const hol=st.genre?null:shown.find(([g])=>g==='Holiday');
  const rowsOut=hol?shown.filter(r=>r!==hol):shown;
