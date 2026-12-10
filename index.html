@@ -530,7 +530,7 @@ const D={
 const X=[['Blade Runner 2099','prime','Series'],['The Mosquito Bowl','netflix','Movie'],['The Body','netflix','Series'],['Dig','peacock','Series'],['Way of the Warrior Kid','apple','Movie'],['The End of Oak Street','max','Movie'],['Planes, Trains & Automobiles','para','Movie'],['The Lord of the Rings: The Rings of Power','prime','Series'],['The Hunting Wives','netflix','Series'],['From','mgm','Series']];
 const XM=[['The Mosquito Bowl','netflix'],['Way of the Warrior Kid','apple'],['The End of Oak Street','max'],['Planes, Trains & Automobiles','para'],['Guarding Stars','netflix'],['Runner','hulu'],['Clashing Through the Snow','prime'],['Madden','prime'],['Elf','prime'],['The Man with the Bag','prime']].map(x=>[...x,'Movie']);
 const XT=[['Blade Runner 2099','prime'],['The Body','netflix'],['Dig','peacock'],['The Lord of the Rings: The Rings of Power','prime'],['The Hunting Wives','netflix'],['From','mgm'],['Nocturne','apple'],['Yellowjackets','para'],['The Gilded Age','max'],['The Altruists','netflix']].map(x=>[...x,'Series']);
-const GN=['Action','Comedy','Crime','Documentary','Drama','Family & Animation','Holiday','Horror','Reality & Game','Romance','Sci-Fi & Fantasy','Thriller'];
+const GN=['Action','Comedy','Crime','Documentary','Drama','Family & Animation','Holiday','Horror','Korean','Reality & Game','Romance','Sci-Fi & Fantasy','Talk & News','Thriller'];
 const A='Action',C='Comedy',CR='Crime',DO='Documentary',DR='Drama',F='Family & Animation',H='Holiday',HO='Horror',R='Reality & Game',RO='Romance',SF='Sci-Fi & Fantasy',T='Thriller';
 const G={
 'The Super Mario Galaxy Movie':[F],'In a Holidaze':[H,RO],'The Peanuts Movie':[F],'The Kitchen':[CR],'The Good Liar':[T],'Shrek':[F,C],'The Three Burials of Melquiades Estrada':[DR],'The Mosquito Bowl':[DR],'All for Christmas':[H,RO],'Steps':[F,C],
@@ -565,6 +565,8 @@ const MOT={
 'Horror':"<g class='f'><path d='M5 0v16a3 3 0 0 0 6 0V0zM29 0v9a3 3 0 0 0 6 0V0z'/></g><path d='M20 36l4-6 4 6 4-6 4 6'/>",
 'Reality & Game':"<rect x='4' y='4' width='16' height='16' rx='2'/><g class='f'><rect x='28' y='28' width='16' height='16' rx='2'/></g>",
 'Romance':"<g class='f'><path d='M14 21l-6.5-6.2a3.8 3.8 0 0 1 6.5-4.4 3.8 3.8 0 0 1 6.5 4.4zM36 43l-5-4.8a3 3 0 0 1 5-3.4 3 3 0 0 1 5 3.4z'/></g>",
+'Korean':"<circle cx='24' cy='24' r='10'/><path d='M14 24q5-6 10 0t10 0'/><path d='M8 8l5 3M8 40l5-3M40 8l-5 3M40 40l-5-3'/>",
+'Talk & News':"<rect x='17' y='6' width='14' height='22' rx='7'/><path d='M12 22q0 12 12 12t12-12M24 34v8M18 42h12'/>",
 'Thriller':"<circle cx='24' cy='24' r='4'/><circle cx='24' cy='24' r='11'/><circle cx='24' cy='24' r='18'/>"
 };
 const motSvg=(g,ink,op)=>`<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='${ink}' stroke-opacity='${op}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><style>.f{fill:${ink};fill-opacity:${op};stroke:none}</style>${MOT[g]}</svg>`;
@@ -595,7 +597,7 @@ addEventListener('pageshow',e=>{if(e.persisted)resync()});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jw=t=>'https://www.justwatch.com/us/search?q='+encodeURIComponent(t);
 const SUB=!/claude/i.test(location.hostname)&&location.protocol.startsWith('http');
-const IDS={},ON={};let LIVE=null;
+const IDS={},ON={},NW=new Set();let LIVE=null;
 // Title links: one URL per title (/title?id=…) so search engines see a single page; the service, rank and
 // genre ride after the #. Titles whose id isn't known yet keep the name form, which the server redirects.
 const page=(t,ty,k,r,g)=>{if(!SUB)return jw(t);const ctx=new URLSearchParams(Object.fromEntries(Object.entries({s:k,r:r||'',g:g||''}).filter(([,v])=>v!==''))).toString();
@@ -699,7 +701,9 @@ function render(){
  else{top=all.slice().sort((a,b)=>a.i-b.i||order.indexOf(a.k)-order.indexOf(b.k)||(a.kd==='tv')-(b.kd==='tv'));
   topT=sel.length===1?(sel[0]==='theaters'?'Top 10 in theaters':sel[0]==='peacock'?'Popular on Peacock':`Top 10 on ${S[sel[0]].n}`):'Top 10 across '+sel.map(k=>S[k].n).join(', ')}
  const rows=GN.map(g=>{const xs=all.filter(o=>gOf(o.t).includes(g));
-   xs.sort((a,b)=>(gOf(a.t)[0]!==g)-(gOf(b.t)[0]!==g)||a.i-b.i||order.indexOf(a.k)-order.indexOf(b.k));return[g,xs]})
+   // Reality: shows with new episodes out lead the row. Korean is a tag, not a primary genre, so rank alone orders it.
+   const fresh=g==='Reality & Game'?(o=>!NW.has(o.t)):()=>0,prim=g==='Korean'?()=>0:(o=>gOf(o.t)[0]!==g);
+   xs.sort((a,b)=>fresh(a)-fresh(b)||prim(a)-prim(b)||a.i-b.i||order.indexOf(a.k)-order.indexOf(b.k));return[g,xs]})
   .filter(([,xs])=>xs.length).sort((a,b)=>b[1].length-a[1].length);
  const thOn=st.on.size===order.length||(st.on.has('theaters')&&st.on.size>1);
  const thList=(D.theaters.movie||[]).filter(t=>!st.genre||gOf(t).includes(st.genre));
@@ -835,7 +839,9 @@ const LEX={
   'Sci-Fi & Fantasy':/\b(sci ?fi|science fiction|space|fantasy|magic\w*|dystopi\w*|future\w*|aliens?|mind ?bending|dragons?|time travel|robots?)\b/,
   'Crime':/\b(crime|detectives?|mafia|mob|murders?|cops?|police|gangsters?|true crime|cartel|criminals?)\b/,
   'Documentary':/\b(documentar\w*|docs?|true stor\w*|real life|real events|nonfiction|non fiction|docuseries)\b/,
-  'Reality & Game':/\b(reality|competitions?|dating shows?|game shows?|cooking|baking|contestants?)\b/
+  'Reality & Game':/\b(reality|competitions?|dating shows?|game shows?|cooking|baking|contestants?)\b/,
+  'Korean':/\b(korean|k ?dramas?|k ?reality|kdramas?)\b/,
+  'Talk & News':/\b(talk shows?|late night|late show|news|interviews?)\b/
  },
  award:/\b(awards?|oscars?|acclaimed|prestige|critically|critics|best picture|award winning)\b/,
  neg:/\b(no|not|nothing|without|isn ?t|don ?t want|avoid|skip|but not)\s+(\w+\s+){0,2}$/
@@ -991,7 +997,7 @@ enhance(document.getElementById('kind'));enhance(document.getElementById('genre'
 // ---- Live catalog: refreshed daily by /api/catalog (TMDB). Static lists above stay as the fallback. ----
 function applyCatalog(j){
  const seen=new Map();
- const take=x=>{G[x.t]=x.g&&x.g.length?x.g:(G[x.t]||[]);if(x.y)YEAR[x.t]=x.y;IDS[x.t]=x.id;ON[x.t]=x.on||[];
+ const take=x=>{G[x.t]=x.g&&x.g.length?x.g:(G[x.t]||[]);if(x.y)YEAR[x.t]=x.y;IDS[x.t]=x.id;if(x.nw)NW.add(x.t);ON[x.t]=x.on||[];
   if(x.poster||x.backdrop)ART.set(x.ty+'|'+x.t,Promise.resolve({id:x.id,title:x.t,poster:x.poster,backdrop:x.backdrop}));seen.set(x.id,x);return x.t};
  order.filter(k=>k!=='theaters').forEach(k=>{const L=j.services[k];if(!L)return;D[k]={movie:(L.movie||[]).map(take),tv:(L.tv||[]).map(take)}});
  if(j.theaters&&j.theaters.length)D.theaters={movie:j.theaters.map(x=>take({...x,on:['theaters']})),movieLabel:'Now playing'};

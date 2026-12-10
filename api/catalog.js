@@ -22,6 +22,25 @@ function item(x, ty) {
 
 // Skip obscure entries and anything without artwork or an English-friendly title.
 const keep = x => (x.poster_path || x.backdrop_path) && (x.vote_count || 0) >= 20 && !x.adult;
+// New and Korean titles often have few ratings yet; they only need artwork.
+const keepNew = x => (x.poster_path || x.backdrop_path) && !x.adult;
+const EXTRA_PAGES = 2;
+const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+
+// Extra lists per service: reality shows with an episode out in the last two weeks (or due this week),
+// and the most popular Korean movies and shows.
+function extraJobs(ty, provider, token, kind) {
+  return Array.from({ length: EXTRA_PAGES }, (_, n) => () => {
+    const q = new URLSearchParams({
+      watch_region: 'US', with_watch_providers: String(provider), with_watch_monetization_types: 'flatrate',
+      sort_by: 'popularity.desc', include_adult: 'false', language: 'en-US', page: String(n + 1),
+      ...(kind === 'reality'
+        ? { with_genres: '10764', without_genres: '10767,10763', 'air_date.gte': day(-14), 'air_date.lte': day(7) }
+        : { with_original_language: 'ko' }),
+    });
+    return page(`/discover/${ty}?${q}`, token);
+  });
+}
 
 const PAGES = 25; // 20 per page -> up to 500 titles per service and type
 
@@ -61,7 +80,9 @@ export default async function handler(req, res) {
     const { ids } = await providerIds(token);
     const keys = Object.keys(SERVICES);
 
-    const [lists, nowPlaying, trendM, trendT] = await Promise.all([
+    // Extra lists: [service, type, kind] -> pages.
+    const extraCombos = keys.flatMap(k => [[k, 'tv', 'reality'], [k, 'tv', 'korean'], [k, 'movie', 'korean']]);
+    const [lists, nowPlaying, trendM, trendT, extraPages] = await Promise.all([
       (async () => {
         const combos = keys.flatMap(k => ['movie', 'tv'].map(ty => [k, ty]));
         const jobs = combos.flatMap(([k, ty]) => discoverJobs(ty, ids[k], token));
@@ -76,7 +97,24 @@ export default async function handler(req, res) {
       tmdb('/movie/now_playing?region=US&language=en-US&page=1', token).catch(() => ({ results: [] })),
       tmdb('/trending/movie/week?language=en-US', token).catch(() => ({ results: [] })),
       tmdb('/trending/tv/week?language=en-US', token).catch(() => ({ results: [] })),
+      pool(extraCombos.flatMap(([k, ty, kind]) => extraJobs(ty, ids[k], token, kind)), 8),
     ]);
+
+    // Reality shows with new episodes are flagged (nw) and ranked first in the Reality row; extra
+    // reality and Korean titles that missed the main lists are added at the end of their service's list.
+    const fresh = new Set();
+    const extras = {};
+    extraCombos.forEach(([k, ty, kind], c) => {
+      const xs = extraPages.slice(c * EXTRA_PAGES, (c + 1) * EXTRA_PAGES).flatMap(p => (p && p.results) || []).filter(keepNew);
+      if (kind === 'reality') xs.forEach(x => fresh.add(`tv/${x.id}`));
+      (extras[`${k}|${ty}`] = extras[`${k}|${ty}`] || []).push(...xs);
+    });
+    for (const L of lists) {
+      const [k, ty, xs] = L;
+      const have = new Set(xs.map(x => x.id));
+      for (const x of extras[`${k}|${ty}`] || []) { const it = item(x, ty); if (!have.has(it.id)) { have.add(it.id); xs.push(it) } }
+      for (const x of xs) if (fresh.has(x.id) && x.g.includes('Reality & Game')) x.nw = 1;
+    }
 
     // Which tracked services carry each title, from the lists themselves.
     const onMap = new Map();
@@ -88,7 +126,7 @@ export default async function handler(req, res) {
     for (const [k, ty, xs] of lists) {
       services[k] = services[k] || { movie: [], tv: [] };
       // Backdrops are only shown for the first few in each list; drop the rest to keep the payload small.
-      services[k][ty] = xs.slice(0, 500).map((x, i) => ({ ...x, backdrop: i < 40 ? x.backdrop : null, on: onMap.get(x.id) || [k] }));
+      services[k][ty] = xs.slice(0, 600).map((x, i) => ({ ...x, backdrop: i < 40 ? x.backdrop : null, on: onMap.get(x.id) || [k] }));
     }
 
     const streamingIds = new Set(onMap.keys());

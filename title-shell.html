@@ -240,6 +240,7 @@ fetch('/api/tmdb?'+qs).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
  ov.innerHTML=d.overview?`<p>${esc(d.overview)}</p>`:'<p class="muted">No description yet.</p>';
  const facts=[];if(d.by&&d.by.length)facts.push([ty==='tv'?'Created by':'Directed by',d.by.join(', ')]);
  if(d.cast&&d.cast.length)facts.push(['Starring',d.cast.slice(0,3).map(c=>c.name).join(', ')]);
+ if(d.next&&d.next.date)facts.push(['Next episode',`S${d.next.s} E${d.next.e} · ${new Date(d.next.date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})}`]);
  document.getElementById('facts').innerHTML=facts.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
  if(d.cast&&d.cast.length){document.getElementById('castWrap').hidden=false;
   document.getElementById('cast').innerHTML=d.cast.map(c=>`<div class="person"><div class="ph">${c.photo?`<img src="${IMG}w185${c.photo}" alt="" loading="lazy">`:''}</div>${esc(c.name)}${c.role?`<small>${esc(c.role)}</small>`:''}</div>`).join('')}
