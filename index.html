@@ -221,7 +221,7 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 <style>
 .fx{position:relative;color:#fff;background:#0b0b0b;overflow:hidden}
 .nav{position:absolute;top:0;left:0;right:0;z-index:3;border-bottom:1px solid rgba(255,255,255,.14);padding:20px var(--gut)}
-.nav .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px) minmax(0,1fr);align-items:center;gap:16px}
+.nav .wrap{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,440px) minmax(max-content,1fr);align-items:center;gap:16px}
 .nsearch{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px 0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font:400 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .nsearch:hover{background:rgba(255,255,255,.14);color:#fff}
 .nsearch svg{width:18px;height:18px;flex:none}
@@ -234,7 +234,8 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .ncta:hover{color:#fff}
 .nright .ncta.running{background:transparent;color:#F2B705;padding:0}
 .ncta svg{width:18px;height:18px;flex:none}
-@media(max-width:860px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.brand span{display:none}.nsearch kbd{display:none}}
+@media(max-width:1024px){.nsearch kbd{display:none}}
+@media(max-width:860px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.brand span{display:none}}
 @media(max-width:520px){.ncta span{display:none}}
 dialog.md{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 48px));box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
 dialog.md::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
