@@ -41,6 +41,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
 .wt-pick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start;margin:8px 0 22px}
 .wt-pp{aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--c)}
 .wt-pp img{width:100%;height:100%;object-fit:cover;display:block}
+.wt-pp.wt-logos{display:grid;align-content:center;justify-items:center;gap:14px;padding:14px;background:rgba(255,255,255,.06)}.wt-pp.wt-logos img{width:56px;height:56px;object-fit:contain}
 .wt-pick strong{display:block;font:500 26px/1.1 "Hanken Grotesk",system-ui,sans-serif;margin:12px 0 6px}
 .wt-svc{display:inline-flex;align-items:center;gap:8px;background:rgba(10,10,10,.82);color:#fff;border-radius:999px;padding:5px 14px 5px 5px;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif}
 .wt-svc img,.wt-svc i{width:26px;height:26px;border-radius:50%;display:block;object-fit:cover;background:rgba(255,255,255,.9)}
@@ -69,8 +70,8 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
     }
     try { return JSON.parse(ls.get(POOL) || '[]') } catch (e) { return [] }
   }
-  const href = o => SUB
-    ? '/title?' + new URLSearchParams(Object.fromEntries(Object.entries({ t: o.t, ty: 'movie', s: o.k, y: o.y || '' }).filter(([, v]) => v)))
+  const href = o => o.href ? o.href : SUB
+    ? '/title?' + new URLSearchParams(Object.fromEntries(Object.entries({ t: o.t, ty: o.ty || 'movie', s: o.k, y: o.y || '' }).filter(([, v]) => v)))
     : 'https://www.justwatch.com/us/search?q=' + encodeURIComponent(o.t);
 
   function paintBtns() {
@@ -97,7 +98,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
 <div class="wt-act"><button class="wt-btn pri go" type="button" data-go>Start ${mins}-minute timer</button><button class="wt-btn" type="button" data-now>Just pick one now</button></div>`;
   }
   function running() {
-    body.innerHTML = `<h2 id="wtH">Timer running</h2><p>You have <b id="wtLeft">${fmt(end - Date.now())}</b> left to choose. When it's up, we'll pick a movie for you.</p>
+    body.innerHTML = `<h2 id="wtH">Timer running</h2><p>You have <b id="wtLeft">${fmt(end - Date.now())}</b> left to choose. When it's up, we'll pick something for you.</p>
 <div class="wt-act"><button class="wt-btn pri" type="button" data-close>Keep browsing</button><button class="wt-btn" type="button" data-now>Pick one now</button><button class="wt-btn" type="button" data-stop>Cancel timer</button></div>`;
   }
   function pick(early) {
@@ -106,13 +107,18 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
     if (!p.length) { body.innerHTML = `<h2 id="wtH">Time's up</h2><p>Head back to the charts and we'll pick something for you there.</p><div class="wt-act"><a class="wt-btn pri" href="/">Back to the charts</a></div>`; return }
     const o = p[Math.floor(Math.random() * p.length)];
     body.innerHTML = `<h2 id="wtH">${early ? 'Your pick' : "Time's up. You're watching:"}</h2>
-<div class="wt-pick"><div class="wt-pp" style="--c:${esc(o.c)}"></div><div><span class="wt-svc" style="--c:${esc(o.c)};--t:${esc(o.tc)}"><i></i>${esc(o.n)}</span><strong>${esc(o.t)}</strong><p style="margin:0">Movie${o.g ? ' · ' + esc(o.g) : ''}</p></div></div>
+<div class="wt-pick"><div class="wt-pp" style="--c:${esc(o.c)}"></div><div><span class="wt-svc" style="--c:${esc(o.c)};--t:${esc(o.tc)}"><i></i>${esc(o.n)}</span><strong>${esc(o.t)}</strong><p style="margin:0">${o.game ? esc(o.g) : (o.ty === 'tv' ? 'Show' : 'Movie') + (o.g ? ' · ' + esc(o.g) : '')}</p></div></div>
 <div class="wt-act"><a class="wt-btn pri" href="${href(o)}"${SUB ? '' : ' target="_blank" rel="noopener"'}>Watch on ${esc(o.n)}</a><button class="wt-btn" type="button" data-again>Pick again</button></div>`;
-    const q = new URLSearchParams({ title: o.t, type: 'movie' }); if (o.y) q.set('year', o.y);
+    if (o.game) { // a game: show both team logos where the poster would go
+      const box = body.querySelector('.wt-pp');
+      if (box && o.logos) { box.classList.add('wt-logos'); o.logos.forEach(src => { const i = new Image(); i.alt = ''; i.src = src; box.appendChild(i) }) }
+    } else {
+    const q = new URLSearchParams({ title: o.t, type: o.ty || 'movie' }); if (o.y) q.set('year', o.y);
     fetch('/api/tmdb?' + q).then(r => r.ok ? r.json() : null).then(d => {
       const box = body.querySelector('.wt-pp');
       if (d && d.poster && box) { const i = new Image(); i.alt = ''; i.src = IMG + 'w342' + d.poster; box.appendChild(i) }
     }).catch(() => {});
+    }
     (logos || (logos = fetch('/api/tmdb?providers=2').then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(j => {
       const i = body.querySelector('.wt-svc i');
       if (j && j[o.k] && i) { const im = new Image(); im.alt = ''; im.src = IMG + 'w92' + j[o.k]; i.replaceWith(im) }

@@ -954,11 +954,18 @@ document.querySelectorAll('dialog.md').forEach(d=>{d.addEventListener('click',e=
 
 
 // ---- Pick list for the shared browse timer (timer.js) ----
+// The timer's random pick follows the Type filter: movies, shows, both, or a game when Sports is on.
 window.WSWW_POOL=()=>{const sel=order.filter(k=>k!=='theaters'&&(st.on.size===order.length||st.on.has(k)));const out=[],seen=new Set();
- const add=(t,k)=>{if(seen.has(t))return;seen.add(t);out.push({t,k,n:S[k].n,c:S[k].c,tc:S[k].t,g:gOf(t).join(', '),y:YEAR[t]||''})};
- sel.forEach(k=>(D[k].movie||[]).forEach(t=>{if(!st.genre||gOf(t).includes(st.genre))add(t,k)}));
- AW.forEach(a=>{if(sel.includes(a.k)&&(!st.genre||gOf(a.t).includes(st.genre)))add(a.t,a.k)});
- if(!out.length)order.filter(k=>k!=='theaters').forEach(k=>(D[k].movie||[]).forEach(t=>add(t,k)));return out};
+ if(st.kind==='sports'){const every=st.on.size===order.length;
+  (SP.games||[]).filter(g=>!st.sport||SPORT_OF[g.lg]===st.sport).forEach(g=>{const o=g.on.find(x=>S[x.k]&&(every||st.on.has(x.k)));if(!o||g.live===false&&new Date(g.at)<Date.now()-3*36e5)return;
+   const d=new Date(g.at),when=g.live?'Live now':d.toLocaleDateString('en-US',{weekday:'short'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+   out.push({game:1,t:`${g.away.n} at ${g.home.n}`,k:o.k,n:S[o.k].n,c:S[o.k].c,tc:S[o.k].t,g:`${g.lg} · ${when}`,href:g.slug?'/game/'+encodeURIComponent(g.slug):'',logos:[g.away.logo,g.home.logo].filter(Boolean)})});
+  return out}
+ const kinds=st.kind==='tv'?['tv']:st.kind==='all'?['movie','tv']:['movie'];
+ const add=(t,k,ty)=>{if(seen.has(t))return;seen.add(t);out.push({t,k,ty,n:S[k].n,c:S[k].c,tc:S[k].t,g:gOf(t).join(', '),y:YEAR[t]||''})};
+ sel.forEach(k=>kinds.forEach(ty=>(D[k][ty]||[]).forEach(t=>{if(!st.genre||gOf(t).includes(st.genre))add(t,k,ty)})));
+ if(kinds.includes('movie'))AW.forEach(a=>{if(sel.includes(a.k)&&(!st.genre||gOf(a.t).includes(st.genre)))add(a.t,a.k,'movie')});
+ if(!out.length)order.filter(k=>k!=='theaters').forEach(k=>kinds.forEach(ty=>(D[k][ty]||[]).forEach(t=>add(t,k,ty))));return out};
 document.getElementById('out').addEventListener('click',e=>{if(e.target.closest('[data-only-theaters]')){st.on=new Set(['theaters']);refine()}});
 
 // ---- Custom dropdowns for Type and Genre (the hidden <select>s keep the state) ----
