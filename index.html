@@ -79,7 +79,7 @@ button,input{font:inherit;color:inherit}
 .trend{padding-top:clamp(28px,4vw,48px);padding-bottom:8px}
 .trend h2{font-size:24px;font-weight:500;margin-bottom:4px}
 .trend p{color:var(--dim);margin:0 0 14px;font-size:14px}
-.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,20vw,272px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:max(var(--gut),(100% - var(--max))/2);padding:0 max(var(--gut),(100% - var(--max))/2) 8px;scrollbar-width:none;-ms-overflow-style:none}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,20vw,272px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin-inline:auto;padding:0 var(--gut) 8px;scrollbar-width:none;-ms-overflow-style:none;--fade:linear-gradient(to right,transparent,#000 var(--gut),#000 calc(100% - var(--gut)),transparent);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .strip::-webkit-scrollbar{display:none}
 .bar-f .chip,.gsel select{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
 #out{transition:opacity .32s cubic-bezier(.4,0,.2,1);overflow-anchor:none}
