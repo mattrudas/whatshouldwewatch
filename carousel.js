@@ -1,4 +1,4 @@
-// Carousel scroll arrows: on hover, every horizontal strip (.strip, .mstrip) shows Previous/Next buttons
+// Carousel scroll arrows: on hover (always shown, dimmed, in the gutter on screens wider than the column), every horizontal strip (.strip, .mstrip) shows Previous/Next buttons
 // (a smaller pair on the streaming-service chip row, .pwrap .chips)
 // styled like the hero's arrows. Mouse and trackpad only; touch keeps plain swiping.
 (() => {
@@ -17,6 +17,12 @@
   .sx.sm .sxb svg{width:14px;height:14px}
   .sx.sm .sxb.p{left:4px}.sx.sm .sxb.n{right:4px}
   .sx:hover .sxb.on,.sxb.on:focus-visible{opacity:1;pointer-events:auto}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:1728px){
+  .sx:not(.sm) .sxb.on{opacity:.4;pointer-events:auto}
+  .sx:not(.sm):hover .sxb.on,.sx:not(.sm) .sxb.on:focus-visible{opacity:1}
+  .sx:not(.sm) .sxb.p{left:calc((100% - var(--max))/2 - var(--gut)/2 - 22px)}
+  .sx:not(.sm) .sxb.n{right:calc((100% - var(--max))/2 - var(--gut)/2 - 22px)}
 }
 @media (prefers-reduced-motion:reduce){.sxb{transition:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
