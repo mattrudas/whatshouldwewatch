@@ -178,6 +178,9 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .tile:hover{transform:translateY(-3px)}
 .tile .n{font:500 80px/0.85 "Hanken Grotesk",system-ui,sans-serif;opacity:.9}
 .tile .ti{font:500 21px/1.15 "Hanken Grotesk",system-ui,sans-serif;margin-top:10px}
+/* Posters already carry the title, so it's hidden once the artwork loads (still read out by screen readers).
+   If the artwork never arrives, the plain tile keeps its title. */
+.tile.has-art .ti{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tile .sv,.sr-i .svp{display:inline-flex;align-items:center;gap:6px}
 .tile .sv .svi,.sr-i .svp .svi,.gm .sv .svi{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none;margin:-3px 0 -3px -5px}
 .tile .sv svg.svi,.sr-i .svp svg.svi{width:16px;height:16px;border-radius:0;margin:-2px 0 -2px -2px}
