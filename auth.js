@@ -5,7 +5,7 @@
 (async () => {
   const btn = document.getElementById('openSign') || document.querySelector('.nsign');
   let cfg = null;
-  try { cfg = await fetch('/api/config').then(r => r.ok ? r.json() : null) } catch (e) {}
+  try { cfg = await fetch('/api/config?v=2', { cache: 'no-store' }).then(r => r.ok ? r.json() : null) } catch (e) {}
   if (!cfg || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return; // not set up yet: the dialog keeps saying "not live yet"
   let createClient;
   try { ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2')) } catch (e) { return }
