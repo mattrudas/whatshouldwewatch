@@ -73,7 +73,7 @@
     const { error } = to
       ? await a.sb.from('library').upsert({ user_id: s.user.id, title_id: id, status: to, title: (info.title || '').slice(0, 160), poster: info.poster || null, updated_at: now })
       : await a.sb.from('library').delete().eq('user_id', s.user.id).eq('title_id', id);
-    if (error) { prev ? rows.set(id, prev) : rows.delete(id); changed(); a.toast('Couldn’t save that. Please try again.'); return }
+    if (error) { prev ? rows.set(id, prev) : rows.delete(id); changed(); console.warn('Saving to library failed:', error); a.toast('Couldn’t save that. Please try again.', 'error'); return }
     a.toast(to ? SAVED[to] : prev === 'watchlist' ? 'Removed from your watchlist' : 'Removed from watched');
     // History for recommendations. Best effort: a failed log never undoes the save.
     a.sb.from('library_events').insert({ user_id: s.user.id, title_id: id, action: to || 'removed', prev_status: prev, source: src, path: location.pathname }).then(() => {}, () => {});
