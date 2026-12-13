@@ -76,8 +76,8 @@ The chart data lives in `index.html` (`D` for each service's lists, `X`, `XM` an
 
 `/this-week` (every service), `/this-week/<service>` (netflix, max, prime, disney, hulu, apple, para, peacock) and
 `/this-week/<service>/<monday>` (the last 8 weeks) list what's new, day by day, rendered on the server for search.
-Data comes from `/api/week-data` (see `api/_week.js` for what counts as new); a Monday cron at 13:07 UTC
-warms it, and the daily IndexNow ping picks up the pages from the sitemap.
+Data comes from `/api/week-page?data=1` (see `api/_week.js` for what counts as new). The daily IndexNow cron
+warms it and pings search engines with the pages from the sitemap.
 
 **Each Monday:** write a 2–3 sentence intro in your own words in `data/this-week.json`, keyed by that Monday's date
 and `all` or the service key. Weeks without one get a short generated intro.

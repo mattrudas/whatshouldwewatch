@@ -1,13 +1,13 @@
 // /this-week, /this-week/<service> and /this-week/<service>/<monday> -> what's new on the streaming services
 // this week, rendered on the server so search engines see every title.
-// Data: /api/week-data (cached at the edge). Intros: data/this-week.json, written by hand each Monday;
+// Data: /api/week-page?data=1 (cached at the edge). Intros: data/this-week.json, written by hand each Monday;
 // a week without one gets a short generated intro naming the biggest arrivals.
 // Filters, same pattern as the home and sports pages: streaming service pills. On the hub they filter in
 // place; on a service page they lead to that service's page (one service) or the hub (several).
 import { readFileSync } from 'node:fs';
 import { page, esc, json } from './_layout.js';
 import { BASE } from './_sports.js';
-import { NAMES, KEYS, thisMonday, archiveWeeks, range } from './_week.js';
+import { NAMES, KEYS, thisMonday, archiveWeeks, range, isMonday, getWeek } from './_week.js';
 import { SVC } from './_sports.js';
 
 const IMG = 'https://image.tmdb.org/t/p/';
@@ -23,8 +23,24 @@ const redirect = (res, to) => { res.statusCode = 308; res.setHeader('Location', 
 const pill = (k, L) => `<span class="sv">${L[k] ? `<img src="${IMG}w92${esc(L[k])}" alt="">` : ''}${esc(NAMES[k])}</span>`;
 const tile = (x, k, L) => `<a class="mt" href="/title?id=${esc(x.id)}" data-on="${esc(x.on.join(','))}"><div class="ph">${x.poster ? `<img class="pst" src="${IMG}w342${esc(x.poster)}" alt="" loading="lazy">` : ''}${pill(k, L)}</div><b>${esc(x.t)}</b><small>${esc(label(x))}</small></a>`;
 
+// ?data=1 -> the week's data as JSON (one function for both, to stay inside Vercel's free-plan function limit).
+// No w = the current week. Cached at the edge: 6 hours for the current week (TMDB fills in late additions),
+// 7 days for past weeks. The daily IndexNow cron warms the current week.
+async function weekData(req, res, u) {
+  const token = process.env.TMDB_TOKEN;
+  if (!token) { res.status(500).json({ error: 'TMDB_TOKEN is not set' }); return }
+  const cur = thisMonday(), w = u.searchParams.get('w') || cur;
+  if (!isMonday(w) || (w !== cur && !archiveWeeks().includes(w))) { res.status(404).json({ error: 'Unknown week' }); return }
+  try {
+    const d = await getWeek(w, token);
+    res.setHeader('Cache-Control', w === cur ? 'public, s-maxage=21600, stale-while-revalidate=21600' : 'public, s-maxage=604800, stale-while-revalidate=604800');
+    res.status(200).json(d);
+  } catch (e) { res.setHeader('Cache-Control', 'no-store'); res.status(502).json({ error: 'Week lookup failed' }) }
+}
+
 export default async function handler(req, res) {
   const u = new URL(req.url, BASE);
+  if (u.searchParams.has('data')) return weekData(req, res, u);
   const svc = (u.searchParams.get('service') || '').toLowerCase();
   const w = u.searchParams.get('w') || '';
   if (svc && !NAMES[svc]) return redirect(res, '/this-week');
@@ -34,7 +50,7 @@ export default async function handler(req, res) {
   const mon = w || cur;
 
   let data = null;
-  try { const r = await fetch(`${BASE}/api/week-data${w ? `?w=${w}` : ''}`); if (r.ok) data = await r.json() } catch (e) { /* empty state */ }
+  try { const r = await fetch(`${BASE}/api/week-page?data=1${w ? `&w=${w}` : ''}`); if (r.ok) data = await r.json() } catch (e) { /* empty state */ }
   const L = (data && data.logos) || {};
   const items = ((data && data.items) || []).filter(x => !svc || x.on.includes(svc));
   const first = x => svc || x.on[0];
