@@ -188,8 +188,10 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .tile .sv svg.svi,.sr-i .svp svg.svi{width:16px;height:16px;border-radius:0;margin:-2px 0 -2px -2px}
 .tile .sv{font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;margin-top:12px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);width:fit-content}
 .tile.light .sv{background:rgba(0,0,0,.12)}
-/* Service pill sits in the top-right corner, level with the rank number. */
-.tile .sv{position:absolute;top:18px;right:18px;margin:0;z-index:1}
+/* Service pill top-left, rank number bottom-left, leaving the top-right corner for the ⋯ menu. */
+.tile{justify-content:flex-end}
+.tile .n{order:2;margin-top:8px}
+.tile .sv{position:absolute;top:18px;left:18px;margin:0;z-index:1}
 .tile .ty{font-size:12px;opacity:.85;margin-top:4px}
 .gm{scroll-snap-align:start;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:18px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-decoration:none;position:relative;overflow:hidden;transition:transform .15s}
 .gm:hover{transform:translateY(-3px);border-color:var(--dim)}
