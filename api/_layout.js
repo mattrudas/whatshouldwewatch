@@ -21,11 +21,11 @@ export const svcPill = (o, L) => {
 
 export function card(g, L) {
   const o = g.on[0], s = SVC[o.k], more = g.on.length - 1;
-  return `<a class="gm${s.t !== '#fff' ? ' light' : ''}" style="--c:${s.c};--t:${s.t}" href="/game/${esc(g.slug)}">
+  return `<a class="gm${s.t !== '#fff' ? ' light' : ''}" style="--c:${s.c};--t:${s.t}" href="/game/${esc(g.slug)}" data-on="${esc(JSON.stringify(g.on.map(x => ({ k: x.k, via: x.via || '' }))))}">
   <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live ? '<span class="gm-live">Live</span>' : timeEl(g.at)}</div>
   <div class="gm-teams">${[g.away, g.home].map(t => `<div class="gm-t">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : '<i></i>'}<b>${esc(t.n)}</b>${g.live && t.score ? `<span>${esc(t.score)}</span>` : ''}</div>`).join('')}</div>
   ${g.live && g.st ? `<div class="gm-st">${esc(g.st)}</div>` : ''}
-  <div>${svcPill(o, L).replace('</span>', more ? ` +${more}</span>` : '</span>')}</div></a>`;
+  <div class="gm-sv">${svcPill(o, L).replace('</span>', more ? ` +${more}</span>` : '</span>')}</div></a>`;
 }
 
 export const sportTabs = cur => `<nav class="tabs" aria-label="Sports"><a class="chip" aria-current="${!cur ? 'page' : 'false'}" href="/sports">All sports</a>${Object.entries(SPORTS).map(([k, n]) => `<a class="chip" aria-current="${cur === k ? 'page' : 'false'}" href="/sports/${k}">${n}</a>`).join('')}</nav>`;
@@ -79,6 +79,13 @@ main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
 .day h2{font-size:clamp(22px,2vw,28px);letter-spacing:-.01em;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px}
 .empty{color:var(--dim);margin-top:32px}
+[hidden]{display:none!important}
+.svcf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+button.chip{background:none;gap:8px;cursor:pointer;transition:opacity .15s}
+.chip[aria-pressed=true]{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
+.chip[aria-pressed=true]:hover{filter:brightness(1.06)}
+.chip .lg{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;margin-left:-10px}
+.chip .x{width:14px;height:14px;flex:none;margin-right:-4px;opacity:.85}.chip:hover .x{opacity:1}
 .gm{background:var(--c);color:var(--t);border-radius:16px;padding:18px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-decoration:none;overflow:hidden;transition:transform .15s}
 .gm:hover{transform:translateY(-3px)}
 .gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
