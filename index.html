@@ -468,7 +468,7 @@ header h2{font-size:24px;font-weight:500}
 .gchip[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
 .gchip span{opacity:.6;margin-left:5px}
 /* Phones: Type, Genre and Sport read as plain text with a dropdown, lined up on the left. */
-@media(max-width:760px){.bar-f{column-gap:24px;row-gap:12px}.gsel{margin-left:0;gap:6px}.dd-btn{background:none;border:0;border-radius:0;min-width:0;height:44px;padding:0 22px 0 0;font-weight:600}.dd-btn:hover{border-color:transparent;color:var(--ink)}.gsel.on .dd-btn{background:none;color:var(--ink)}.gbox>svg.chev,.gsel.on .gbox>svg.chev{right:0;color:var(--ink)}.dd-menu{right:auto;left:0;transform-origin:top left}}
+@media(max-width:760px){.bar-f{column-gap:24px;row-gap:12px}.gsel{margin-left:0;gap:6px}.dd-btn{background:none;border:0;border-radius:0;min-width:0;height:44px;padding:0 22px 0 0;font-weight:600}.dd-btn:hover{border-color:transparent;color:var(--ink)}.gsel.on .dd-btn{background:none;color:var(--ink)}.gbox>svg.chev,.gsel.on .gbox>svg.chev{right:0;color:var(--ink)}.gbox.open .dd-menu{right:auto;left:0;transform-origin:top left}}
 </style>
 <div id="lvHead"></div>
 <header class="band">
@@ -1042,9 +1042,8 @@ function addTitles(raw){if(!SUB||raw.length<2||likeTarget(raw))return;const tok=
   const exact=ms.filter(m=>m.exact&&(m.on.length||m.rent)).slice(0,2),empty=!!sres.querySelector('.snone');
   const show=exact.length?exact:empty?ms.filter(m=>m.on.length||m.rent).slice(0,3):[];if(!show.length)return;
   show.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
-  const names=new Set(show.map(r=>norm(r.t)));
-  // An exact title match means the words were a name, not a request: drop the genre reading and duplicates.
-  if(exact.length){sres.querySelectorAll('.sint').forEach(n=>n.remove());sres.querySelectorAll('.sr-i:not(.sr-g)').forEach(a=>{const b=a.querySelector('b');if(b&&names.has(norm(b.textContent)))a.remove()})}
+  // An exact title match means the words were a name, not a request: drop the genre reading and its guesses.
+  if(exact.length){sres.querySelectorAll('.sint').forEach(n=>n.remove());sres.querySelectorAll('.sr-i:not(.sr-g)').forEach(a=>a.remove())}
   sres.querySelectorAll('.snone').forEach(n=>n.remove());
   const box=document.createElement('div');box.className='stitles';
   box.innerHTML=show.map(r=>srItem({t:r.t,ty:r.ty,k:r.on[0]||'rent',why:[r.y,r.on.length>1?'Also on '+r.on.slice(1).map(x=>S[x].n).join(', '):''].filter(Boolean).join(' · ')})).join('');
