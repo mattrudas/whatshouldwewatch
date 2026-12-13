@@ -173,7 +173,7 @@ async function load(){const A=window.WSAuth;if(!A)return;const s=A.session,uid=s
  const {data,error}=await A.sb.from('library').select('title_id,status,title,poster,updated_at').eq('user_id',uid).order('updated_at',{ascending:false});
  if(error){sub.textContent='Your watchlist didn’t load. Try again in a minute.';return}
  const wl=data.filter(x=>x.status==='watchlist'),seen=data.filter(x=>x.status!=='watchlist');
- sub.textContent=data.length?(wl.length+' to watch'+(seen.length?' · '+seen.length+' rated':'')):'Nothing here yet. Tap “Add to watchlist” on any movie or show to save it here.';
+ sub.textContent=data.length?(wl.length+' to watch'+(seen.length?' · '+seen.length+' rated':'')):'Nothing here yet. Use “Add to watchlist” on any movie or show to save it here.';
  box.innerHTML=sec('Want to watch',wl)+sec('You’ve watched',seen)}
 if(window.WSAuth)load();addEventListener('wsauth',load);addEventListener('wslib',()=>{if(shown!==null&&shown!=='')setTimeout(()=>{shown=null;load()},600)});
 setTimeout(()=>{if(!window.WSAuth)sub.textContent='Sign-in isn’t live yet. Check back soon.'},6000)})();
