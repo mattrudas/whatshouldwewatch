@@ -38,7 +38,8 @@ export function genresOf(x) {
   }
   const top = out.slice(0, 3);
   // Korean titles get a Korean tag on top of their genres, for the Korean row and list.
-  if (x.original_language === 'ko') top.push('Korean');
+  // Kids' and animated titles (Super Wings, Pororo) stay out: the row is for K-dramas, films and reality.
+  if (x.original_language === 'ko' && !ids.some(id => id === 16 || id === 10751 || id === 10762)) top.push('Korean');
   return top;
 }
 
