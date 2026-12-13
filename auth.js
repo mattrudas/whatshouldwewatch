@@ -42,7 +42,6 @@
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
       if (error) note.textContent = 'Couldn’t reach Google. Please try again.';
     });
-    dlg.querySelectorAll('[data-p="apple"],[data-p="email"]').forEach(b => b.addEventListener('click', () => { note.textContent = 'Coming soon. Google works today.' }));
     acct.querySelector('[data-signout]').addEventListener('click', async () => { await sb.auth.signOut(); dlg.close() });
     acct.querySelector('[data-svc-edit]').addEventListener('click', () => askServices(savedList));
     dlg.addEventListener('close', paint);
