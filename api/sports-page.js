@@ -110,7 +110,7 @@ function drawSp(){const a=picked();btn.textContent=!a.length?'All':a.length===1?
  if(!menu.firstChild)menu.innerHTML=['',...SK].map(k=>'<li role="none"><button type="button" role="option" data-v="'+k+'" tabindex="-1">'+(k?e(SP[k]):'All')+CHECK+'</button></li>').join('');
  items().forEach(b=>b.setAttribute('aria-selected',b.dataset.v?sel.has(b.dataset.v):!a.length))}
 const fit=()=>{menu.style.left='';menu.style.right='';const pad=12,m=menu.getBoundingClientRect(),bx=box.getBoundingClientRect();
- if(m.left<pad){menu.style.right='auto';menu.style.left=(pad-bx.left)+'px'}else if(m.right>innerWidth-pad){menu.style.right=(bx.right-(innerWidth-pad))+'px'}};
+ if(m.left<pad){menu.style.right='auto';menu.style.left=(pad-bx.left)+'px'}else if(m.right>innerWidth-pad){menu.style.left='auto';menu.style.right=(bx.right-(innerWidth-pad))+'px'}};
 const open=()=>{drawSp();box.classList.add('open');btn.setAttribute('aria-expanded','true');fit();const c=items().find(b=>b.getAttribute('aria-selected')==='true')||items()[0];c&&c.focus({preventScroll:true})};
 const close=f=>{box.classList.remove('open');btn.setAttribute('aria-expanded','false');if(f)btn.focus()};
 btn.addEventListener('click',()=>box.classList.contains('open')?close():open());

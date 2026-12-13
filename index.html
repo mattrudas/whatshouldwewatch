@@ -424,7 +424,7 @@ header h2{font-size:24px;font-weight:500}
 .seg2 button{border:0;background:none;height:36px;padding:0 14px;border-radius:999px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--dim);cursor:pointer}
 .seg2 button:hover{color:var(--ink)}
 .seg2 button[aria-pressed=true]{background:var(--ink);color:var(--inv)}
-@media(max-width:760px){.bar-f{flex-wrap:wrap}.pwrap{flex-basis:100%}.gsel{margin-left:auto}}
+@media(max-width:760px){.bar-f{flex-wrap:wrap}.pwrap{flex-basis:100%}}
 .gsel{display:flex;align-items:center;gap:10px;flex:none}
 .gl2{font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--dim)}
 .gbox{position:relative;display:block}
@@ -455,6 +455,8 @@ header h2{font-size:24px;font-weight:500}
 .gchip{border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer;font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif}
 .gchip[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
 .gchip span{opacity:.6;margin-left:5px}
+/* Phones: Type, Genre and Sport read as plain text with a dropdown, lined up on the left. */
+@media(max-width:760px){.bar-f{column-gap:24px;row-gap:4px}.gsel{margin-left:0;gap:6px}.dd-btn{background:none;border:0;border-radius:0;min-width:0;height:44px;padding:0 22px 0 0;font-weight:600}.dd-btn:hover{border-color:transparent;color:var(--ink)}.gsel.on .dd-btn{background:none;color:var(--ink)}.gbox>svg.chev,.gsel.on .gbox>svg.chev{right:0;color:var(--ink)}.dd-menu{right:auto;left:0;transform-origin:top left}}
 </style>
 <div id="lvHead"></div>
 <header class="band">
@@ -1114,7 +1116,7 @@ function enhance(sel){const box=sel.closest('.gbox'),lab=box.parentElement.query
  // Keep the menu on screen: it hangs from the button's right edge, which on phones pushes it off the left side.
  const fit=()=>{menu.style.left='';menu.style.right='';const pad=12,m=menu.getBoundingClientRect(),bx=box.getBoundingClientRect();
   if(m.left<pad){menu.style.right='auto';menu.style.left=(pad-bx.left)+'px'}
-  else if(m.right>innerWidth-pad){menu.style.right=(bx.right-(innerWidth-pad))+'px'}};
+  else if(m.right>innerWidth-pad){menu.style.left='auto';menu.style.right=(bx.right-(innerWidth-pad))+'px'}};
  const close=(focus)=>{box.classList.remove('open');btn.setAttribute('aria-expanded','false');if(focus)btn.focus()};
  const pick=v=>{close(true);if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change'))}};
  btn.addEventListener('click',()=>box.classList.contains('open')?close():open());
