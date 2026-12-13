@@ -60,10 +60,13 @@ button,input{font:inherit;color:inherit}
 <section class="fx" aria-label="New on each service" aria-roledescription="carousel">
   <nav class="nav">
     <div class="wrap">
+      <div class="nleft">
       <a class="brand" href="/" aria-label="Whatshouldwewatch.tv home">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".45" stop-color="#AEB3BB"/><stop offset=".7" stop-color="#E6E8EB"/><stop offset="1" stop-color="#9EA3AB"/></linearGradient><clipPath id="mkC"><rect width="40" height="40" rx="8"/></clipPath></defs><g clip-path="url(#mkC)"><rect width="40" height="40" fill="rgba(0,0,0,.6)"/><g fill="url(#mkG)" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="22" text-anchor="middle"><text x="10.5" y="18">W</text><text x="30" y="18">S</text><text x="10.5" y="39">W</text><text x="30" y="39">W</text></g></g><rect x=".5" y=".5" width="39" height="39" rx="7.5" fill="none" stroke="rgba(255,255,255,.14)"/></svg>
       </a>
-      <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Describe what you want to watch…</span><kbd>/</kbd></button>
+      <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
+      </div>
+      <div class="ntabs" role="group" aria-label="Browse by type"><button type="button" data-k="movie" aria-pressed="false">Movies</button><button type="button" data-k="tv" aria-pressed="false">TV</button><button type="button" data-k="sports" aria-pressed="false">Sports</button></div>
       <div class="nright"><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Set a time limit</span></button><a class="nsign" href="#signin" id="openSign" aria-haspopup="dialog">Sign in</a></div>
     </div>
   </nav>
@@ -223,13 +226,20 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 <style>
 .fx{position:relative;color:#fff;background:#0b0b0b;overflow:hidden}
 .nav{position:absolute;top:0;left:0;right:0;z-index:3;border-bottom:1px solid rgba(255,255,255,.14);padding:20px var(--gut)}
-/* Brand and right-side buttons never shrink below their content; the search bar gives way instead (min 180px). */
-.nav .wrap{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(180px,440px) minmax(max-content,1fr);align-items:center;gap:16px}
-.nsearch{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px 0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font:400 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.nsearch:hover{background:rgba(255,255,255,.14);color:#fff}
+/* Home page header: brand and a quiet search on the left, Movies / TV / Sports centred, buttons on the right.
+   The two outer columns share the leftover space equally so the tabs stay centred on the page. */
+.nav .wrap{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:16px}
+.nleft{display:flex;align-items:center;gap:24px}
+.nsearch{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:rgba(255,255,255,.65);font:400 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.nsearch:hover{color:#fff}
 .nsearch svg{width:18px;height:18px;flex:none}
-.nsearch span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nsearch kbd{font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 7px;color:rgba(255,255,255,.7)}
+.ntabs{display:flex;align-items:center;justify-content:center;gap:32px}
+.ntabs button{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:rgba(255,255,255,.65);font:500 16px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:color .2s}
+.ntabs button:hover{color:#fff}
+.ntabs button[aria-pressed=true]{color:#fff}
+.ntabs button[aria-pressed=true]::after{content:'';position:absolute;left:0;right:0;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%)}
+/* The Type dropdown is replaced by the header tabs; its hidden select still holds the state. */
+.gkind{display:none!important}
 .nright{display:flex;justify-content:flex-end;align-items:center;gap:20px}
 .nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 .nsign.in{background:none;color:#fff;padding:0 12px}.nsign.in:hover{filter:none;background:rgba(255,255,255,.08)}.nsign .nsi{color:rgba(255,255,255,.6);white-space:pre}@media(max-width:600px){.nsign .nsi{display:none}}.nsign .nchev{width:14px;height:14px;flex:none;margin-left:6px;opacity:.7;transition:transform .2s cubic-bezier(.16,1,.3,1)}.nsign[aria-expanded=true] .nchev{transform:rotate(180deg)}
@@ -238,10 +248,11 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .ncta:hover{color:#fff}
 .nright .ncta.running{background:transparent;color:#F2B705;padding:0}
 .ncta svg{width:18px;height:18px;flex:none}
-@media(max-width:1024px){.nsearch kbd{display:none}}
-@media(max-width:860px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.brand span{display:none}}
-/* Phones: search collapses to a round icon button. */
-@media(max-width:600px){.nsearch{width:44px;height:44px;padding:0;justify-content:center;justify-self:start}.nsearch span,.nsearch kbd{display:none}}
+@media(max-width:860px){.brand span{display:none}.nsearch span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.nleft{gap:16px}}
+/* Narrow screens: the tabs drop to their own centred row under the brand and buttons. */
+@media(max-width:720px){.nav .wrap{grid-template-columns:auto auto;grid-template-areas:"l r" "t t";row-gap:4px}.nleft{grid-area:l}.nright{grid-area:r}.ntabs{grid-area:t;gap:28px}}
+/* Phones: search is a round icon button. */
+@media(max-width:600px){.nsearch{width:44px;height:44px;justify-content:center;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:rgba(255,255,255,.85)}.nsearch:hover{background:rgba(255,255,255,.14)}.nleft{gap:12px}}
 /* Phones: the time-limit button matches the round search button. */
 @media(max-width:600px){.nright .ncta,.nright .ncta.running{width:44px;height:44px;padding:0;justify-content:center;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08)}.nright .ncta:hover{background:rgba(255,255,255,.14)}.nright .ncta span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.nright{gap:12px}}
 @media(max-width:520px){.ncta span{display:none}}
@@ -474,7 +485,7 @@ header h2{font-size:24px;font-weight:500}
   <div class="wrap">
     <div class="bar-f">
       <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
-      <div class="gsel"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option><option value="sports">Sports</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="gsel gkind"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option><option value="sports">Sports</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
       <div class="gsel"><span class="gl2" id="genreL">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
       <div class="gsel" id="sportG" style="display:none"><span class="gl2" id="sportL">Sport:</span><span class="gbox"><select id="sport"><option value="">All</option><option>Football</option><option>Basketball</option><option>Hockey</option><option>Baseball</option><option>Soccer</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
     </div>
@@ -1162,7 +1173,11 @@ function enhance(sel){const box=sel.closest('.gbox'),lab=box.parentElement.query
  d.sync=()=>{const o=sel.options[sel.selectedIndex];btn.textContent=o?o.text:''};d.sync();return d}
 document.addEventListener('click',e=>{if(!e.target.closest('.gbox'))closeDDs()});
 addEventListener('scroll',()=>closeDDs(),{passive:true});
-window.__ddSync=()=>DDS.forEach(d=>d.sync());
+// Header tabs (Movies / TV / Sports) drive the hidden Type select. Clicking the active tab goes back to All.
+const KT=[...document.querySelectorAll('.ntabs [data-k]')];
+const syncTabs=()=>{const v=document.getElementById('kind').value;KT.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===v)))};
+KT.forEach(b=>b.addEventListener('click',()=>{const kd=document.getElementById('kind');kd.value=kd.value===b.dataset.k?'all':b.dataset.k;kd.dispatchEvent(new Event('change'))}));
+window.__ddSync=()=>{DDS.forEach(d=>d.sync());syncTabs()};syncTabs();
 
 document.getElementById('kind').addEventListener('change',e=>{st.kind=e.target.value;
  // Shows and sports have no theaters: if In theaters was the only pick, fall back to every service.
