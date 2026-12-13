@@ -80,7 +80,7 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .dd-menu button svg{width:16px;height:16px;flex:none;opacity:0}
 .dd-menu button[aria-selected=true] svg{opacity:1}
 #sched{transition:opacity .2s}#sched.ld{opacity:.45}
-@media(max-width:760px){.bar-f{flex-wrap:wrap}.pwrap{flex-basis:100%}.gsel{margin-left:auto}}
+@media(max-width:760px){.bar-f{flex-wrap:wrap}.pwrap{flex-basis:100%}}
 .gm{background:var(--c);color:var(--t);border-radius:16px;padding:18px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-decoration:none;overflow:hidden;transition:transform .15s}
 .gm:hover{transform:translateY(-3px)}
 .gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
@@ -146,6 +146,8 @@ footer p{margin:0}
 .wk-links a{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--dim);text-decoration:none;font-size:14px}
 .wk-links a:hover{color:var(--ink);border-color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Phones: Type, Genre and Sport read as plain text with a dropdown, lined up on the left. */
+@media(max-width:760px){.bar-f{column-gap:24px;row-gap:4px}.gsel{margin-left:0;gap:6px}.dd-btn{background:none;border:0;border-radius:0;min-width:0;height:44px;padding:0 22px 0 0;font-weight:600}.dd-btn:hover{border-color:transparent;color:var(--ink)}.gsel.on .dd-btn{background:none;color:var(--ink)}.gbox>svg.chev,.gsel.on .gbox>svg.chev{right:0;color:var(--ink)}.dd-menu{right:auto;left:0;transform-origin:top left}}
 </style>
 </head>
 <body>

@@ -61,7 +61,7 @@ Some titles share a name with older ones ("From", "Dig", "Sunshine"). The page s
 
 ## Updating the charts
 
-The chart data lives in `index.html` (`D` for each service's lists, `X`, `XM` and `XT` for the cross-service top 10s, `FEAT` for the featured slides, and `G` for genres). Ask Claude to refresh it, or edit the lists by hand.
+The chart data lives in `index.html` (`D` for each service's lists, `X`, `XM` and `XT` for the cross-service top 10s, `FEAT` for the featured slides (each slide's `w` is the short "when" line phones show in place of the blurb, like `Out Dec 10` or `New episodes Tuesdays`), and `G` for genres). Ask Claude to refresh it, or edit the lists by hand.
 
 ## TMDB terms
 
