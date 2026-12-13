@@ -42,14 +42,18 @@
   const tst = document.createElement('style');
   tst.textContent = `.wtoast{position:fixed;left:50%;bottom:28px;z-index:70;display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border-radius:999px;background:#262626;border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 50px rgba(0,0,0,.45);color:#f5f5f5;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;white-space:nowrap;opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .3s ease,transform .4s cubic-bezier(.16,1,.3,1)}
 .wtoast.on{opacity:1;transform:translate(-50%,0)}
+.wtoast.err svg{color:#fff;background:#E5484D}
 .wtoast[popover]{inset:auto;left:50%;bottom:28px;margin:0;overflow:visible}
 .wtoast svg{width:18px;height:18px;flex:none;padding:3px;border-radius:50%;color:#15171A;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%)}
 @media(prefers-reduced-motion:reduce){.wtoast{transition:opacity .2s;transform:translate(-50%,0)}}`;
   document.head.appendChild(tst); document.body.appendChild(toast);
   let toastT = 0;
   const top = !!toast.showPopover; if (top) toast.setAttribute('popover', 'manual');
-  const showToast = text => {
+  const ICON_OK = toast.querySelector('svg').outerHTML;
+  const ICON_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg>';
+  const showToast = (text, kind) => {
     clearTimeout(toastT); toast.querySelector('span').textContent = text;
+    toast.classList.toggle('err', kind === 'error'); toast.querySelector('svg').outerHTML = kind === 'error' ? ICON_ERR : ICON_OK;
     if (top) { try { toast.hidePopover() } catch (e) {} toast.showPopover() } // re-show so it sits above anything opened since
     requestAnimationFrame(() => toast.classList.add('on'));
     toastT = setTimeout(() => { toast.classList.remove('on'); if (top) setTimeout(() => { if (!toast.classList.contains('on')) try { toast.hidePopover() } catch (e) {} }, 400) }, 2600);
@@ -103,6 +107,10 @@ dialog.wsp[open]{animation:wspIn .44s cubic-bezier(.16,1,.3,1)}dialog.wsp[open]:
 .acm .who{padding:10px 12px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
 .acm .who b{display:block;font-weight:500}.acm .who small{display:block;margin-top:4px;color:#a3a3a3;font-size:13px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
 .acm button,.acm a{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;padding:11px 12px;border-radius:10px;cursor:pointer;box-sizing:border-box}
+.acm [data-edit],.acm a[href="/#edit-services"]{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.acl{display:flex;align-items:center;flex:none}.acl:empty{display:none}
+.acl img,.acl i{width:22px;height:22px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #262626;margin-left:-6px;flex:none}.acl img:first-child{margin-left:0}
+.acl i{display:grid;place-items:center;background:#3a3a3a;color:#a3a3a3;font:500 10px/1 "Hanken Grotesk",system-ui,sans-serif;font-style:normal}
 .acm button:hover,.acm a:hover,.acm button:focus-visible,.acm a:focus-visible{background:rgba(255,255,255,.07);outline:none}
 @media(prefers-reduced-motion:reduce){.acm{transition:none}}`;
   document.head.appendChild(st);
@@ -112,15 +120,33 @@ dialog.wsp[open]{animation:wspIn .44s cubic-bezier(.16,1,.3,1)}dialog.wsp[open]:
   const closeMenu = f => { acm.classList.remove('open'); btn && btn.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!acm.classList.contains('open')) acm.hidden = true }, 280); if (f && btn) btn.focus() };
   const openMenu = () => {
     const u = session.user, m = u.user_metadata || {};
-    acm.innerHTML = '<div class="who"><b></b><small></small></div>' + (home ? '<button type="button" role="menuitem" data-edit>Edit services</button>' : '<a role="menuitem" href="/#edit-services">Edit services</a>') + '<a role="menuitem" href="/watchlist">Your watchlist</a><button type="button" role="menuitem" data-out>Sign out</button>';
+    acm.innerHTML = '<div class="who"><b></b><small></small></div>' + (home ? '<button type="button" role="menuitem" data-edit><span>Update services</span><span class="acl"></span></button>' : '<a role="menuitem" href="/#edit-services"><span>Update services</span><span class="acl"></span></a>') + '<a role="menuitem" href="/watchlist">Your watchlist</a><button type="button" role="menuitem" data-out>Sign out</button>';
     acm.querySelector('b').textContent = m.full_name || m.name || 'Signed in';
     acm.querySelector('small').textContent = u.email || '';
+    drawLogos();
     const r = btn.getBoundingClientRect();
     acm.style.top = (r.bottom + 8) + 'px'; acm.style.right = Math.max(12, innerWidth - r.right) + 'px';
     acm.hidden = false; requestAnimationFrame(() => acm.classList.add('open'));
     btn.setAttribute('aria-expanded', 'true');
     const first = acm.querySelector('[role=menuitem]'); first && first.focus({ preventScroll: true });
   };
+  // The user's services as a small stack of logos next to "Update services" (up to 3, then +N).
+  let myServices = null, svcLogos = null;
+  const loadServices = async () => {
+    if (!session) return;
+    const [p, l] = await Promise.all([
+      myServices ? null : sb.from('profiles').select('services').eq('id', session.user.id).maybeSingle().then(r => r.data, () => null),
+      svcLogos ? null : fetch('/api/tmdb?providers=2').then(r => r.ok ? r.json() : null, () => null),
+    ]);
+    if (p) myServices = Array.isArray(p.services) ? p.services : [];
+    if (l) svcLogos = l;
+  };
+  function drawLogos() {
+    const el = acm.querySelector('.acl'); if (!el) return;
+    const list = (home && savedList.length ? savedList : myServices || []).filter(k => svcLogos && svcLogos[k]);
+    el.innerHTML = list.slice(0, 3).map(k => `<img src="https://image.tmdb.org/t/p/w92${svcLogos[k]}" alt="">`).join('') + (list.length > 3 ? `<i>+${list.length - 3}</i>` : '');
+    if (!myServices || !svcLogos) loadServices().then(() => { if (acm.classList.contains('open')) { const e2 = acm.querySelector('.acl'); if (e2 && !e2.innerHTML) drawLogos() } });
+  }
   if (btn) {
     btn.setAttribute('aria-haspopup', 'menu');
     // Capture phase, so the home page's "open the sign-in dialog" handler doesn't run while signed in.
@@ -193,8 +219,8 @@ dialog.wsp[open]{animation:wspIn .44s cubic-bezier(.16,1,.3,1)}dialog.wsp[open]:
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const { error } = await sb.from('profiles').upsert({ id: session.user.id, services: list, updated_at: new Date().toISOString() });
-      if (!error) { saved = v; savedList = list; if (notify) showToast('Your services are saved') }
-      else if (notify) showToast('Couldn’t save your services. Please try again.')
+      if (!error) { saved = v; savedList = list; myServices = list; if (notify) showToast('Your services are saved') }
+      else { console.warn('Saving services failed:', error); if (notify) showToast('Couldn’t save your services. Please try again.', 'error') }
     }, 800);
   }
   home.onChange = list => save(list, true); // the user changed the service pills
