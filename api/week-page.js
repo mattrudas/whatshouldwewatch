@@ -109,7 +109,7 @@ chips.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
  if(k==='*')on=new Set(K);else if(on.size===K.length)on=new Set([k]);else{on.has(k)?on.delete(k):on.add(k);if(!on.size)on=new Set(K)}
  try{sessionStorage.setItem(KEY,JSON.stringify({on:[...on],t:Date.now()}))}catch(_){}
  /* On a service page, pills lead to that service's page (one service) or the hub (several, or All). */
- if(CUR){if(on.size===1&&!on.has(CUR)){location.href='/this-week/'+[...on][0];return}if(!(on.size===1&&on.has(CUR))){location.href='/this-week';return}}
+ if(CUR){if(on.size===1&&!on.has(CUR)){(window.navStart&&navStart(),location.href='/this-week/'+[...on][0]);return}if(!(on.size===1&&on.has(CUR))){(window.navStart&&navStart(),location.href='/this-week');return}}
  drawChips();apply()});
 function fades(){pw.classList.toggle('l',chips.scrollLeft>2);pw.classList.toggle('e',chips.scrollLeft+chips.clientWidth>=chips.scrollWidth-2)}
 chips.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);
