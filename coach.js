@@ -1,15 +1,18 @@
-// First-visit tips: two small tooltips that point at the service chips, then the Type menu.
+// First-visit tips: two small tooltips that point at the service chips, then the Movies / TV / Sports tabs
+// in the header (desktop) or the menu button (phones, where the tabs live in the menu).
 // Shown once, when the filter bar first scrolls into view. Seen or dismissed → never again.
 (() => {
   const KEY = 'wsww-coach';
   try { if (localStorage.getItem(KEY)) return } catch (e) { return }
   const pwrap = document.getElementById('pwrap'), kind = document.getElementById('kind');
   if (!pwrap || !kind) return;
-  const kindBox = kind.closest('.gsel') || kind;
+  const kindBox = kind.closest('.gsel') || kind, tabs = document.querySelector('.ntabs'), menuBtn = document.getElementById('openMenu');
+  // Step 2 points at whichever control is showing at this screen width.
+  const useTabs = () => !menuBtn || !menuBtn.getClientRects().length;
 
   const STEPS = [
     { el: pwrap, title: 'Pick your services', body: 'Tap the services you have to see only what you can watch.', btn: 'Next' },
-    { el: kindBox, title: 'Movies, shows or sports', body: 'Use Type to switch between movies, shows and live sports on TV.', btn: 'Got it' }
+    { get el() { return useTabs() ? tabs : menuBtn }, title: 'Movies, shows or sports', get body() { return useTabs() ? 'Use Movies, TV and Sports at the top to switch between movies, shows and live sports on TV.' : 'Open the menu to switch between movies, shows and live sports on TV.' }, btn: 'Got it' }
   ];
 
   const css = document.createElement('style');
@@ -46,8 +49,8 @@
     raf = requestAnimationFrame(() => {
       if (!box) return;
       const s = STEPS[i], r = s.el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, vw = innerWidth;
-      // Above the target: centred on the chips, right-aligned to the Type menu; below only if there's no room above.
-      let x = i === 0 ? r.left + r.width / 2 - w / 2 : r.right - w;
+      // Above the target: centred on the chips or header tabs, right-aligned to the Type menu; below only if there's no room above.
+      let x = i === 0 || s.el === tabs ? r.left + r.width / 2 - w / 2 : s.el === menuBtn ? r.left : r.right - w;
       x = Math.max(12, Math.min(x, vw - w - 12));
       const above = r.top - 14 - h > 8;
       box.classList.toggle('up', above);
@@ -91,6 +94,8 @@
   pwrap.addEventListener('click', e => { if (i === 0 && e.target.closest('.chip')) setTimeout(() => show(1), 350) });
   kind.addEventListener('change', () => { if (i === 1) done() });
   kindBox.addEventListener('click', () => { if (i === 1) done() });
+  if (tabs) tabs.addEventListener('click', () => { if (i === 1) done() });
+  if (menuBtn) menuBtn.addEventListener('click', () => { if (i === 1) done() });
 
   // Show after the visitor's first scroll, once the filter bar is fully on screen with room for the tip.
   let scrolled = false, inView = false;
