@@ -71,3 +71,16 @@ The chart data lives in `index.html` (`D` for each service's lists, `X`, `XM` an
 ## Daily refresh
 
 `/api/catalog` pulls the most popular titles on each service, movies now in theaters and this week's trending titles from TMDB. Vercel caches the result for 24 hours, and a daily cron job (`vercel.json`, 12:07 UTC) calls it each morning. The home page loads it on every visit and falls back to the hand-entered lists in `index.html` if it fails. Awards season and the hero slides are still edited by hand.
+
+## New this week
+
+`/this-week` (every service), `/this-week/<service>` (netflix, max, prime, disney, hulu, apple, para, peacock) and
+`/this-week/<service>/<monday>` (the last 8 weeks) list what's new, day by day, rendered on the server for search.
+Data comes from `/api/week-data` (see `api/_week.js` for what counts as new); a Monday cron at 13:07 UTC
+warms it, and the daily IndexNow ping picks up the pages from the sitemap.
+
+**Each Monday:** write a 2–3 sentence intro in your own words in `data/this-week.json`, keyed by that Monday's date
+and `all` or the service key. Weeks without one get a short generated intro.
+
+Known gap: TMDB doesn't record when a service adds an older library movie, so those arrivals aren't listed.
+Shows (new seasons and series) and new digital movie releases are.

@@ -1,4 +1,5 @@
 import { getGames, SPORTS } from './_sports.js';
+import { KEYS, archiveWeeks } from './_week.js';
 // /sitemap.xml -> home and one title page for everything in today's catalog.
 // The "See more" list pages (/?list=…) are left out: they share index.html, whose canonical is the home page.
 const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -15,6 +16,8 @@ export default async function handler(req, res) {
       urls.push(`${base}/title?id=${x.id}`); // the same one-URL-per-title form as the page's canonical
     }
   } catch (e) { /* fall back to the fixed pages */ }
+  // New this week: the hub, each service, and each service's recent past weeks.
+  urls.push(`${base}/this-week`, ...KEYS.map(k => `${base}/this-week/${k}`), ...archiveWeeks().flatMap(w => KEYS.map(k => `${base}/this-week/${k}/${w}`)));
   // Sports: the hub, each sport with games on, and a page per upcoming game.
   try {
     const games = await getGames();

@@ -6,6 +6,10 @@
       "schedule": "7 12 * * *"
     },
     {
+      "path": "/api/week-data",
+      "schedule": "7 13 * * 1"
+    },
+    {
       "path": "/api/indexnow",
       "schedule": "37 13 * * *"
     }
@@ -16,6 +20,12 @@
     },
     "api/title.js": {
       "includeFiles": "title-shell.html"
+    },
+    "api/week-data.js": {
+      "maxDuration": 60
+    },
+    "api/week-page.js": {
+      "includeFiles": "data/this-week.json"
     }
   },
   "rewrites": [
@@ -38,6 +48,18 @@
     {
       "source": "/game/:slug",
       "destination": "/api/game?slug=:slug"
+    },
+    {
+      "source": "/this-week",
+      "destination": "/api/week-page"
+    },
+    {
+      "source": "/this-week/:service",
+      "destination": "/api/week-page?service=:service"
+    },
+    {
+      "source": "/this-week/:service/:w",
+      "destination": "/api/week-page?service=:service&w=:w"
     }
   ]
 }
