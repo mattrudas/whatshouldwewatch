@@ -61,4 +61,12 @@
     });
     document.head.appendChild(s);
   }
+
+  // Subpages: "/" (or Cmd/Ctrl+K) jumps to search on the home page, like it does there.
+  if (!document.getElementById('openSearch')) {
+    document.addEventListener('keydown', function (e) {
+      var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); start(); location.href = '/#search'; }
+    });
+  }
 })();
