@@ -34,3 +34,49 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Watchlist and ratings: one row per user per title. Run this part once too (safe to re-run).
+-- status: 'watchlist' (want to watch), 'loved' or 'disliked' (watched it; rating it takes it off the watchlist).
+-- The title's name and poster are kept with the row so the watchlist page can draw without asking TMDB.
+create table if not exists public.library (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  title_id text not null,               -- 'movie/123' or 'tv/456' (TMDB)
+  status text not null check (status in ('watchlist', 'loved', 'disliked')),
+  title text not null,
+  poster text,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, title_id)
+);
+
+alter table public.library enable row level security;
+
+drop policy if exists "read own library" on public.library;
+create policy "read own library" on public.library for select using (auth.uid() = user_id);
+drop policy if exists "add to own library" on public.library;
+create policy "add to own library" on public.library for insert with check (auth.uid() = user_id);
+drop policy if exists "change own library" on public.library;
+create policy "change own library" on public.library for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "remove from own library" on public.library;
+create policy "remove from own library" on public.library for delete using (auth.uid() = user_id);
+
+-- History of every watchlist and rating change, for recommendations. Rows are only ever added:
+-- `library` says where each title stands now; this says how it got there (including things later undone).
+-- action: 'watchlist', 'loved', 'disliked' or 'removed'. source: 'title' (title page) or 'card' (a card's ⋯ menu).
+create table if not exists public.library_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  title_id text not null,
+  action text not null check (action in ('watchlist', 'loved', 'disliked', 'removed')),
+  prev_status text,
+  source text,
+  path text,
+  created_at timestamptz not null default now()
+);
+create index if not exists library_events_user on public.library_events (user_id, created_at desc);
+
+alter table public.library_events enable row level security;
+
+drop policy if exists "read own events" on public.library_events;
+create policy "read own events" on public.library_events for select using (auth.uid() = user_id);
+drop policy if exists "log own events" on public.library_events;
+create policy "log own events" on public.library_events for insert with check (auth.uid() = user_id);

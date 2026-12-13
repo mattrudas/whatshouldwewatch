@@ -60,6 +60,10 @@
     {
       "source": "/this-week/:service/:w",
       "destination": "/api/week-page?service=:service&w=:w"
+    },
+    {
+      "source": "/watchlist",
+      "destination": "/api/watchlist-page"
     }
   ]
 }
