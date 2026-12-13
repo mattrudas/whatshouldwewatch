@@ -17,51 +17,88 @@
     const n = (m.full_name || m.name || (s && s.user && s.user.email) || '').split(/[\s@]/)[0];
     return n.length > 12 ? n.slice(0, 11) + '…' : n || 'Account';
   };
-  const label = s => { if (btn) btn.textContent = s ? firstName(s) : 'Sign in' };
+  // Signed in: a quiet text button, "Signed in as Matthew" ("Matthew" on phones), that opens the account view.
+  const label = s => {
+    if (!btn) return;
+    btn.classList.toggle('in', !!s);
+    btn.textContent = s ? firstName(s) : 'Sign in';
+    if (s) { const pre = document.createElement('span'); pre.className = 'nsi'; pre.textContent = 'Signed in as '; btn.prepend(pre) }
+  };
 
   const dlg = document.getElementById('signDlg');
   const home = window.WSHome; // set by index.html
   let session = (await sb.auth.getSession()).data.session;
+  let askServices = null, savedList = [];
   label(session);
+
+
+  // ---- Account menu (every page): signed in, the nav button opens a small dropdown like the filter menus. ----
+  const st = document.createElement('style');
+  st.textContent = `.acm{position:fixed;z-index:60;min-width:240px;max-width:calc(100vw - 24px);margin:0;padding:6px;list-style:none;background:#262626;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f5f5f5;font:500 14px/1.2 "Hanken Grotesk",system-ui,sans-serif;opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .24s cubic-bezier(.2,.7,.2,1),transform .28s cubic-bezier(.2,.7,.2,1)}
+.acm.open{opacity:1;transform:none;pointer-events:auto}
+.acm .who{padding:10px 12px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
+.acm .who b{display:block;font-weight:500}.acm .who small{display:block;margin-top:4px;color:#a3a3a3;font-size:13px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.acm button,.acm a{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;padding:11px 12px;border-radius:10px;cursor:pointer;box-sizing:border-box}
+.acm button:hover,.acm a:hover,.acm button:focus-visible,.acm a:focus-visible{background:rgba(255,255,255,.07);outline:none}
+@media(prefers-reduced-motion:reduce){.acm{transition:none}}`;
+  document.head.appendChild(st);
+  const acm = document.createElement('div');
+  acm.className = 'acm'; acm.setAttribute('role', 'menu'); acm.hidden = true;
+  document.body.appendChild(acm);
+  const closeMenu = f => { acm.classList.remove('open'); btn && btn.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!acm.classList.contains('open')) acm.hidden = true }, 280); if (f && btn) btn.focus() };
+  const openMenu = () => {
+    const u = session.user, m = u.user_metadata || {};
+    acm.innerHTML = '<div class="who"><b></b><small></small></div>' + (home ? '<button type="button" role="menuitem" data-edit>Edit services</button>' : '<a role="menuitem" href="/#edit-services">Edit services</a>') + '<button type="button" role="menuitem" data-out>Sign out</button>';
+    acm.querySelector('b').textContent = m.full_name || m.name || 'Signed in';
+    acm.querySelector('small').textContent = u.email || '';
+    const r = btn.getBoundingClientRect();
+    acm.style.top = (r.bottom + 8) + 'px'; acm.style.right = Math.max(12, innerWidth - r.right) + 'px';
+    acm.hidden = false; requestAnimationFrame(() => acm.classList.add('open'));
+    btn.setAttribute('aria-expanded', 'true');
+    const first = acm.querySelector('[role=menuitem]'); first && first.focus({ preventScroll: true });
+  };
+  if (btn) {
+    btn.setAttribute('aria-haspopup', 'menu');
+    // Capture phase, so the home page's "open the sign-in dialog" handler doesn't run while signed in.
+    document.addEventListener('click', e => {
+      if (e.target.closest('.acm')) return;
+      if (session && e.target.closest('.nsign') === btn) { e.preventDefault(); e.stopImmediatePropagation(); acm.classList.contains('open') ? closeMenu() : openMenu(); return }
+      if (acm.classList.contains('open')) closeMenu();
+    }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && acm.classList.contains('open')) closeMenu(true) });
+    addEventListener('scroll', () => { if (acm.classList.contains('open')) closeMenu() }, { passive: true });
+    acm.addEventListener('click', async e => {
+      if (e.target.closest('[data-out]')) { closeMenu(); await sb.auth.signOut() }
+      else if (e.target.closest('[data-edit]')) { closeMenu(); askServices && askServices(savedList) }
+    });
+  }
 
   // ---- The dialog (home page only) ----
   if (dlg) {
-    const pick = dlg.querySelector('.sgn:not(.sgn-acct):not(.sgn-svc)'), acct = dlg.querySelector('.sgn-acct'), note = document.getElementById('signNote');
-    const paint = () => {
-      pick.hidden = !!session; acct.hidden = !session;
-      if (session) {
-        const u = session.user, m = u.user_metadata || {};
-        acct.querySelector('[data-name]').textContent = m.full_name || m.name || 'Signed in';
-        acct.querySelector('[data-email]').textContent = u.email || '';
-      }
-    };
-    paint();
+    const note = document.getElementById('signNote');
     dlg.querySelector('[data-p="google"]').addEventListener('click', async () => {
       note.textContent = 'Opening Google…';
       try { sessionStorage.setItem('wsww-oauth', '1') } catch (e) {} // keep the current filters through the redirect
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
       if (error) note.textContent = 'Couldn’t reach Google. Please try again.';
     });
-    acct.querySelector('[data-signout]').addEventListener('click', async () => { await sb.auth.signOut(); dlg.close() });
-    acct.querySelector('[data-svc-edit]').addEventListener('click', () => askServices(savedList));
-    dlg.addEventListener('close', paint);
-    sb.auth.onAuthStateChange((ev, s) => { session = s; label(s); paint(); if (ev === 'SIGNED_IN') syncIn() });
+    sb.auth.onAuthStateChange((ev, s) => { session = s; label(s); if (s && dlg.open && !dlg.querySelector('.sgn-svc:not([hidden]),.sgn-done:not([hidden])')) dlg.close(); if (ev === 'SIGNED_IN') syncIn() });
   } else {
     sb.auth.onAuthStateChange((ev, s) => { session = s; label(s) });
   }
 
   // ---- Services (home page only) ----
-  if (!home) { if (dlg) dlg.querySelector('[data-svc-edit]').hidden = true; return }
-  let saved = null, savedList = [], timer = 0;
+  if (!home) return;
+  let saved = null, timer = 0;
   // Nothing is saved until syncIn has read the account and the user has picked or skipped. Otherwise the home page's
   // first render would save "all services" and the account would look set up before it was asked.
   let ready = false, syncing = null, asking = false;
   // "Which services do you have?" (step 2 of the sign-in dialog). Done saves and filters to them; Skip leaves things as they are.
-  function askServices(pre) {
+  askServices = function (pre, confirm) {
     if (!window.WSServices) { ready = true; return }
     asking = true;
-    WSServices.open(pre, list => { asking = false; ready = true; if (list && list.length) { home.set(list); save(list) } });
-  }
+    WSServices.open(pre, list => { asking = false; ready = true; if (list && list.length) { home.set(list); save(list) } }, { confirm: !!confirm });
+  };
   function syncIn() { return syncing || (syncing = doSync().finally(() => { syncing = null })) }
   async function doSync() {
     if (!session || asking) return; // the step is already open from an earlier check
@@ -77,7 +114,7 @@
     // No services saved yet: ask once per account (Skip means we don't ask again on this device).
     const k = 'wsww-asked-' + uid;
     let asked = false; try { asked = !!localStorage.getItem(k); localStorage.setItem(k, '1') } catch (e) {}
-    if (!asked) { askServices(showingAll ? [] : cur); return }
+    if (!asked) { askServices(showingAll ? [] : cur, true); return } // first time: end on the "You're all set" screen
     ready = true;
     if (!showingAll) save(cur); // they've filtered this visit: store what's on screen
   }
@@ -92,5 +129,7 @@
     }, 800);
   }
   home.onChange = save;
-  if (session) syncIn();
+  if (session) syncIn().then(() => {
+    if (location.hash === '#edit-services') { history.replaceState(history.state, '', location.pathname + location.search); askServices(savedList) }
+  });
 })();

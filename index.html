@@ -232,6 +232,7 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .nsearch kbd{font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 7px;color:rgba(255,255,255,.7)}
 .nright{display:flex;justify-content:flex-end;align-items:center;gap:20px}
 .nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.nsign.in{background:none;color:#fff;padding:0 12px}.nsign.in:hover{filter:none;background:rgba(255,255,255,.08)}.nsign .nsi{color:rgba(255,255,255,.6);white-space:pre}@media(max-width:600px){.nsign .nsi{display:none}}
 .nsign:hover{filter:brightness(1.06)}
 .ncta{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.85);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .ncta:hover{color:#fff}
@@ -243,6 +244,19 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 dialog.md{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 48px));box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
 dialog.md::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 dialog.md[open]{display:flex;flex-direction:column}
+/* Dialogs: a soft fade-and-rise in, a calm dissolve out; steps inside cross-fade while the box eases to its new height. */
+dialog.md[open]{animation:mdIn .44s cubic-bezier(.16,1,.3,1)}
+dialog.md[open]::backdrop{animation:mdFade .44s ease}
+dialog.md.out{animation:mdOut .28s cubic-bezier(.4,0,.2,1) forwards}
+dialog.md.out::backdrop{animation:mdFadeOut .28s ease forwards}
+@keyframes mdIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes mdOut{to{opacity:0;transform:translateY(8px) scale(.985)}}
+@keyframes mdFade{from{opacity:0}}
+@keyframes mdFadeOut{to{opacity:0}}
+.sgn{transition:opacity .22s ease,transform .3s cubic-bezier(.16,1,.3,1)}
+.sgn.leave{opacity:0;transform:translateY(-4px)}
+.sgn.enter{opacity:0;transform:translateY(8px)}
+@media(prefers-reduced-motion:reduce){dialog.md[open],dialog.md[open]::backdrop,dialog.md.out,dialog.md.out::backdrop{animation:none}.sgn{transition:none}}
 .md-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--hov);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .md-x svg{width:18px;height:18px}
 dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
@@ -268,7 +282,15 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .sgn-go{height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}
 .sgn-go:hover{filter:brightness(1.06)}.sgn-go:disabled{opacity:.4;cursor:default;filter:none}
 .sgn-skip{height:40px;border:0;background:none;color:var(--dim);font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.sgn-skip:hover{color:var(--ink)}
-.sgn-acct .sgn-saved{margin:20px 0 0;color:var(--ink);font-size:15px}.sgn-acct [data-email]{margin:0;color:var(--dim);font-size:15px}
+.done-ck{width:56px;height:56px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;color:#15171A;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);animation:donePop .45s cubic-bezier(.2,.7,.2,1.15) both}
+.done-ck svg{width:26px;height:26px}
+.done-ck path{stroke-dasharray:24;stroke-dashoffset:24;animation:doneDraw .4s .25s ease-out forwards}
+.done-logos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px 0 14px}
+.done-logos img,.done-logos i{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;background:var(--c);animation:doneUp .4s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.35s + var(--n) * 50ms)}
+@keyframes donePop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes doneDraw{to{stroke-dashoffset:0}}
+@keyframes doneUp{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.done-ck,.done-logos img,.done-logos i{animation:none}.done-ck path{animation:none;stroke-dashoffset:0}}
 
 .sbox{display:flex;align-items:center;gap:12px;padding:16px 60px 16px 20px;border-bottom:1px solid var(--line)}
 .sbox svg{width:20px;height:20px;color:var(--dim);flex:none}
@@ -513,17 +535,18 @@ footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0}footer .
     </div>
     <p class="sgn-note" id="signNote" role="status"></p>
   </div>
-  <div class="sgn sgn-acct" hidden>
-    <h2 data-name>Signed in</h2>
-    <p data-email></p>
-    <p class="sgn-saved">Your streaming services are saved. The home page opens with them each time you visit.</p>
-    <div class="sgn-opts"><button type="button" class="sgn-b" data-svc-edit>Edit services</button><button type="button" class="sgn-b" data-signout>Sign out</button></div>
-  </div>
   <div class="sgn sgn-svc" hidden>
     <h2 id="svcH">Which services do you have?</h2>
     <p>Pick the ones you subscribe to. You can change this anytime.</p>
     <div class="svc-grid" role="group" aria-labelledby="svcH"></div>
     <div class="sgn-opts"><button type="button" class="sgn-go" data-svc-done disabled>Done</button><button type="button" class="sgn-skip" data-svc-skip>Skip for now</button></div>
+  </div>
+  <div class="sgn sgn-done" hidden>
+    <div class="done-ck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="doneH">You’re all set</h2>
+    <div class="done-logos" aria-hidden="true"></div>
+    <p data-done-msg></p>
+    <div class="sgn-opts"><button type="button" class="sgn-go" data-done-go>Start browsing</button></div>
   </div>
 </dialog>
 <dialog class="md" id="searchDlg" aria-label="Search">
@@ -1017,6 +1040,12 @@ sq.addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>{sTi
 sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){if(sTimer){clearTimeout(sTimer);sTimer=0;drawSearch()}const a=sres.querySelector('a');if(a){e.preventDefault();a.click()}}});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
  if((e.key==='/'&&!typing)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){e.preventDefault();openSearch()}});
+// Every dialog closes with a short dissolve (close(), the X, a backdrop click and Escape all go through it).
+const calmMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('dialog.md').forEach(d=>{const close=d.close.bind(d),show=d.showModal.bind(d);
+ d.close=function(){if(!d.open||d._t)return;if(calmMo()){close();return}d.classList.add('out');d._t=setTimeout(()=>{d._t=0;d.classList.remove('out');close()},280)};
+ d.showModal=function(){if(d._t){clearTimeout(d._t);d._t=0;d.classList.remove('out')}if(!d.open)show()};
+ d.addEventListener('cancel',e=>{e.preventDefault();d.close()})});
 document.querySelectorAll('dialog.md').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
 // Sign in: auth.js takes over the buttons once Supabase is configured; until then they say it isn't live.
 {const d=document.getElementById('signDlg'),note=document.getElementById('signNote');
@@ -1030,13 +1059,27 @@ document.querySelectorAll('dialog.md').forEach(d=>{d.addEventListener('click',e=
  let picked=new Set(),cb=null;
  const draw=()=>{grid.innerHTML=SVCS.map(k=>`<button type="button" class="svc-t" aria-pressed="${picked.has(k)}" data-k="${k}" style="--c:${S[k].c}">${LOGO[k]?`<img src="${IMG}w92${LOGO[k]}" alt="">`:'<i></i>'}<span>${esc(S[k].n)}</span>${CK}</button>`).join('');done.disabled=!picked.size};
  grid.addEventListener('click',e=>{const b=e.target.closest('.svc-t');if(!b)return;const k=b.dataset.k;picked.has(k)?picked.delete(k):picked.add(k);b.setAttribute('aria-pressed',picked.has(k));done.disabled=!picked.size});
- const finish=l=>{const f=cb;cb=null;d.close();f&&f(l)};
+ const doneEl=d.querySelector('.sgn-done');let confirm=false;
+ // Move between steps: fade the current one out, ease the dialog to the next one's height, fade it in.
+ const swap=to=>{const panes=[...d.querySelectorAll('.sgn')],cur=panes.find(x=>!x.hidden);
+  if(!d.open||!cur||cur===to||calmMo()){panes.forEach(x=>{x.hidden=x!==to});return}
+  const h0=d.offsetHeight;cur.classList.add('leave');
+  setTimeout(()=>{cur.hidden=true;cur.classList.remove('leave');to.classList.add('enter');to.hidden=false;const h1=d.offsetHeight;
+   d.animate([{height:h0+'px'},{height:h1+'px'}],{duration:360,easing:'cubic-bezier(.16,1,.3,1)'});
+   requestAnimationFrame(()=>requestAnimationFrame(()=>to.classList.remove('enter')))},200)};
+ const names=l=>l.length===SVCS.length?'all your services':l.length<3?l.map(k=>S[k].n).join(' and '):l.slice(0,-1).map(k=>S[k].n).join(', ')+' and '+S[l[l.length-1]].n;
+ const finish=l=>{const f=cb;cb=null;
+  if(confirm&&l&&l.length){doneEl.querySelector('.done-logos').innerHTML=l.map((k,i)=>LOGO[k]?`<img src="${IMG}w92${LOGO[k]}" alt="" style="--n:${i}">`:`<i style="--n:${i};--c:${S[k].c}"></i>`).join('');
+   doneEl.querySelector('[data-done-msg]').textContent=`The site will now show what’s on ${names(l)} by default. You can change this anytime from your name at the top.`;
+   swap(doneEl);setTimeout(()=>doneEl.querySelector('[data-done-go]').focus({preventScroll:true}),260);f&&f(l);return}
+  d.close();f&&f(l)};
+ doneEl.querySelector('[data-done-go]').addEventListener('click',()=>d.close());
  done.addEventListener('click',()=>finish(SVCS.filter(k=>picked.has(k))));
  svc.querySelector('[data-svc-skip]').addEventListener('click',()=>finish(null));
- d.addEventListener('close',()=>{svc.hidden=true;if(!window.__authLive)d.querySelector('.sgn').hidden=false});
- window.WSServices={open:(pre,f)=>{picked=new Set((pre||[]).filter(k=>SVCS.includes(k)));cb=f||null;d.querySelectorAll('.sgn').forEach(x=>{x.hidden=x!==svc});draw();if(!d.open)d.showModal()}};
+ d.addEventListener('close',()=>{svc.hidden=true;doneEl.hidden=true;d.querySelector('.sgn').hidden=false});
+ window.WSServices={open:(pre,f,opt)=>{picked=new Set((pre||[]).filter(k=>SVCS.includes(k)));cb=f||null;confirm=!!(opt&&opt.confirm);draw();if(d.open)swap(svc);else{d.querySelectorAll('.sgn').forEach(x=>{x.hidden=x!==svc});d.showModal()}}};
  // Preview link for reviewing the step before sign-in is live: /#services-preview (filters this visit only, saves nothing).
- if(location.hash==='#services-preview'){history.replaceState(history.state,'',location.pathname+location.search);WSServices.open([],l=>{if(l&&l.length)WSHome.set(l)})}}
+ if(location.hash==='#services-preview'){history.replaceState(history.state,'',location.pathname+location.search);WSServices.open([],l=>{if(l&&l.length)WSHome.set(l)},{confirm:true})}}
 
 
 // ---- Pick list for the shared browse timer (timer.js) ----
