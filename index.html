@@ -378,12 +378,14 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 @media(max-width:600px){.fxctl .wrap{justify-content:space-between}.fxctl{bottom:36px}.slide .body{padding-top:104px;padding-bottom:128px}.hctas{gap:10px}}
 /* Compact hero on phones: shorter slide, smaller title, 3-line blurb, smaller buttons; swipe or tap the dots (no arrows). */
 @media(max-width:600px){
- .slide{min-height:0}
+ .slide{min-height:388px}
  .slide .body{padding-top:92px;padding-bottom:64px}
  .slide p.eyebrow{font-size:14px;margin-bottom:8px}
  .slide h1,.slide h2{font-size:24px;margin:10px 0 0;line-height:1.1}
  .slide p:not(.eyebrow){display:none}
  .slide .eyebrow.hw .ew-l{display:none}.slide .eyebrow.hw .ew-s{display:inline}
+ /* The Watch button already names the service, so phones drop the service tag. */
+ .slide .pills,.slide .eyebrow .ew-on{display:none}
  .slide p{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .hctas{margin-top:16px;gap:8px}
  .watch,.hmore{height:40px;font-size:14px;padding:0 14px}
@@ -873,7 +875,7 @@ const FEAT=[
 const slidesEl=document.getElementById('slides'),dotsEl=document.getElementById('dots');
 slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const cls=m.c.replace(/(m\d+)d$/,'$1');
  return `<article class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${FEAT.length}: ${esc(f.t)}"><div data-art="hero" data-t="${esc(f.t)}" data-ty="${f.ty}" class="bg ${cls}" style="--c:${B.c};--mp:${m.s.split('--mp:')[1]}"></div><div class="body"><div class="wrap">
- <p class="eyebrow${f.w?' hw':''}"><span class="ew-l">This week’s big arrival</span>${f.w?`<span class="ew-s">${esc(f.w)}</span>`:''} on</p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" data-k="${x}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
+ <p class="eyebrow${f.w?' hw':''}"><span class="ew-l">This week’s big arrival</span>${f.w?`<span class="ew-s">${esc(f.w)}</span>`:''}<span class="ew-on"> on</span></p><div class="pills">${f.svc.map(x=>`<span class="pill${BASE[x].t!=='#fff'?' dk':''}" data-k="${x}" style="--c:${BASE[x].c};--t:${BASE[x].t}"><i></i>${BASE[x].n}</span>`).join('')}</div>
  ${i===0?'<h1>':'<h2>'}<a class="htl" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt}>${esc(f.t)}</a>${i===0?'</h1>':'</h2>'}
  <p>${esc(f.d)}</p>
  <div class="hctas"><a class="watch" data-k="${k}" href="${(GO[f.svc[0]]||GO.jw)(encodeURIComponent(f.t))}" target="_blank" rel="noopener" tabindex="-1">${esc(f.btn)}</a><a class="hmore" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">Learn more</a></div></div></div></article>`}).join('');
@@ -912,7 +914,7 @@ function gameSlide(g,i,n){const o=g.on[0],k=o.k,B=BASE[k]||S[k],d=new Date(g.at)
  const href=SUB&&g.slug?'/game/'+encodeURIComponent(g.slug):'';
  return `<article class="slide gs" role="group" aria-roledescription="slide" aria-label="${i+1} of ${n}: ${esc(t)}"><div class="bg" style="--a:${g.away.c||B.c};--h:${g.home.c||g.home.c2||B.c}"></div><div class="body"><div class="wrap">
  <div class="glogos" aria-hidden="true">${logo(g.away)}<span>at</span>${logo(g.home)}</div>
- <p class="eyebrow">${esc(when)} on</p><div class="pills"><span class="pill${B.t!=='#fff'?' dk':''}" data-k="${k}" style="--c:${B.c};--t:${B.t}">${lg}${esc(B.n)}${o.via?' · '+esc(o.via):''}</span></div>
+ <p class="eyebrow">${esc(when)}<span class="ew-on"> on</span></p><div class="pills"><span class="pill${B.t!=='#fff'?' dk':''}" data-k="${k}" style="--c:${B.c};--t:${B.t}">${lg}${esc(B.n)}${o.via?' · '+esc(o.via):''}</span></div>
  <h2>${href?`<a class="htl" href="${href}">${esc(t)}</a>`:esc(t)}</h2><p>${esc(det)}</p>
  <div class="hctas"><a class="watch" data-k="${k}" href="${(GO[k]||GO.jw)(q)}" target="_blank" rel="noopener" tabindex="-1">${LOGO[k]?`<img class="wlogo" src="${IMG}w92${LOGO[k]}" alt="">`:''}Watch on ${esc(B.n)}</a>${href?`<a class="hmore" href="${href}" tabindex="-1">Game details</a>`:''}</div></div></div></article>`}
 let heroSig='',swapT;
