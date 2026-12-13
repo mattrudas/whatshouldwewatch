@@ -54,12 +54,19 @@
   // ---- Services (home page only) ----
   if (!home) { if (dlg) dlg.querySelector('[data-svc-edit]').hidden = true; return }
   let saved = null, savedList = [], timer = 0;
+  // Nothing is saved until syncIn has read the account and the user has picked or skipped. Otherwise the home page's
+  // first render would save "all services" and the account would look set up before it was asked.
+  let ready = false, syncing = null, asking = false;
   // "Which services do you have?" (step 2 of the sign-in dialog). Done saves and filters to them; Skip leaves things as they are.
   function askServices(pre) {
-    window.WSServices && WSServices.open(pre, list => { if (list && list.length) { home.set(list); save(list) } });
+    if (!window.WSServices) { ready = true; return }
+    asking = true;
+    WSServices.open(pre, list => { asking = false; ready = true; if (list && list.length) { home.set(list); save(list) } });
   }
-  async function syncIn() {
-    if (!session) return;
+  function syncIn() { return syncing || (syncing = doSync().finally(() => { syncing = null })) }
+  async function doSync() {
+    if (!session || asking) return; // the step is already open from an earlier check
+    ready = false;
     const uid = session.user.id;
     const { data } = await sb.from('profiles').select('services').eq('id', uid).maybeSingle();
     const have = data && Array.isArray(data.services) ? data.services : [];
@@ -67,15 +74,16 @@
     saved = have.join(',');
     // Open with their saved services on a fresh visit, or when nothing is filtered yet (e.g. just back from Google).
     savedList = have;
-    if (have.length) { if (!home.keep || showingAll) home.set(have); else save(cur); return }
+    if (have.length) { ready = true; if (!home.keep || showingAll) home.set(have); else save(cur); return }
     // No services saved yet: ask once per account (Skip means we don't ask again on this device).
     const k = 'wsww-asked-' + uid;
     let asked = false; try { asked = !!localStorage.getItem(k); localStorage.setItem(k, '1') } catch (e) {}
-    if (!asked) askServices(showingAll ? [] : cur);
-    else if (!showingAll) save(cur); // they've filtered this visit: store what's on screen
+    if (!asked) { askServices(showingAll ? [] : cur); return }
+    ready = true;
+    if (!showingAll) save(cur); // they've filtered this visit: store what's on screen
   }
   function save(list) {
-    if (!session) return;
+    if (!session || !ready) return;
     const v = list.join(',');
     if (v === saved) return;
     clearTimeout(timer);
