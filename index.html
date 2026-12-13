@@ -79,7 +79,7 @@ button,input{font:inherit;color:inherit}
 .trend{padding-top:clamp(28px,4vw,48px);padding-bottom:8px}
 .trend h2{font-size:24px;font-weight:500;margin-bottom:4px}
 .trend p{color:var(--dim);margin:0 0 14px;font-size:14px}
-.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,20vw,272px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin-inline:auto;padding:0 var(--gut) 8px;scrollbar-width:none;-ms-overflow-style:none;--fade:linear-gradient(to right,transparent,#000 var(--gut),#000 calc(100% - var(--gut)),transparent);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,20vw,272px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin-inline:auto;padding:6px var(--gut) 8px;margin-top:-6px;scrollbar-width:none;-ms-overflow-style:none;--fade:linear-gradient(to right,transparent,#000 var(--gut),#000 calc(100% - var(--gut)),transparent);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .strip::-webkit-scrollbar{display:none}
 .bar-f .chip,.gsel select{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
 #out{transition:opacity .32s cubic-bezier(.4,0,.2,1);overflow-anchor:none}
@@ -183,7 +183,9 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
 .gm-lg{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-live{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(var(--cellrgb),.08);color:var(--ink);font-size:13px}
-.gm-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3e36}
+.gm-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3e36;animation:livePulse 1.6s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.gm-live::before{animation:none}}
 .gm-teams{display:grid;gap:12px}
 .gm-t{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;font:500 19px/1.15 "Hanken Grotesk",system-ui,sans-serif}
 .gm-t img,.gm-t i{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:contain;padding:5px;display:block}
