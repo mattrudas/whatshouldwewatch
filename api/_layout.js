@@ -80,12 +80,38 @@ main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px}
 .empty{color:var(--dim);margin-top:32px}
 [hidden]{display:none!important}
-.svcf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
-button.chip{background:none;gap:8px;cursor:pointer;transition:opacity .15s}
+button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .chip[aria-pressed=true]{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
 .chip[aria-pressed=true]:hover{filter:brightness(1.06)}
 .chip .lg{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;margin-left:-10px}
 .chip .x{width:14px;height:14px;flex:none;margin-right:-4px;opacity:.85}.chip:hover .x{opacity:1}
+.bar-f{display:flex;flex-wrap:nowrap;gap:12px;align-items:center;min-height:44px;margin:28px 0 8px}
+.pwrap{position:relative;flex:1 1 auto;min-width:0}
+.pwrap .chips{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 2px;margin:-3px -2px;scroll-behavior:smooth}
+.pwrap .chips::-webkit-scrollbar{display:none}
+.pwrap::before,.pwrap::after{content:'';position:absolute;top:-3px;bottom:-3px;width:96px;pointer-events:none;z-index:2;transition:opacity .2s}
+.pwrap::before{left:-2px;background:linear-gradient(90deg,var(--bg) 0,color-mix(in srgb,var(--bg) 70%,transparent) 35%,transparent);opacity:0}
+.pwrap::after{right:-2px;background:linear-gradient(270deg,var(--bg) 0,color-mix(in srgb,var(--bg) 85%,transparent) 30%,color-mix(in srgb,var(--bg) 40%,transparent) 65%,transparent)}
+.pwrap.l::before{opacity:1}.pwrap.e::after{opacity:0}
+.gsel{display:flex;align-items:center;gap:10px;flex:none}
+.gl2{font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--dim)}
+.gsel.on .gl2{color:var(--ink)}
+.gbox{position:relative;display:block}
+.dd-btn{appearance:none;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:999px;height:44px;padding:0 40px 0 16px;cursor:pointer;min-width:110px;text-align:left;white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
+.dd-btn:hover{border-color:var(--dim)}
+.gsel.on .dd-btn{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;border-color:transparent}
+.gbox>svg.chev{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:var(--dim);transition:transform .2s}
+.gsel.on .gbox>svg.chev{color:#15171A}
+.gbox.open>svg.chev{transform:translateY(-50%) rotate(180deg)}
+.dd-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:max(100%,220px);max-width:calc(100vw - 24px);max-height:min(380px,60vh);overflow:auto;margin:0;padding:6px;list-style:none;background:#262626;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .24s cubic-bezier(.2,.7,.2,1),transform .28s cubic-bezier(.2,.7,.2,1)}
+.gbox.open .dd-menu{opacity:1;transform:none;pointer-events:auto}
+.dd-menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;border:0;background:none;color:var(--ink);font:500 14px/1.2 "Hanken Grotesk",system-ui,sans-serif;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}
+.dd-menu button:hover,.dd-menu button:focus-visible{background:rgba(255,255,255,.07);outline:none}
+.dd-menu button[aria-selected=true]{background:rgba(255,255,255,.05);color:#fff}
+.dd-menu button svg{width:16px;height:16px;flex:none;opacity:0}
+.dd-menu button[aria-selected=true] svg{opacity:1}
+#sched{transition:opacity .2s}#sched.ld{opacity:.45}
+@media(max-width:760px){.bar-f{flex-wrap:wrap}.pwrap{flex-basis:100%}.gsel{margin-left:auto}}
 .gm{background:var(--c);color:var(--t);border-radius:16px;padding:18px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-decoration:none;overflow:hidden;transition:transform .15s}
 .gm:hover{transform:translateY(-3px)}
 .gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
