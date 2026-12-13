@@ -2,7 +2,8 @@
 // - Title page: "Add to watchlist" and "Mark as watched" buttons on the details row (#lib); "Mark as watched"
 //   opens a small menu (same style as the card menu) to pick "Loved it" or "Not for me".
 // - Cards (home rows, More like this, New this week, the watchlist page): a ⋯ button on hover opens a small
-//   menu, styled like the account menu, with the same three actions.
+//   menu, styled like the account menu, with the same three actions. Touch screens (phones, tablets) don't get
+//   the ⋯ button: the same actions are on the title page a tap away.
 // Saved per account in Supabase: `library` holds each title's current status, and every change is also
 // appended to `library_events` (never edited), so recommendations can learn from the full history,
 // including things people later undo. Every change confirms with the site's toast (auth.js).
@@ -42,7 +43,7 @@
 .wsk{position:absolute;top:8px;right:8px;z-index:3;width:32px;height:32px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(10,10,10,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;cursor:pointer;opacity:0;transition:opacity .2s,background-color .2s}
 .wsk svg{width:18px;height:18px}.wsk:hover{background:rgba(10,10,10,.8)}
 .wsk-host:hover .wsk,.wsk:focus-visible,.wsk[aria-expanded=true]{opacity:1}
-@media(hover:none){.wsk{opacity:1}}
+@media(hover:none){.wsk{display:none}}
 .wsm{position:fixed;z-index:60;width:250px;max-width:calc(100vw - 24px);margin:0;padding:6px;background:#262626;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f5f5f5;font:500 14px/1.2 "Hanken Grotesk",system-ui,sans-serif;opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .24s cubic-bezier(.2,.7,.2,1),transform .28s cubic-bezier(.2,.7,.2,1)}
 .wsm.open{opacity:1;transform:none;pointer-events:auto}
 .wsm .hd{padding:10px 12px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
