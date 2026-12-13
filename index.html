@@ -183,9 +183,7 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
 .gm-lg{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-live{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(var(--cellrgb),.08);color:var(--ink);font-size:13px}
-.gm-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3e36;animation:livePulse 2.4s ease-in-out infinite}
-@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.55}}
-@media(prefers-reduced-motion:reduce){.gm-live::before{animation:none}}
+.gm-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3e36}
 .gm-teams{display:grid;gap:12px}
 .gm-t{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;font:500 19px/1.15 "Hanken Grotesk",system-ui,sans-serif}
 .gm-t img,.gm-t i{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:contain;padding:5px;display:block}

@@ -117,8 +117,7 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
 .gm-lg{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-live,.live{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);color:#fff;font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif}
-.gm-live::before,.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3e36;animation:livePulse 2.4s ease-in-out infinite}
-@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.55}}
+.gm-live::before,.live::before{content:'';width:6px;height:6px;border-radius:50%;background:#ef3e36}
 .gm-teams{display:grid;gap:12px}
 .gm-t{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;font:500 19px/1.15 "Hanken Grotesk",system-ui,sans-serif}
 .gm-t img,.gm-t i{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:contain;padding:5px;display:block}
@@ -154,7 +153,7 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .more{margin-top:clamp(40px,5vw,64px)}
 .qa{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:36px}.qa>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0}.qa>summary::-webkit-details-marker{display:none}.qa>summary h2{margin:0}.qa>summary svg{width:20px;height:20px;flex:none;color:var(--dim);transition:transform .2s}.qa[open]>summary svg{transform:rotate(180deg)}.qa dl{margin:0;padding:0 0 20px;overflow:hidden}.qa dt{font-weight:500;margin:16px 0 0}.qa dt:first-child{margin-top:0}.qa dd{margin:4px 0 0;color:var(--dim);max-width:70ch}footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px}footer .flinks a{color:var(--dim);text-decoration:none}footer .flinks a:hover{color:var(--ink)}
 footer p{margin:0}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.gm-live::before,.live::before{animation:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
