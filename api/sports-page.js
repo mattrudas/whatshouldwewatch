@@ -46,10 +46,16 @@ export default async function handler(req, res) {
   }
   for (const [, xs] of byDay) groups.push(['', xs[0].at, xs]);
 
+  // Within a day, one group per kickoff time, so the time is said once instead of on every card.
+  const slots = xs => {
+    const by = new Map();
+    for (const g of xs) { if (!by.has(g.at)) by.set(g.at, []); by.get(g.at).push(g) }
+    return [...by].map(([at, gs]) => `<div class="slot"><h3>${timeEl(at)} <span class="n">· <span data-n>${gs.length}</span> game${gs.length > 1 ? 's' : ''}</span></h3><div class="grid">${gs.map(g => card(g, L, { time: false })).join('')}</div></div>`).join('');
+  };
   const crumbs = `<a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}`;
   const intro = `<h1>${esc(name || 'Sports')} on TV today<span class="hd"> · ${esc(today)}</span></h1>
 <p>${name ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix, Apple TV, YouTube TV and Fubo this week, including games on NBC, CBS, FOX, TNT and ESPN that stream on those services.</p>`;
-  const sched = (groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2><div class="grid">${xs.map(g => card(g, L)).join('')}</div></section>`).join('')
+  const sched = (groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2>${h ? `<div class="grid">${xs.map(g => card(g, L)).join('')}</div>` : slots(xs)}</section>`).join('')
     : `<p class="empty">No ${name ? esc(name.toLowerCase()) + ' ' : ''}games on these services this week. ${sport === 'baseball' ? 'MLB is in its off-season.' : ''}</p>`)
     + '<p class="empty" id="svcEmpty" hidden>No games on the selected services this week.</p>';
 
@@ -87,6 +93,7 @@ function drawChips(){const all=on.size===K.length,p=k=>!all&&on.has(k);
 function apply(){const all=on.size===K.length;let n=0;
  sched.querySelectorAll('.gm[data-on]').forEach(a=>{let o=[];try{o=JSON.parse(a.dataset.on)}catch(_){}const m=all?o:o.filter(x=>on.has(x.k));a.hidden=!m.length;if(!m.length)return;n++;
   const s=S[m[0].k];if(!s)return;a.style.setProperty('--c',s.c);a.style.setProperty('--t',s.t);a.classList.toggle('light',s.t!=='#fff');a.querySelector('.gm-sv').innerHTML=pill(m[0],m.length-1)});
+ sched.querySelectorAll('.slot').forEach(s=>{const c=s.querySelectorAll('.gm:not([hidden])').length;s.hidden=!c;const n=s.querySelector('[data-n]');if(n){n.textContent=c;n.nextSibling&&(n.nextSibling.textContent=c>1?' games':' game')}});
  sched.querySelectorAll('section.day').forEach(s=>{s.hidden=!s.querySelector('.gm:not([hidden])')});
  const em=$('svcEmpty');if(em)em.hidden=!!n||!sched.querySelector('.gm[data-on]')}
 chips.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.s;
