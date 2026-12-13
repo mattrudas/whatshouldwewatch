@@ -30,13 +30,13 @@ export function card(g, L, { time = true } = {}) {
 
 export const sportTabs = cur => `<nav class="tabs" aria-label="Sports"><a class="chip" aria-current="${!cur ? 'page' : 'false'}" href="/sports">All sports</a>${Object.entries(SPORTS).map(([k, n]) => `<a class="chip" aria-current="${cur === k ? 'page' : 'false'}" href="/sports/${k}">${n}</a>`).join('')}</nav>`;
 
-// Back button, same as the title pages: returns to the previous page on this site (keeping the scroll spot),
-// otherwise goes up one level (the last breadcrumb link), or home.
+// Back button, same as the title pages. Shown only when the visitor came from another page on this site
+// (it returns there, keeping the scroll spot); visitors from Google get the breadcrumbs instead.
 function backBtn(body) {
   const c = /class="crumbs"[^>]*>([\s\S]*?)<\/div>/.exec(body || '');
   const links = c ? [...c[1].matchAll(/href="([^"]+)"/g)].map(m => m[1]) : [];
   const up = links.length ? links[links.length - 1] : '/';
-  return `<a class="backbtn" id="back" href="${up}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a>`;
+  return `<a class="backbtn" id="back" href="${up}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a>`;
 }
 
 export function page({ title, desc, canon, robots, ld, body }) {
@@ -78,7 +78,7 @@ a{color:inherit}
 .nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 .nsign.in{background:none;color:#fff;padding:0 12px}.nsign.in:hover{filter:none;background:rgba(255,255,255,.08)}.nsign .nsi{color:rgba(255,255,255,.6);white-space:pre}@media(max-width:600px){.nsign .nsi{display:none}}.nsign .nchev{width:14px;height:14px;flex:none;margin-left:6px;opacity:.7;transition:transform .2s cubic-bezier(.16,1,.3,1)}.nsign[aria-expanded=true] .nchev{transform:rotate(180deg)}
 main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
-.backbtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;margin-bottom:20px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}.backbtn:hover{background:rgba(255,255,255,.14)}.backbtn svg{width:18px;height:18px}
+.backbtn[hidden]{display:none}.backbtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;margin-bottom:20px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}.backbtn:hover{background:rgba(255,255,255,.14)}.backbtn svg{width:18px;height:18px}
 .crumbs{font-size:14px;color:var(--dim);margin-bottom:18px}.crumbs a{text-decoration:none}.crumbs a:hover{color:var(--ink)}
 .intro h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.02em}.intro h1 .hd{color:var(--dim);font-weight:inherit}
 .intro p{color:var(--dim);margin:12px 0 0;max-width:720px}
@@ -200,7 +200,8 @@ ${backBtn(body)}${body}
 <footer><nav class="flinks" aria-label="Site"><a href="/">Home</a><a href="/this-week">New this week</a><a href="/sports">Sports on TV</a><a href="/sports/football">Football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a><a href="/privacy">Privacy</a></nav><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
 <script>
 // Back returns to the exact spot on the previous page when they came from this site.
-(function(){var b=document.getElementById('back');if(b)b.addEventListener('click',function(e){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}})})();
+(function(){var b=document.getElementById('back');if(!b)return;var on=false;try{on=!!document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1}catch(x){}
+ if(!on)return;b.hidden=false;b.addEventListener('click',function(e){e.preventDefault();history.back()})})();
 document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateTime);if(isNaN(d))return;const k=el.dataset.k;
  const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
  el.textContent=k==='d'?d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}):k==='dt'?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+t:t.replace(/ [A-Z]{2,4}$/,'')});
