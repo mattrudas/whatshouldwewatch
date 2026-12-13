@@ -11,7 +11,7 @@
   const useTabs = () => !menuBtn || !menuBtn.getClientRects().length;
 
   const STEPS = [
-    { el: pwrap, title: 'Pick your services', body: 'Tap the services you have to see only what you can watch.', btn: 'Next' },
+    { el: pwrap, title: 'Pick your services', body: 'Choose the services you have to see only what you can watch.', btn: 'Next' },
     { get el() { return useTabs() ? tabs : menuBtn }, title: 'Movies, shows or sports', get body() { return useTabs() ? 'Use Movies, TV and Sports at the top to switch between movies, shows and live sports on TV.' : 'Open the menu to switch between movies, shows and live sports on TV.' }, btn: 'Got it' }
   ];
 
@@ -58,6 +58,8 @@
       box.style.top = (above ? r.top - 14 - h : r.bottom + 14) + 'px';
       const ax = Math.max(16, Math.min(r.left + r.width / 2 - x - 6, w - 28));
       box.querySelector('i').style.left = ax + 'px';
+      // Step 2's wording follows the control it points at, so it stays right if the window crosses the phone width.
+      const p = box.querySelector('p'); if (p.textContent !== s.body) p.textContent = s.body;
       box.style.setProperty('--ox', ax + 6 + 'px');
     });
   }
