@@ -1048,6 +1048,8 @@ function glide(fn){const d=document.getElementById('searchDlg');if(!d||!d.open||
 let sTimer=0;
 function openSearch(){getWeek();sq.value='';drawSearch();sDlg.showModal();clampEx();sq.focus()}
 document.getElementById('openSearch').onclick=openSearch;
+// Subpages link their search bar to /#search; open it here and tidy the address.
+if(location.hash==='#search'){history.replaceState(history.state,'',location.pathname+location.search);openSearch()};
 sq.addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>{sTimer=0;glide(drawSearch)},90)});
 sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){if(sTimer){clearTimeout(sTimer);sTimer=0;drawSearch()}const a=sres.querySelector('a');if(a){e.preventDefault();a.click()}}});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
