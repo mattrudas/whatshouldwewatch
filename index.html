@@ -63,7 +63,7 @@ button,input{font:inherit;color:inherit}
       <a class="brand" href="/" aria-label="Whatshouldwewatch.tv home">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".45" stop-color="#AEB3BB"/><stop offset=".7" stop-color="#E6E8EB"/><stop offset="1" stop-color="#9EA3AB"/></linearGradient><clipPath id="mkC"><rect width="40" height="40" rx="8"/></clipPath></defs><g clip-path="url(#mkC)"><rect width="40" height="40" fill="rgba(0,0,0,.6)"/><g fill="url(#mkG)" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="22" text-anchor="middle"><text x="10.5" y="18">W</text><text x="30" y="18">S</text><text x="10.5" y="39">W</text><text x="30" y="39">W</text></g></g><rect x=".5" y=".5" width="39" height="39" rx="7.5" fill="none" stroke="rgba(255,255,255,.14)"/></svg>
       </a>
-      <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Describe what you want to watch…</span><kbd>/</kbd></button>
+      <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Describe what you want to watch…</span><kbd>/</kbd></button>
       <div class="nright"><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Set a time limit</span></button><a class="nsign" href="#signin" id="openSign" aria-haspopup="dialog">Sign in</a></div>
     </div>
   </nav>
@@ -240,6 +240,8 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .ncta svg{width:18px;height:18px;flex:none}
 @media(max-width:1024px){.nsearch kbd{display:none}}
 @media(max-width:860px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.brand span{display:none}}
+/* Phones: search collapses to a round icon button. */
+@media(max-width:600px){.nsearch{width:44px;height:44px;padding:0;justify-content:center;justify-self:start}.nsearch span,.nsearch kbd{display:none}}
 @media(max-width:520px){.ncta span{display:none}}
 dialog.md{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 48px));box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
 dialog.md::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
