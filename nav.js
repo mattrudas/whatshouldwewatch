@@ -91,6 +91,9 @@
     // A header inside another box (the title page hero) moves to <body>, so no stacking context traps it under the page.
     if (nav.parentNode !== document.body) document.body.insertBefore(nav, document.body.firstChild);
     document.documentElement.style.scrollPaddingTop = h + 'px';
+    // --navh: the header's live height, for pages that need to start below it (it can wrap to two rows on narrow screens).
+    var setH = function () { document.documentElement.style.setProperty('--navh', nav.offsetHeight + 'px') };
+    setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe(nav); else addEventListener('resize', setH);
     nav.classList.add('fixnav');
     var on = false;
     function check() { var v = scrollY > 8; if (v !== on) { on = v; nav.classList.toggle('scrolled', v) } }
