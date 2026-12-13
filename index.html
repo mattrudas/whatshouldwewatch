@@ -766,7 +766,7 @@ function render(){
  try{sessionStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sport:st.sport,t:Date.now()}))}catch(e){}
  if(window.WSHome&&WSHome.onChange)WSHome.onChange([...st.on]);
  drawChips();drawSrc();
- document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';chips.classList.toggle('nosp',st.kind==='sports');document.getElementById('sportG').style.display=st.kind==='sports'?'':'none';
+ document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';chips.classList.toggle('nosp',st.kind==='sports'||st.kind==='tv');document.getElementById('sportG').style.display=st.kind==='sports'?'':'none';
  if(st.kind==='sports'){renderSports();return}
  window.__spHero&&window.__spHero(null);
  const best=new Map();
@@ -1140,8 +1140,8 @@ addEventListener('scroll',()=>closeDDs(),{passive:true});
 window.__ddSync=()=>DDS.forEach(d=>d.sync());
 
 document.getElementById('kind').addEventListener('change',e=>{st.kind=e.target.value;
- // Sports has no theaters: if In theaters was the only pick, fall back to every service.
- if(st.kind==='sports'&&[...st.on].every(k=>k==='theaters'))st.on=new Set(order);refine()});
+ // Shows and sports have no theaters: if In theaters was the only pick, fall back to every service.
+ if((st.kind==='sports'||st.kind==='tv')&&[...st.on].every(k=>k==='theaters'))st.on=new Set(order);refine()});
 document.getElementById('sport').addEventListener('change',e=>{st.sport=e.target.value;refine()});
 const pw=document.getElementById('pwrap'),pc=document.getElementById('chips');
 const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e',pc.scrollLeft+pc.clientWidth>=pc.scrollWidth-2)};
