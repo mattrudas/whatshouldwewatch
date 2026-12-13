@@ -83,6 +83,9 @@ const team = c => ({
   full: (c.team && c.team.displayName) || '',
   a: (c.team && c.team.abbreviation) || '',
   logo: (c.team && (c.team.logo || (c.team.logos && c.team.logos[0] && c.team.logos[0].href))) || '',
+  // Team colours (ESPN gives bare hex), for the home page's sports hero.
+  c: (c.team && /^[0-9a-f]{6}$/i.test(c.team.color || '') && '#' + c.team.color) || '',
+  c2: (c.team && /^[0-9a-f]{6}$/i.test(c.team.alternateColor || '') && '#' + c.team.alternateColor) || '',
   score: c.score != null && c.score !== '' ? String(c.score) : '',
 });
 
