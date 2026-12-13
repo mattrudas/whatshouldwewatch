@@ -179,7 +179,7 @@ footer p{margin:0}
 .wk-links a:hover{color:var(--ink);border-color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Phones: Type, Genre and Sport read as plain text with a dropdown, lined up on the left. */
-@media(max-width:760px){.bar-f{column-gap:24px;row-gap:12px}.gsel{margin-left:0;gap:6px}.dd-btn{background:none;border:0;border-radius:0;min-width:0;height:44px;padding:0 22px 0 0;font-weight:600}.dd-btn:hover{border-color:transparent;color:var(--ink)}.gsel.on .dd-btn{background:none;color:var(--ink)}.gbox>svg.chev,.gsel.on .gbox>svg.chev{right:0;color:var(--ink)}.dd-menu{right:auto;left:0;transform-origin:top left}}
+@media(max-width:760px){.bar-f{column-gap:24px;row-gap:12px}.gsel{margin-left:0;gap:6px}.dd-btn{background:none;border:0;border-radius:0;min-width:0;height:44px;padding:0 22px 0 0;font-weight:600}.dd-btn:hover{border-color:transparent;color:var(--ink)}.gsel.on .dd-btn{background:none;color:var(--ink)}.gbox>svg.chev,.gsel.on .gbox>svg.chev{right:0;color:var(--ink)}.gbox.open .dd-menu{right:auto;left:0;transform-origin:top left}}
 </style>
 </head>
 <body>

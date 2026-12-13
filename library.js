@@ -1,5 +1,6 @@
 // Watchlist and ratings, on every page with movie and show cards.
-// - Title page: "Watchlist / Loved it / Not for me" buttons on the details row (#lib).
+// - Title page: "Add to watchlist" and "Mark as watched" buttons on the details row (#lib); "Mark as watched"
+//   opens a small menu (same style as the card menu) to pick "Loved it" or "Not for me".
 // - Cards (home rows, More like this, New this week, the watchlist page): a ⋯ button on hover opens a small
 //   menu, styled like the account menu, with the same three actions.
 // Saved per account in Supabase: `library` holds each title's current status, and every change is also
@@ -34,6 +35,8 @@
 .lib .lb[aria-pressed=true]:hover{filter:brightness(1.06)}
 @keyframes libPop{0%{transform:scale(.6);opacity:.4}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 .lib .lb .ic.pop svg{animation:libPop .4s cubic-bezier(.2,.7,.2,1)}
+.lib .lb .tx-s{display:none}
+@media(max-width:600px){.acts{width:100%;flex-wrap:nowrap}.acts>.lib:not([hidden]){display:contents}.acts .lb{flex:1 1 0;min-width:0;justify-content:center;padding:0 10px}.acts .lb .tx{display:none}.acts .lb .tx-s{display:inline}}
 @media(prefers-reduced-motion:reduce){.lib .lb,.lib .lb::before{transition:none}.lib .lb .ic.pop svg{animation:none}}
 .wsk-host{position:relative}
 .wsk{position:absolute;top:8px;right:8px;z-index:3;width:32px;height:32px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(10,10,10,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;cursor:pointer;opacity:0;transition:opacity .2s,background-color .2s}
@@ -103,25 +106,31 @@
   function drawBox() {
     if (!box || !/^(movie|tv)\/\d+$/.test(tid) || !A()) return;
     box.hidden = false;
-    if (!box.firstChild) box.innerHTML = ACTIONS.map(([k]) => `<button type="button" class="lb" data-a="${k}" aria-pressed="false"${k !== 'watchlist' ? ` aria-label="Watched it, ${k === 'loved' ? 'loved it' : 'not for me'}"` : ''}><span class="ic"></span><span class="tx"></span></button>`).join('');
+    if (!box.firstChild) box.innerHTML = `<button type="button" class="lb" data-a="watchlist" aria-pressed="false"><span class="ic"></span><span class="tx"></span><span class="tx-s" aria-hidden="true"></span></button><button type="button" class="lb" data-w aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><span class="ic"></span><span class="tx"></span><span class="tx-s" aria-hidden="true"></span></button>`;
     const cur = rows.get(tid), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    box.querySelectorAll('.lb').forEach(b => {
-      const [k, , , i, i2] = ACTIONS.find(x => x[0] === b.dataset.a), on = cur === k;
-      const txt = k === 'watchlist' ? (on ? 'Saved to watchlist' : 'Watchlist') : k === 'loved' ? 'Loved it' : 'Not for me';
-      const first = !b.querySelector('.tx').textContent, was = b.getAttribute('aria-pressed') === 'true';
-      if (!first && was === on) return;
+    const watched = cur === 'loved' || cur === 'disliked';
+    const set1 = (b, on, icon, txt, short) => {
+      const first = !b.querySelector('.tx').textContent;
+      if (!first && b.getAttribute('aria-pressed') === String(on) && b.querySelector('.tx').textContent === txt) return;
       const w0 = b.offsetWidth;
       b.setAttribute('aria-pressed', on);
-      b.querySelector('.ic').innerHTML = on ? i2 : i;
+      b.querySelector('.ic').innerHTML = icon;
       b.querySelector('.tx').textContent = txt;
+      b.querySelector('.tx-s').textContent = short;
       if (first || still) return;
-      // The label changes length ("Watchlist" -> "Saved to watchlist"): glide the width instead of jumping.
+      // Labels change length ("Add to watchlist" -> "Saved to watchlist"): glide the width instead of jumping.
       const w1 = b.offsetWidth;
       if (w0 !== w1) b.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
       const ic = b.querySelector('.ic'); ic.classList.remove('pop'); void ic.offsetWidth; if (on) ic.classList.add('pop');
-    });
+    };
+    set1(box.querySelector('[data-a=watchlist]'), cur === 'watchlist', cur === 'watchlist' ? I.on : I.add, cur === 'watchlist' ? 'Saved to watchlist' : 'Add to watchlist', cur === 'watchlist' ? 'Saved' : 'Watchlist');
+    set1(box.querySelector('[data-w]'), watched, cur === 'disliked' ? I.down : watched ? I.up : I.check, cur === 'loved' ? 'Watched: loved it' : cur === 'disliked' ? 'Watched: not for me' : 'Mark as watched', cur === 'loved' ? 'Loved it' : cur === 'disliked' ? 'Not for me' : 'Watched');
   }
-  if (box) box.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(tid, b.dataset.a, titleInfo(), 'title') });
+  if (box) box.addEventListener('click', e => {
+    const w = e.target.closest('[data-w]');
+    if (w) { e.stopPropagation(); const same = menuFor && menuFor.btn === w; closeMenu(); if (!same) openWatched(w); return }
+    const b = e.target.closest('[data-a]'); if (b) act(tid, b.dataset.a, titleInfo(), 'title');
+  });
 
   // ---- Cards: ⋯ button on hover, then a menu ----
   const CARDS = 'a.tile[data-t], a.mt[href^="/title?"]';
@@ -157,13 +166,13 @@
   };
   const drawMenu = () => {
     if (!menuFor) return; const cur = rows.get(menuFor.id);
-    menu.innerHTML = `<div class="hd"></div>` + ACTIONS.map(([k, off, on, i]) => `<button type="button" role="menuitemcheckbox" aria-checked="${cur === k}" data-a="${k}">${i}<span>${cur === k ? on : off}</span><span class="ck">${I.check}</span></button>`).join('');
-    menu.querySelector('.hd').textContent = menuFor.info.title;
+    menu.innerHTML = `<div class="hd"></div>` + ACTIONS.filter(([k]) => !menuFor.only || menuFor.only.includes(k)).map(([k, off, on, i]) => `<button type="button" role="menuitemcheckbox" aria-checked="${cur === k}" data-a="${k}">${i}<span>${menuFor.only ? (k === 'loved' ? 'Loved it' : 'Not for me') : cur === k ? on : off}</span><span class="ck">${I.check}</span></button>`).join('');
+    menu.querySelector('.hd').textContent = menuFor.hd || menuFor.info.title;
   };
   async function openMenu(a, btn) {
     if (!document.body.contains(menu)) document.body.appendChild(menu);
     const info = cardInfo(a);
-    menuFor = { a, btn, id: cardId(a), info }; drawMenu();
+    menuFor = { a, btn, id: cardId(a), info }; menu.style.transformOrigin = ''; drawMenu();
     menu.hidden = false;
     const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
     menu.style.top = (r.bottom + 8 + h > innerHeight - 12 ? Math.max(12, r.top - 8 - h) : r.bottom + 8) + 'px';
@@ -177,12 +186,25 @@
       try { const j = await fetch(`/api/tmdb?title=${encodeURIComponent(info.title)}&type=${ty}`).then(r => r.ok ? r.json() : null); if (j && j.id && menuFor && menuFor.a === a) { menuFor.id = j.id; if (!info.poster) info.poster = j.poster; drawMenu() } } catch (e) {}
     }
   }
+  // Title page: "Mark as watched" -> Loved it / Not for me.
+  function openWatched(btn) {
+    if (!document.body.contains(menu)) document.body.appendChild(menu);
+    menuFor = { a: null, btn, id: tid, info: titleInfo(), only: ['loved', 'disliked'], hd: 'How was it?', src: 'title' }; drawMenu();
+    menu.hidden = false;
+    const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.top = (r.bottom + 8 + h > innerHeight - 12 ? Math.max(12, r.top - 8 - h) : r.bottom + 8) + 'px';
+    menu.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px';
+    menu.style.transformOrigin = 'top left';
+    requestAnimationFrame(() => menu.classList.add('open'));
+    btn.setAttribute('aria-expanded', 'true');
+    const first = menu.querySelector('[role=menuitemcheckbox]'); first && first.focus({ preventScroll: true });
+  }
   document.addEventListener('click', e => {
     const k = e.target.closest('.wsk');
     if (k) { e.preventDefault(); e.stopPropagation(); const a = k.closest(CARDS), same = menuFor && menuFor.btn === k; closeMenu(); if (!same) openMenu(a, k); return }
     const it = e.target.closest('.wsm [data-a]');
-    if (it && menuFor) { if (!menuFor.id) return; const m = menuFor; closeMenu(); act(m.id, it.dataset.a, m.info, 'card'); return }
-    if (menuFor && !e.target.closest('.wsm')) closeMenu();
+    if (it && menuFor) { if (!menuFor.id) return; const m = menuFor; closeMenu(); act(m.id, it.dataset.a, m.info, m.src || 'card'); return }
+    if (menuFor && !e.target.closest('.wsm') && !menuFor.btn.contains(e.target)) closeMenu();
   }, true);
   addEventListener('keydown', e => {
     if (!menuFor) return;
