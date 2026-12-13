@@ -69,4 +69,31 @@
       if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); start(); location.href = '/#search'; }
     });
   }
+
+  // Header stays fixed at the top while scrolling, on every page. Transparent at the top of the page,
+  // then a blurred dark bar once you scroll. Pages where the header sits in the flow (not over a hero)
+  // get a spacer of the same height so nothing jumps.
+  (function () {
+    var nav = document.querySelector('nav.nav');
+    if (!nav) return;
+    var s = document.createElement('style');
+    s.textContent =
+      '.nav.fixnav{position:fixed!important;top:0;left:0;right:0;z-index:40;transition:background-color .25s,border-color .25s}' +
+      '.nav.fixnav.scrolled{background-color:rgba(20,20,20,.82);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-bottom-color:rgba(255,255,255,.1)}' +
+      '@media (prefers-reduced-motion:reduce){.nav.fixnav{transition:none}}';
+    document.head.appendChild(s);
+    var pos = getComputedStyle(nav).position, h = nav.offsetHeight;
+    if (pos !== 'absolute' && pos !== 'fixed') {
+      var sp = document.createElement('div'); sp.className = 'navsp'; sp.style.height = h + 'px'; sp.setAttribute('aria-hidden', 'true');
+      nav.parentNode.insertBefore(sp, nav);
+      addEventListener('resize', function () { sp.style.height = nav.offsetHeight + 'px' });
+    }
+    // A header inside another box (the title page hero) moves to <body>, so no stacking context traps it under the page.
+    if (nav.parentNode !== document.body) document.body.insertBefore(nav, document.body.firstChild);
+    document.documentElement.style.scrollPaddingTop = h + 'px';
+    nav.classList.add('fixnav');
+    var on = false;
+    function check() { var v = scrollY > 8; if (v !== on) { on = v; nav.classList.toggle('scrolled', v) } }
+    addEventListener('scroll', check, { passive: true }); check();
+  })();
 })();
