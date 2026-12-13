@@ -242,6 +242,8 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 @media(max-width:860px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.brand span{display:none}}
 /* Phones: search collapses to a round icon button. */
 @media(max-width:600px){.nsearch{width:44px;height:44px;padding:0;justify-content:center;justify-self:start}.nsearch span,.nsearch kbd{display:none}}
+/* Phones: the time-limit button matches the round search button. */
+@media(max-width:600px){.nright .ncta,.nright .ncta.running{width:44px;height:44px;padding:0;justify-content:center;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08)}.nright .ncta:hover{background:rgba(255,255,255,.14)}.nright .ncta span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.nright{gap:12px}}
 @media(max-width:520px){.ncta span{display:none}}
 dialog.md{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 48px));box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
 dialog.md::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
