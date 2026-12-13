@@ -40,6 +40,10 @@
       "destination": "/api/sports-page?sport=:sport"
     },
     {
+      "source": "/team/:lg/:team",
+      "destination": "/api/team-page?lg=:lg&team=:team"
+    },
+    {
       "source": "/game/:slug",
       "destination": "/api/game?slug=:slug"
     },

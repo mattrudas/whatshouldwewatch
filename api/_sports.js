@@ -50,7 +50,7 @@ const NETS = [
   ['fubo', /^(fubo( ?tv)?|abc|cbs|nbc|fox|espn|espn2|espnu|espnews|fs1|fs2|nfl net(work)?|cbs sports net(work)?|cbssn|nba tv|big ten network|btn|sec network|secn|acc network|accn|nbcsn)$/i],
 ];
 // When a service carries a game through a network, show that network ("Peacock · NBC").
-const VIA = {
+export const VIA = {
   nbc: 'NBC', cbs: 'CBS', tnt: 'TNT', tbs: 'TBS', trutv: 'truTV', 'tru tv': 'truTV', espn: 'ESPN', espn2: 'ESPN2', espnu: 'ESPNU', espnews: 'ESPNews', abc: 'ABC', 'mls season pass': 'MLS Season Pass',
   fox: 'FOX', fs1: 'FS1', fs2: 'FS2', 'nfl net': 'NFL Network', 'nfl network': 'NFL Network', 'cbs sports net': 'CBS Sports Network', 'cbs sports network': 'CBS Sports Network', cbssn: 'CBS Sports Network',
   'nba tv': 'NBA TV', golf: 'Golf Channel', 'golf channel': 'Golf Channel', 'big ten network': 'Big Ten Network', btn: 'Big Ten Network', 'sec network': 'SEC Network', secn: 'SEC Network',
@@ -58,16 +58,22 @@ const VIA = {
 };
 
 export const easternDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-const slugify = s => String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slugify = s => String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-function networksOf(comp) {
+const mkt = m => (m && typeof m === 'object' ? m.type : m) || '';
+// National networks for a game. Reads both ESPN shapes: scoreboards ({market:'national', names:[…]}) and
+// team schedules ({market:{type:'National'}, media:{shortName}}).
+export function networksOf(comp) {
   const names = new Set();
-  for (const b of comp.broadcasts || []) if (!b.market || /national/i.test(b.market)) for (const n of b.names || []) names.add(n.trim());
+  for (const b of comp.broadcasts || []) if (!mkt(b.market) || /national/i.test(mkt(b.market))) {
+    for (const n of b.names || []) names.add(n.trim());
+    if (b.media && b.media.shortName) names.add(b.media.shortName.trim());
+  }
   for (const g of comp.geoBroadcasts || []) if (!g.market || /national/i.test(g.market.type || '')) if (g.media && g.media.shortName) names.add(g.media.shortName.trim());
   return [...names];
 }
 
-function servicesOf(nets) {
+export function servicesOf(nets) {
   const out = [];
   for (const [k, re] of NETS) {
     const hits = nets.filter(n => re.test(n));
@@ -78,7 +84,7 @@ function servicesOf(nets) {
   return out;
 }
 
-const team = c => ({
+export const team = c => ({
   n: (c.team && (c.team.shortDisplayName || c.team.displayName)) || '',
   full: (c.team && c.team.displayName) || '',
   a: (c.team && c.team.abbreviation) || '',
@@ -86,7 +92,7 @@ const team = c => ({
   // Team colours (ESPN gives bare hex), for the home page's sports hero.
   c: (c.team && /^[0-9a-f]{6}$/i.test(c.team.color || '') && '#' + c.team.color) || '',
   c2: (c.team && /^[0-9a-f]{6}$/i.test(c.team.alternateColor || '') && '#' + c.team.alternateColor) || '',
-  score: c.score != null && c.score !== '' ? String(c.score) : '',
+  score: c.score != null && c.score !== '' ? String(typeof c.score === 'object' ? c.score.displayValue ?? '' : c.score) : '',
 });
 
 async function board(path, league, sport, day) {
