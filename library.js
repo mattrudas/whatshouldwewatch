@@ -18,16 +18,23 @@
     check: ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   };
   // [status, menu label, menu label when on, icon, icon when on]
-  const ACTIONS = [['watchlist', 'Add to watchlist', 'On your watchlist', I.add, I.on], ['loved', 'Watched it, loved it', 'Watched it, loved it', I.up, I.up], ['disliked', 'Watched it, not for me', 'Watched it, not for me', I.down, I.down]];
-  const SAVED = { watchlist: 'Added to your watchlist', loved: 'Marked as watched: you loved it', disliked: 'Marked as watched: not for you' };
+  const ACTIONS = [['watchlist', 'Add to watchlist', 'Saved to watchlist', I.add, I.on], ['loved', 'Watched it, loved it', 'Watched it, loved it', I.up, I.up], ['disliked', 'Watched it, not for me', 'Watched it, not for me', I.down, I.down]];
+  const SAVED = { watchlist: 'Saved to watchlist', loved: 'Marked as watched: you loved it', disliked: 'Marked as watched: not for you' };
 
   const st = document.createElement('style');
   st.textContent = `.lib{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.lib .lb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(11,11,11,.35);color:#fff;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background-color .2s,border-color .2s}
-.lib .lb:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
+.lib .ic{display:flex}
+.lib .lb{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(11,11,11,.35);color:#fff;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:color .3s cubic-bezier(.2,.7,.2,1),border-color .3s cubic-bezier(.2,.7,.2,1),background-color .2s,transform .15s cubic-bezier(.2,.7,.2,1)}
+.lib .lb::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);opacity:0;transform:scale(.92);transition:opacity .3s cubic-bezier(.2,.7,.2,1),transform .35s cubic-bezier(.2,.7,.2,1)}
+.lib .lb:hover{background-color:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
+.lib .lb:active{transform:scale(.96)}
 .lib .lb svg{width:18px;height:18px;flex:none}
-.lib .lb[aria-pressed=true]{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
+.lib .lb[aria-pressed=true]{border-color:transparent;color:#15171A}
+.lib .lb[aria-pressed=true]::before{opacity:1;transform:none}
 .lib .lb[aria-pressed=true]:hover{filter:brightness(1.06)}
+@keyframes libPop{0%{transform:scale(.6);opacity:.4}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.lib .lb .ic.pop svg{animation:libPop .4s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){.lib .lb,.lib .lb::before{transition:none}.lib .lb .ic.pop svg{animation:none}}
 .wsk-host{position:relative}
 .wsk{position:absolute;top:8px;right:8px;z-index:3;width:32px;height:32px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(10,10,10,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;cursor:pointer;opacity:0;transition:opacity .2s,background-color .2s}
 .wsk svg{width:18px;height:18px}.wsk:hover{background:rgba(10,10,10,.8)}
@@ -96,11 +103,23 @@
   function drawBox() {
     if (!box || !/^(movie|tv)\/\d+$/.test(tid) || !A()) return;
     box.hidden = false;
-    const cur = rows.get(tid);
-    box.innerHTML = ACTIONS.map(([k, , , i, i2]) => {
-      const on = cur === k, txt = k === 'watchlist' ? (on ? 'On your watchlist' : 'Watchlist') : k === 'loved' ? 'Loved it' : 'Not for me';
-      return `<button type="button" class="lb" data-a="${k}" aria-pressed="${on}"${k !== 'watchlist' ? ` aria-label="Watched it, ${txt.toLowerCase()}"` : ''}>${on ? i2 : i}${txt}</button>`;
-    }).join('');
+    if (!box.firstChild) box.innerHTML = ACTIONS.map(([k]) => `<button type="button" class="lb" data-a="${k}" aria-pressed="false"${k !== 'watchlist' ? ` aria-label="Watched it, ${k === 'loved' ? 'loved it' : 'not for me'}"` : ''}><span class="ic"></span><span class="tx"></span></button>`).join('');
+    const cur = rows.get(tid), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.querySelectorAll('.lb').forEach(b => {
+      const [k, , , i, i2] = ACTIONS.find(x => x[0] === b.dataset.a), on = cur === k;
+      const txt = k === 'watchlist' ? (on ? 'Saved to watchlist' : 'Watchlist') : k === 'loved' ? 'Loved it' : 'Not for me';
+      const first = !b.querySelector('.tx').textContent, was = b.getAttribute('aria-pressed') === 'true';
+      if (!first && was === on) return;
+      const w0 = b.offsetWidth;
+      b.setAttribute('aria-pressed', on);
+      b.querySelector('.ic').innerHTML = on ? i2 : i;
+      b.querySelector('.tx').textContent = txt;
+      if (first || still) return;
+      // The label changes length ("Watchlist" -> "Saved to watchlist"): glide the width instead of jumping.
+      const w1 = b.offsetWidth;
+      if (w0 !== w1) b.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      const ic = b.querySelector('.ic'); ic.classList.remove('pop'); void ic.offsetWidth; if (on) ic.classList.add('pop');
+    });
   }
   if (box) box.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(tid, b.dataset.a, titleInfo(), 'title') });
 

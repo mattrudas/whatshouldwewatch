@@ -18,7 +18,28 @@
     return n.length > 12 ? n.slice(0, 11) + '…' : n || 'Account';
   };
   // Signed in: a quiet text button, "Signed in as Matthew" ("Matthew" on phones), that opens the account view.
+  // Signed in: a "Watchlist" link in the top nav, just before the account button (every page).
+  let nwl = null;
+  const navLink = s => {
+    if (!btn) return;
+    if (!s) { if (nwl) { nwl.remove(); nwl = null } return }
+    if (nwl) return;
+    if (!document.getElementById('nwlCss')) {
+      const c = document.createElement('style'); c.id = 'nwlCss';
+      c.textContent = `.nwl{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:rgba(255,255,255,.85);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:color .2s}
+.nwl:hover,.nwl[aria-current=page]{color:#fff}.nwl svg{width:20px;height:20px;flex:none}
+.nwl.solo{margin-left:auto;margin-right:20px}@media(max-width:520px){.nwl span{display:none}.nwl.solo{margin-right:14px}}`;
+      document.head.appendChild(c);
+    }
+    nwl = document.createElement('a');
+    nwl.className = 'nwl' + (btn.parentElement.classList.contains('nright') ? '' : ' solo');
+    nwl.href = '/watchlist';
+    if (location.pathname === '/watchlist' || location.pathname === '/watchlist.html') nwl.setAttribute('aria-current', 'page');
+    nwl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>Watchlist</span>';
+    btn.before(nwl);
+  };
   const label = s => {
+    navLink(s);
     if (!btn) return;
     btn.classList.toggle('in', !!s);
     btn.textContent = s ? firstName(s) : 'Sign in';
