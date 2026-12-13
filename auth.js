@@ -26,7 +26,7 @@
 
   // ---- The dialog (home page only) ----
   if (dlg) {
-    const pick = dlg.querySelector('.sgn:not(.sgn-acct)'), acct = dlg.querySelector('.sgn-acct'), note = document.getElementById('signNote');
+    const pick = dlg.querySelector('.sgn:not(.sgn-acct):not(.sgn-svc)'), acct = dlg.querySelector('.sgn-acct'), note = document.getElementById('signNote');
     const paint = () => {
       pick.hidden = !!session; acct.hidden = !session;
       if (session) {
@@ -44,14 +44,20 @@
     });
     dlg.querySelectorAll('[data-p="apple"],[data-p="email"]').forEach(b => b.addEventListener('click', () => { note.textContent = 'Coming soon. Google works today.' }));
     acct.querySelector('[data-signout]').addEventListener('click', async () => { await sb.auth.signOut(); dlg.close() });
+    acct.querySelector('[data-svc-edit]').addEventListener('click', () => askServices(savedList));
+    dlg.addEventListener('close', paint);
     sb.auth.onAuthStateChange((ev, s) => { session = s; label(s); paint(); if (ev === 'SIGNED_IN') syncIn() });
   } else {
     sb.auth.onAuthStateChange((ev, s) => { session = s; label(s) });
   }
 
   // ---- Services (home page only) ----
-  if (!home) return;
-  let saved = null, timer = 0;
+  if (!home) { if (dlg) dlg.querySelector('[data-svc-edit]').hidden = true; return }
+  let saved = null, savedList = [], timer = 0;
+  // "Which services do you have?" (step 2 of the sign-in dialog). Done saves and filters to them; Skip leaves things as they are.
+  function askServices(pre) {
+    window.WSServices && WSServices.open(pre, list => { if (list && list.length) { home.set(list); save(list) } });
+  }
   async function syncIn() {
     if (!session) return;
     const uid = session.user.id;
@@ -60,8 +66,13 @@
     const cur = home.get(), showingAll = cur.length === home.all;
     saved = have.join(',');
     // Open with their saved services on a fresh visit, or when nothing is filtered yet (e.g. just back from Google).
-    if (have.length && (!home.keep || showingAll)) home.set(have);
-    else save(cur); // first sign-in, or they've already filtered this visit: store what's on screen
+    savedList = have;
+    if (have.length) { if (!home.keep || showingAll) home.set(have); else save(cur); return }
+    // No services saved yet: ask once per account (Skip means we don't ask again on this device).
+    const k = 'wsww-asked-' + uid;
+    let asked = false; try { asked = !!localStorage.getItem(k); localStorage.setItem(k, '1') } catch (e) {}
+    if (!asked) askServices(showingAll ? [] : cur);
+    else if (!showingAll) save(cur); // they've filtered this visit: store what's on screen
   }
   function save(list) {
     if (!session) return;
@@ -70,7 +81,7 @@
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const { error } = await sb.from('profiles').upsert({ id: session.user.id, services: list, updated_at: new Date().toISOString() });
-      if (!error) saved = v;
+      if (!error) { saved = v; savedList = list }
     }, 800);
   }
   home.onChange = save;

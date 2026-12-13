@@ -257,6 +257,17 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .sgn-b svg{width:20px;height:20px;flex:none}
 .sgn-note:empty{display:none}
 .sgn-note{margin:14px 0 0 !important;font-size:13px !important}
+.svc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:24px}
+.svc-t{position:relative;display:flex;align-items:center;gap:10px;height:52px;padding:0 30px 0 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px/1.1 "Hanken Grotesk",system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color .15s,border-color .15s}
+.svc-t:hover{border-color:var(--dim)}
+.svc-t img,.svc-t i{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;background:var(--c);display:block}
+.svc-t span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc-t svg{position:absolute;right:10px;top:50%;width:16px;height:16px;margin-top:-8px;opacity:0}
+.svc-t[aria-pressed=true]{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
+.svc-t[aria-pressed=true] svg{opacity:1}
+.sgn-go{height:48px;border:0;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}
+.sgn-go:hover{filter:brightness(1.06)}.sgn-go:disabled{opacity:.4;cursor:default;filter:none}
+.sgn-skip{height:40px;border:0;background:none;color:var(--dim);font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.sgn-skip:hover{color:var(--ink)}
 .sgn-acct .sgn-saved{margin:20px 0 0;color:var(--ink);font-size:15px}.sgn-acct [data-email]{margin:0;color:var(--dim);font-size:15px}
 
 .sbox{display:flex;align-items:center;gap:12px;padding:16px 60px 16px 20px;border-bottom:1px solid var(--line)}
@@ -508,7 +519,13 @@ footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0}footer .
     <h2 data-name>Signed in</h2>
     <p data-email></p>
     <p class="sgn-saved">Your streaming services are saved. The home page opens with them each time you visit.</p>
-    <div class="sgn-opts"><button type="button" class="sgn-b" data-signout>Sign out</button></div>
+    <div class="sgn-opts"><button type="button" class="sgn-b" data-svc-edit>Edit services</button><button type="button" class="sgn-b" data-signout>Sign out</button></div>
+  </div>
+  <div class="sgn sgn-svc" hidden>
+    <h2 id="svcH">Which services do you have?</h2>
+    <p>Pick the ones you subscribe to. You can change this anytime.</p>
+    <div class="svc-grid" role="group" aria-labelledby="svcH"></div>
+    <div class="sgn-opts"><button type="button" class="sgn-go" data-svc-done disabled>Done</button><button type="button" class="sgn-skip" data-svc-skip>Skip for now</button></div>
   </div>
 </dialog>
 <dialog class="md" id="searchDlg" aria-label="Search">
@@ -1008,7 +1025,20 @@ document.querySelectorAll('dialog.md').forEach(d=>{d.addEventListener('click',e=
  const open=()=>{note.textContent='';d.showModal()};
  document.getElementById('openSign').addEventListener('click',e=>{e.preventDefault();open()});
  d.querySelectorAll('.sgn-b').forEach(b=>b.addEventListener('click',()=>{if(!window.__authLive)note.textContent='Sign-in isn’t live yet. Check back soon.'}));
- if(location.hash==='#signin'){history.replaceState(history.state,'',location.pathname+location.search);open()}}
+ if(location.hash==='#signin'){history.replaceState(history.state,'',location.pathname+location.search);open()}
+ // "Which services do you have?": step 2 of this dialog. auth.js opens it after a first sign-in and from "Edit services".
+ const svc=d.querySelector('.sgn-svc'),grid=svc.querySelector('.svc-grid'),done=svc.querySelector('[data-svc-done]'),SVCS=order.filter(k=>k!=='theaters');
+ const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ let picked=new Set(),cb=null;
+ const draw=()=>{grid.innerHTML=SVCS.map(k=>`<button type="button" class="svc-t" aria-pressed="${picked.has(k)}" data-k="${k}" style="--c:${S[k].c}">${LOGO[k]?`<img src="${IMG}w92${LOGO[k]}" alt="">`:'<i></i>'}<span>${esc(S[k].n)}</span>${CK}</button>`).join('');done.disabled=!picked.size};
+ grid.addEventListener('click',e=>{const b=e.target.closest('.svc-t');if(!b)return;const k=b.dataset.k;picked.has(k)?picked.delete(k):picked.add(k);b.setAttribute('aria-pressed',picked.has(k));done.disabled=!picked.size});
+ const finish=l=>{const f=cb;cb=null;d.close();f&&f(l)};
+ done.addEventListener('click',()=>finish(SVCS.filter(k=>picked.has(k))));
+ svc.querySelector('[data-svc-skip]').addEventListener('click',()=>finish(null));
+ d.addEventListener('close',()=>{svc.hidden=true;if(!window.__authLive)d.querySelector('.sgn').hidden=false});
+ window.WSServices={open:(pre,f)=>{picked=new Set((pre||[]).filter(k=>SVCS.includes(k)));cb=f||null;d.querySelectorAll('.sgn').forEach(x=>{x.hidden=x!==svc});draw();if(!d.open)d.showModal()}};
+ // Preview link for reviewing the step before sign-in is live: /#services-preview (filters this visit only, saves nothing).
+ if(location.hash==='#services-preview'){history.replaceState(history.state,'',location.pathname+location.search);WSServices.open([],l=>{if(l&&l.length)WSHome.set(l)})}}
 
 
 // ---- Pick list for the shared browse timer (timer.js) ----
