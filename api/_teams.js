@@ -12,9 +12,9 @@ export const TEAM_LEAGUES = {
   mlb: { path: 'baseball/mlb', lg: 'MLB', sp: 'baseball' },
 };
 
-// Test run (Dec 2026): only these pages exist and go in the sitemap. To scale, add teams here
-// (or allow every team in a league).
-export const TEAM_PAGES = ['nba/los-angeles-lakers', 'nfl/kansas-city-chiefs'];
+// Every team in these leagues has a page (Dec 2026: all NBA, NFL, NHL and MLB teams).
+// Team addresses are always the slug of ESPN's display name, so links can be built from a game's team name.
+export const teamHref = (lgName, full) => { const k = Object.keys(TEAM_LEAGUES).find(x => TEAM_LEAGUES[x].lg === lgName); return k && full ? `/team/${k}/${slugify(full)}` : '' };
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
 const get = async u => { try { const r = await fetch(u, { headers: { accept: 'application/json' } }); return r.ok ? await r.json() : null } catch (e) { return null } };
@@ -29,7 +29,7 @@ export async function leagueTeams(key) {
   const j = await get(`${ESPN}/${L.path}/teams`);
   const raw = (j && j.sports && j.sports[0] && j.sports[0].leagues && j.sports[0].leagues[0] && j.sports[0].leagues[0].teams) || [];
   const list = raw.map(x => x.team).filter(Boolean).map(t => ({
-    id: t.id, a: t.abbreviation, slug: t.slug || slugify(t.displayName), full: t.displayName, n: t.shortDisplayName || t.name || t.displayName,
+    id: t.id, a: t.abbreviation, slug: slugify(t.displayName), full: t.displayName, n: t.shortDisplayName || t.name || t.displayName,
     logo: (t.logos && t.logos[0] && t.logos[0].href) || '', c: /^[0-9a-f]{6}$/i.test(t.color || '') ? '#' + t.color : '',
   }));
   if (list.length) TEAMS.set(key, { t: Date.now(), list });
@@ -68,6 +68,7 @@ export async function teamSeason(key, t) {
     const home = cs.find(c => c.homeAway === 'home') || cs[0], away = cs.find(c => c.homeAway === 'away') || cs[1];
     const A = team(away), H = team(home), O = team(op), M = team(me);
     games.push({
+      tba: comp.timeValid === false || new Date(e.date).toLocaleString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) === '00:00',
       id: e.id, at: e.date, state: st.state || '', final: st.state === 'post', live: st.state === 'in', detail: (st.shortDetail || '').trim(),
       post: e.seasonType && e.seasonType.type === 3, home: me.homeAway === 'home', opp: O, my: M.score, their: O.score,
       win: me.winner === true ? 'W' : op.winner === true ? 'L' : '',

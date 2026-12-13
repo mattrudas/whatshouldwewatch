@@ -2,6 +2,7 @@
 // Games are only in the schedule until they finish; after that the page says so and asks not to be indexed.
 import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
 import { page, card, timeEl, esc } from './_layout.js';
+import { teamHref } from './_teams.js';
 
 const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 
@@ -72,11 +73,14 @@ export default async function handler(req, res) {
   ];
   if (g.sp !== 'football') faq[1][1] = faq[1][1].replace('Kickoff is', 'It starts at');
 
+  // Each team links to its season schedule page (when its league has team pages).
+  const tm = T => { const h = teamHref(g.lg, T.full); const inner = `${T.logo ? `<img src="${esc(T.logo)}" alt="">` : ''}${esc(T.n)}${g.live && T.score ? `<span class="sc">${esc(T.score)}</span>` : ''}`;
+    return h ? `<a class="team" href="${esc(h)}" style="color:inherit;text-decoration:none" title="${esc(T.full)} schedule">${inner}</a>` : `<div class="team">${inner}</div>`; };
   const body = `<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${g.sp}">${esc(sport)}</a></div>
 <section class="intro"><h1>How to watch ${esc(A.full)} vs ${esc(H.full)}</h1>
 <p>${g.live ? '<span class="live">Live now</span> ' : ''}${esc(g.lg)} · ${g.live && g.st ? esc(g.st) : timeEl(g.at, 'dt')} · on ${esc(svcNames.join(', '))}</p></section>
 <div class="match"><div>
-<div class="teams"><div class="team">${A.logo ? `<img src="${esc(A.logo)}" alt="">` : ''}${esc(A.n)}${g.live && A.score ? `<span class="sc">${esc(A.score)}</span>` : ''}</div><span class="at">at</span><div class="team">${H.logo ? `<img src="${esc(H.logo)}" alt="">` : ''}${esc(H.n)}${g.live && H.score ? `<span class="sc">${esc(H.score)}</span>` : ''}</div></div>
+<div class="teams">${tm(A)}<span class="at">at</span>${tm(H)}</div>
 <dl class="facts"><dt>${g.live ? 'Started' : 'Starts'}</dt><dd>${timeEl(g.at, 'dt')}</dd><dt>League</dt><dd>${esc(g.lg)}</dd>${g.venue ? `<dt>Venue</dt><dd>${esc(g.venue)}</dd>` : ''}<dt>Streaming on</dt><dd>${esc(svcNames.join(', '))}</dd></dl>
 </div>
 <aside class="watch"><h2>Where to watch</h2>${opts}<p class="note">Continuing opens ${esc(s0.n)}${o0.k === 'disney' || o0.k === 'ytv' || o0.k === 'fubo' ? "'s home page" : ' with a search for this game'}; you may need to sign in first. Channels can change, so check the service before the game.</p></aside></div>

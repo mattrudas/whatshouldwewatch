@@ -1,6 +1,6 @@
 import { getGames, SPORTS } from './_sports.js';
 import { KEYS, archiveWeeks, weekEnd } from './_week.js';
-import { TEAM_PAGES } from './_teams.js';
+import { TEAM_LEAGUES, leagueTeams } from './_teams.js';
 // /sitemap.xml -> home and one title page for everything in today's catalog.
 // The "See more" list pages (/?list=…) are left out: they share index.html, whose canonical is the home page.
 const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -29,7 +29,8 @@ export default async function handler(req, res) {
     urls.push([`${base}/sports`, day]);
     for (const sp of Object.keys(SPORTS)) if (games.some(g => g.sp === sp)) urls.push([`${base}/sports/${sp}`, day]);
     for (const g of games) urls.push([`${base}/game/${g.slug}`, null]);
-    for (const p of TEAM_PAGES) urls.push([`${base}/team/${p}`, day]); // schedules and channels change through the season
+    // Team schedule pages: every team in each league (schedules and channels change through the season).
+    for (const k of Object.keys(TEAM_LEAGUES)) for (const t of await leagueTeams(k)) urls.push([`${base}/team/${k}/${t.slug}`, day]);
   } catch (e) { /* leave sports out */ }
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   // Refreshed every few hours so new game pages reach Google well before kickoff.
