@@ -16,6 +16,10 @@
     },
     "api/title.js": {
       "includeFiles": "title-shell.html"
+    },
+    "api/week-page.js": {
+      "includeFiles": "data/this-week.json",
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -38,6 +42,18 @@
     {
       "source": "/game/:slug",
       "destination": "/api/game?slug=:slug"
+    },
+    {
+      "source": "/this-week",
+      "destination": "/api/week-page"
+    },
+    {
+      "source": "/this-week/:service",
+      "destination": "/api/week-page?service=:service"
+    },
+    {
+      "source": "/this-week/:service/:w",
+      "destination": "/api/week-page?service=:service&w=:w"
     }
   ]
 }

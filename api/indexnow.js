@@ -6,6 +6,8 @@ const HOST = 'www.whatshouldwewatch.tv';
 
 export default async function handler(req, res) {
   const base = `https://${HOST}`;
+  // Also warms this week's "New this week" data, so the first visitor doesn't wait for TMDB.
+  await fetch(`${base}/api/week-page?data=1`).catch(() => {});
   try {
     const sm = await fetch(`${base}/sitemap.xml`).then(r => r.text());
     let urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/&amp;/g, '&'));

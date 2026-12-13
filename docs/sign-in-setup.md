@@ -51,3 +51,9 @@ The anon key is safe to be public; the database rules in `schema.sql` mean each 
 - After signing in, the services picked on the home page are saved to the account and the home page opens with them on later visits.
 - The nav shows "Signed in as <first name>"; clicking it opens a small menu with Edit services and Sign out.
 - Google is the only sign-in option for now (Apple and email were removed until they work).
+
+## Watchlist and ratings (Dec 2026)
+
+Run `supabase/schema.sql` again in **SQL Editor** (it's safe to re-run). It adds two tables:
+- `library`: where each title stands for each user now (on their watchlist, loved it, or not for me).
+- `library_events`: every change, kept forever, for building recommendations later.

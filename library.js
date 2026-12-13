@@ -1,0 +1,181 @@
+// Watchlist and ratings, on every page with movie and show cards.
+// - Title page: "Watchlist / Loved it / Not for me" buttons on the details row (#lib).
+// - Cards (home rows, More like this, New this week, the watchlist page): a ⋯ button on hover opens a small
+//   menu, styled like the account menu, with the same three actions.
+// Saved per account in Supabase: `library` holds each title's current status, and every change is also
+// appended to `library_events` (never edited), so recommendations can learn from the full history,
+// including things people later undo. Every change confirms with the site's toast (auth.js).
+// Signed out, any action opens the "Sign in to save" prompt (auth.js); the tap is remembered and finished
+// after Google sends them back. Nothing shows until sign-in is live.
+(() => {
+  const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    add: ico('<path d="M6 4h12v16l-6-4-6 4z"/><path d="M12 8v5M9.5 10.5h5"/>'),
+    on: ico('<path d="M6 4h12v16l-6-4-6 4z"/><path d="M9.5 10.5l2 2 3.5-3.5"/>'),
+    up: ico('<path d="M7 11v9H4v-9z"/><path d="M7 11l4-7a2 2 0 0 1 2.9 2.2L13 10h5.5a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 17.2 20H7"/>'),
+    down: ico('<path d="M17 13V4h3v9z"/><path d="M17 13l-4 7a2 2 0 0 1-2.9-2.2L11 14H5.5a2 2 0 0 1-2-2.4l1.3-6A2 2 0 0 1 6.8 4H17"/>'),
+    dots: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>',
+    check: ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  };
+  // [status, menu label, menu label when on, icon, icon when on]
+  const ACTIONS = [['watchlist', 'Add to watchlist', 'On your watchlist', I.add, I.on], ['loved', 'Watched it, loved it', 'Watched it, loved it', I.up, I.up], ['disliked', 'Watched it, not for me', 'Watched it, not for me', I.down, I.down]];
+  const SAVED = { watchlist: 'Added to your watchlist', loved: 'Marked as watched: you loved it', disliked: 'Marked as watched: not for you' };
+
+  const st = document.createElement('style');
+  st.textContent = `.lib{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lib .lb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(11,11,11,.35);color:#fff;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background-color .2s,border-color .2s}
+.lib .lb:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
+.lib .lb svg{width:18px;height:18px;flex:none}
+.lib .lb[aria-pressed=true]{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
+.lib .lb[aria-pressed=true]:hover{filter:brightness(1.06)}
+.wsk-host{position:relative}
+.wsk{position:absolute;top:8px;right:8px;z-index:3;width:32px;height:32px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(10,10,10,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;cursor:pointer;opacity:0;transition:opacity .2s,background-color .2s}
+.wsk svg{width:18px;height:18px}.wsk:hover{background:rgba(10,10,10,.8)}
+.wsk-host:hover .wsk,.wsk:focus-visible,.wsk[aria-expanded=true]{opacity:1}
+@media(hover:none){.wsk{opacity:1}}
+.wsm{position:fixed;z-index:60;width:250px;max-width:calc(100vw - 24px);margin:0;padding:6px;background:#262626;border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f5f5f5;font:500 14px/1.2 "Hanken Grotesk",system-ui,sans-serif;opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;pointer-events:none;transition:opacity .24s cubic-bezier(.2,.7,.2,1),transform .28s cubic-bezier(.2,.7,.2,1)}
+.wsm.open{opacity:1;transform:none;pointer-events:auto}
+.wsm .hd{padding:10px 12px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wsm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}
+.wsm button:hover,.wsm button:focus-visible{background:rgba(255,255,255,.07);outline:none}
+.wsm button svg{width:18px;height:18px;flex:none}.wsm button .ck{margin-left:auto;display:flex;opacity:0}.wsm button[aria-checked=true] .ck{opacity:1}
+@media(prefers-reduced-motion:reduce){.wsm,.wsk{transition:none}}`;
+  document.head.appendChild(st);
+
+  // ---- Data ----
+  const rows = new Map(); // title id -> status, for the signed-in user
+  let uid, loading = null; // uid is undefined until the first load, so a signed-out (null) first load still runs
+  const A = () => window.WSAuth;
+  const changed = () => dispatchEvent(new Event('wslib'));
+  function load() {
+    const a = A(); if (!a) return;
+    const s = a.session, u = s ? s.user.id : null;
+    if (u === uid) return loading;
+    uid = u; rows.clear(); changed();
+    if (!u) return;
+    loading = (async () => {
+      const { data } = await a.sb.from('library').select('title_id,status').eq('user_id', u);
+      for (const r of data || []) rows.set(r.title_id, r.status);
+      changed();
+      // Finish the tap that sent them to sign in.
+      let p = null; try { p = JSON.parse(sessionStorage.getItem('wsww-pending') || 'null'); sessionStorage.removeItem('wsww-pending'); sessionStorage.removeItem('wsww-signin') } catch (e) {}
+      if (p && p.id && SAVED[p.status] && rows.get(p.id) !== p.status) set(p.id, p.status, p.info || {}, p.src || 'card');
+    })();
+    return loading;
+  }
+
+  // to: 'watchlist' | 'loved' | 'disliked' | null (remove). info: { title, poster }. src: where the tap happened.
+  async function set(id, to, info, src) {
+    const a = A(), s = a && a.session; if (!s) return;
+    const prev = rows.get(id) || null;
+    to ? rows.set(id, to) : rows.delete(id); changed(); // show it right away; put it back if saving fails
+    const now = new Date().toISOString();
+    const { error } = to
+      ? await a.sb.from('library').upsert({ user_id: s.user.id, title_id: id, status: to, title: (info.title || '').slice(0, 160), poster: info.poster || null, updated_at: now })
+      : await a.sb.from('library').delete().eq('user_id', s.user.id).eq('title_id', id);
+    if (error) { prev ? rows.set(id, prev) : rows.delete(id); changed(); a.toast('Couldn’t save that. Please try again.'); return }
+    a.toast(to ? SAVED[to] : prev === 'watchlist' ? 'Removed from your watchlist' : 'Removed from watched');
+    // History for recommendations. Best effort: a failed log never undoes the save.
+    a.sb.from('library_events').insert({ user_id: s.user.id, title_id: id, action: to || 'removed', prev_status: prev, source: src, path: location.pathname }).then(() => {}, () => {});
+  }
+  // One tap from a button or menu item: signed out -> prompt; the active choice again -> undo.
+  function act(id, to, info, src) {
+    const a = A(); if (!a || !id) return;
+    if (!a.session) { a.prompt(to === 'watchlist' ? 'watchlist' : 'rate', { id, status: to, info, src }); return }
+    set(id, rows.get(id) === to ? null : to, info, src);
+  }
+  window.WSLib = { status: id => rows.get(id) || null, act };
+
+  // ---- Title page: buttons on the details row ----
+  const box = document.getElementById('lib');
+  const tid = (window.__T && window.__T.id) || '';
+  const titleInfo = () => {
+    const img = document.querySelector('#poster img'), m = img && img.src.match(/\/t\/p\/w\d+(\/[^?#]+)/);
+    return { title: document.getElementById('t').textContent || '', poster: m ? m[1] : null };
+  };
+  function drawBox() {
+    if (!box || !/^(movie|tv)\/\d+$/.test(tid) || !A()) return;
+    box.hidden = false;
+    const cur = rows.get(tid);
+    box.innerHTML = ACTIONS.map(([k, , , i, i2]) => {
+      const on = cur === k, txt = k === 'watchlist' ? (on ? 'On your watchlist' : 'Watchlist') : k === 'loved' ? 'Loved it' : 'Not for me';
+      return `<button type="button" class="lb" data-a="${k}" aria-pressed="${on}"${k !== 'watchlist' ? ` aria-label="Watched it, ${txt.toLowerCase()}"` : ''}>${on ? i2 : i}${txt}</button>`;
+    }).join('');
+  }
+  if (box) box.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(tid, b.dataset.a, titleInfo(), 'title') });
+
+  // ---- Cards: ⋯ button on hover, then a menu ----
+  const CARDS = 'a.tile[data-t], a.mt[href^="/title?"]';
+  const cardId = a => { const m = (a.getAttribute('href') || '').match(/[?&]id=((?:movie|tv)\/\d+)/); return m ? m[1] : '' };
+  const cardInfo = a => {
+    const img = a.querySelector('img.pst, .art img, img[src*="/t/p/w"]'), m = img && img.src.match(/\/t\/p\/w\d+(\/[^?#]+)/);
+    const name = a.dataset.t || (a.querySelector('b, .ti') || {}).textContent || '';
+    return { title: name.trim(), poster: m ? m[1] : null };
+  };
+  const addKebab = a => {
+    if (!a || a.querySelector('.wsk') || !A()) return;
+    const host = a.querySelector(':scope > .ph') || a;
+    host.classList.add('wsk-host');
+    host.insertAdjacentHTML('beforeend', `<button type="button" class="wsk" aria-haspopup="menu" aria-expanded="false" aria-label="More options for ${(cardInfo(a).title || 'this title').replace(/"/g, '&quot;')}">${I.dots}</button>`);
+  };
+  document.addEventListener('pointerover', e => addKebab(e.target.closest && e.target.closest(CARDS)), { passive: true });
+  document.addEventListener('focusin', e => addKebab(e.target.closest && e.target.closest(CARDS)));
+  // Touch screens have no hover: give every card its button.
+  if (matchMedia('(hover: none)').matches) {
+    const all = () => document.querySelectorAll(CARDS).forEach(addKebab);
+    new MutationObserver(all).observe(document.body, { childList: true, subtree: true });
+    addEventListener('wsauth', all);
+  }
+
+  const menu = document.createElement('div');
+  menu.className = 'wsm'; menu.setAttribute('role', 'menu'); menu.hidden = true;
+  let menuFor = null; // { a, btn, id, info }
+  const closeMenu = f => {
+    if (!menuFor) return; const b = menuFor.btn; menuFor = null;
+    menu.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { if (!menu.classList.contains('open')) menu.hidden = true }, 280);
+    if (f) b.focus();
+  };
+  const drawMenu = () => {
+    if (!menuFor) return; const cur = rows.get(menuFor.id);
+    menu.innerHTML = `<div class="hd"></div>` + ACTIONS.map(([k, off, on, i]) => `<button type="button" role="menuitemcheckbox" aria-checked="${cur === k}" data-a="${k}">${i}<span>${cur === k ? on : off}</span><span class="ck">${I.check}</span></button>`).join('');
+    menu.querySelector('.hd').textContent = menuFor.info.title;
+  };
+  async function openMenu(a, btn) {
+    if (!document.body.contains(menu)) document.body.appendChild(menu);
+    const info = cardInfo(a);
+    menuFor = { a, btn, id: cardId(a), info }; drawMenu();
+    menu.hidden = false;
+    const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.top = (r.bottom + 8 + h > innerHeight - 12 ? Math.max(12, r.top - 8 - h) : r.bottom + 8) + 'px';
+    menu.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12)) + 'px';
+    requestAnimationFrame(() => menu.classList.add('open'));
+    btn.setAttribute('aria-expanded', 'true');
+    const first = menu.querySelector('[role=menuitemcheckbox]'); first && first.focus({ preventScroll: true });
+    // Home cards without a TMDB id yet: look it up (and the poster) before saving.
+    if (!menuFor.id) {
+      const ty = a.dataset.ty === 'tv' ? 'tv' : 'movie';
+      try { const j = await fetch(`/api/tmdb?title=${encodeURIComponent(info.title)}&type=${ty}`).then(r => r.ok ? r.json() : null); if (j && j.id && menuFor && menuFor.a === a) { menuFor.id = j.id; if (!info.poster) info.poster = j.poster; drawMenu() } } catch (e) {}
+    }
+  }
+  document.addEventListener('click', e => {
+    const k = e.target.closest('.wsk');
+    if (k) { e.preventDefault(); e.stopPropagation(); const a = k.closest(CARDS), same = menuFor && menuFor.btn === k; closeMenu(); if (!same) openMenu(a, k); return }
+    const it = e.target.closest('.wsm [data-a]');
+    if (it && menuFor) { if (!menuFor.id) return; const m = menuFor; closeMenu(); act(m.id, it.dataset.a, m.info, 'card'); return }
+    if (menuFor && !e.target.closest('.wsm')) closeMenu();
+  }, true);
+  addEventListener('keydown', e => {
+    if (!menuFor) return;
+    const its = [...menu.querySelectorAll('[data-a]')], i = its.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(true) }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); its[Math.min(its.length - 1, i + 1)].focus() }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); its[Math.max(0, i - 1)].focus() }
+    else if (e.key === 'Tab') closeMenu();
+  });
+  addEventListener('scroll', () => closeMenu(), { passive: true, capture: true });
+
+  addEventListener('wslib', () => { drawBox(); drawMenu() });
+  addEventListener('wsauth', () => { load(); drawBox() });
+  if (A()) { load(); drawBox() }
+})();

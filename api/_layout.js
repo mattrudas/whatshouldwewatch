@@ -154,6 +154,29 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .more{margin-top:clamp(40px,5vw,64px)}
 .qa{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:36px}.qa>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0}.qa>summary::-webkit-details-marker{display:none}.qa>summary h2{margin:0}.qa>summary svg{width:20px;height:20px;flex:none;color:var(--dim);transition:transform .2s}.qa[open]>summary svg{transform:rotate(180deg)}.qa dl{margin:0;padding:0 0 20px;overflow:hidden}.qa dt{font-weight:500;margin:16px 0 0}.qa dt:first-child{margin-top:0}.qa dd{margin:4px 0 0;color:var(--dim);max-width:70ch}footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px}footer .flinks a{color:var(--dim);text-decoration:none}footer .flinks a:hover{color:var(--ink)}
 footer p{margin:0}
+/* New this week: highlight card, poster tiles, links to other services and weeks */
+.hl{position:relative;display:block;margin-top:clamp(24px,3vw,36px);border-radius:16px;overflow:hidden;aspect-ratio:21/9;min-height:300px;background:var(--panel);text-decoration:none;color:#fff}
+.hl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hl::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.35) 50%,transparent 80%)}
+.hl-tx{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:clamp(20px,3vw,36px);max-width:720px}
+.hl-k{font-size:14px;color:rgba(255,255,255,.75)}
+.hl h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.02em;margin:6px 0 0}
+.hl p{margin:8px 0 14px;color:rgba(255,255,255,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hl .sv,.mt .sv{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;white-space:nowrap}
+.hl .sv img,.mt .sv img{width:18px;height:18px;border-radius:50%;flex:none}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45%,170px),1fr));gap:20px 16px}
+.mt{text-decoration:none;color:inherit;display:block}
+.mt .ph{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.mt:hover .ph{transform:translateY(-3px)}
+.mt .pst{width:100%;height:100%;object-fit:cover;display:block}
+.mt .sv{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
+.mt b{display:block;font-weight:500;margin-top:10px;line-height:1.3}
+.mt small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+.wk-more{display:grid;gap:28px;margin-top:clamp(48px,6vw,72px);padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--line)}
+.wk-more h2{font-size:18px;margin-bottom:12px}
+.wk-links{display:flex;flex-wrap:wrap;gap:8px}
+.wk-links a{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--dim);text-decoration:none;font-size:14px}
+.wk-links a:hover{color:var(--ink);border-color:var(--dim)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -162,7 +185,7 @@ footer p{margin:0}
 <main><div class="wrap">
 ${body}
 </div></main>
-<footer><nav class="flinks" aria-label="Site"><a href="/">Home</a><a href="/sports">Sports on TV</a><a href="/sports/football">Football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a><a href="/privacy">Privacy</a></nav><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
+<footer><nav class="flinks" aria-label="Site"><a href="/">Home</a><a href="/this-week">New this week</a><a href="/sports">Sports on TV</a><a href="/sports/football">Football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a><a href="/privacy">Privacy</a></nav><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
 <script>
 document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateTime);if(isNaN(d))return;const k=el.dataset.k;
  const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
@@ -170,6 +193,7 @@ document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateT
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>/* Quick answers: glide open and closed instead of snapping. */document.querySelectorAll('details.qa').forEach(function(d){var s=d.querySelector('summary'),c=d.querySelector('dl');if(!s||!c)return;s.addEventListener('click',function(e){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;e.preventDefault();if(d._a)return;var ease='cubic-bezier(.2,.7,.2,1)';if(!d.open){d.open=true;var h=c.scrollHeight-20;d._a=c.animate([{height:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingBottom:'20px',opacity:1}],{duration:320,easing:ease});d._a.onfinish=function(){d._a=null}}else{var h2=c.offsetHeight;d._a=c.animate([{height:(h2-20)+'px',paddingBottom:'20px',opacity:1},{height:'0px',paddingBottom:'0px',opacity:0}],{duration:260,easing:ease});d._a.onfinish=function(){d.open=false;d._a=null}}})});</script>
+<script src="/library.js"></script>
 <script src="/auth.js"></script>
 </body>
 </html>`;
