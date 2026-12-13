@@ -346,7 +346,8 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .slide{position:relative;flex:0 0 100%;scroll-snap-align:start;min-height:clamp(520px,66vh,620px);display:flex;flex-direction:column;justify-content:flex-end}
 .slide .bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 78% 35%,var(--c) 0,color-mix(in srgb,var(--c) 28%,#0b0b0b) 40%,#0b0b0b 78%);--ms:150px}
 .slide .bg::after{background:linear-gradient(90deg,rgba(11,11,11,.94) 0,rgba(11,11,11,.7) 42%,rgba(11,11,11,.12) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 45%)}
-.slide .body{position:relative;padding:110px var(--gut) 80px}
+/* Bottom padding matches the side margin (--gut), so the content sits as far from the bottom edge as from the left. */
+.slide .body{position:relative;padding:110px var(--gut) var(--gut)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .slide .eyebrow .ew-s{display:none}
 /* A slide's short "when" line (w) replaces the generic eyebrow, since not every pick arrived this week. */
@@ -368,7 +369,7 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .hctas .watch{margin-top:0}
 .hmore{display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif}
 .hmore:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.45)}
-.fxctl{position:absolute;left:0;right:0;bottom:80px;z-index:3;padding:0 var(--gut);pointer-events:none}
+.fxctl{position:absolute;left:0;right:0;bottom:var(--gut);z-index:3;padding:0 var(--gut);pointer-events:none}
 .fxctl .wrap{display:flex;align-items:center;justify-content:flex-end;gap:14px}
 .dots{display:flex;gap:2px;pointer-events:auto}
 .dots button{width:24px;height:24px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -791,7 +792,8 @@ function render(){
  document.getElementById('kind').value=st.kind;document.getElementById('kind').closest('.gsel').classList.toggle('on',st.kind!=='all');document.getElementById('genre').closest('.gsel').classList.toggle('on',!!st.genre);
  const stack=st.on.size===order.length?'':`<span class="hlogos" aria-hidden="true">${sel.map(k=>k==='theaters'?`<span class="hl tk">${TK}</span>`:LOGO[k]?`<img class="hl" src="${IMG}w92${LOGO[k]}" alt="">`:`<span class="hl" style="background:${S[k].c};color:${S[k].t}">${esc(S[k].n[0])}</span>`).join('')}</span>`;
  const topLbl=st.on.size===order.length?esc(topT):sel.length===1?`${esc(topT)}${stack}`:`Top 10 across${stack}`;
- const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">See more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:'';
+ // The cross-service Top 10 opens the Top 50 list, so its link says so; genre rows can be shorter, so they keep "See more".
+const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">${key==='top'?'See top 50':'See more'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:'';
  const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><div class="rh"><h2>${g===''&&lbl===topT?topLbl:esc(lbl)}</h2>${seeAll(g===''&&lbl===topT?'top':g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
  const gs=document.getElementById('genre');
  gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(gLabel(x))}</option>`).join('');
