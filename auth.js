@@ -18,7 +18,7 @@
     return n.length > 12 ? n.slice(0, 11) + '…' : n || 'Account';
   };
   // Signed in: a quiet text button, "Signed in as Matthew" ("Matthew" on phones), that opens the account view.
-  // Signed in: a "Watchlist" link in the top nav, just before the account button (every page).
+  // Signed in: a "Watchlist" link in the top nav, on the left next to the logo (every page).
   let nwl = null;
   const navLink = s => {
     if (!btn) return;
@@ -28,15 +28,20 @@
       const c = document.createElement('style'); c.id = 'nwlCss';
       c.textContent = `.nwl{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:rgba(255,255,255,.85);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:color .2s}
 .nwl:hover,.nwl[aria-current=page]{color:#fff}.nwl svg{width:20px;height:20px;flex:none}
-.nwl.solo{margin-left:auto;margin-right:20px}@media(max-width:520px){.nwl span{display:none}.nwl.solo{margin-right:14px}}`;
+.nleft{display:flex;align-items:center;gap:28px;min-width:0}@media(max-width:520px){.nwl span{display:none}.nleft{gap:16px}}`;
       document.head.appendChild(c);
     }
     nwl = document.createElement('a');
-    nwl.className = 'nwl' + (btn.parentElement.classList.contains('nright') ? '' : ' solo');
+    nwl.className = 'nwl';
     nwl.href = '/watchlist';
     if (location.pathname === '/watchlist' || location.pathname === '/watchlist.html') nwl.setAttribute('aria-current', 'page');
     nwl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>Watchlist</span>';
-    btn.before(nwl);
+    // The logo and the link share one slot, so the nav's own layout (grid on home, flex elsewhere) is unchanged.
+    const brand = document.querySelector('.nav .brand');
+    if (!brand) { btn.before(nwl); return }
+    let left = brand.parentElement.classList.contains('nleft') ? brand.parentElement : null;
+    if (!left) { left = document.createElement('div'); left.className = 'nleft'; brand.before(left); left.appendChild(brand) }
+    left.appendChild(nwl);
   };
   const label = s => {
     navLink(s);
