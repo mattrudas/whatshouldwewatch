@@ -49,5 +49,5 @@ The anon key is safe to be public; the database rules in `schema.sql` mean each 
 
 - Signing in is optional. Nothing on the site needs an account.
 - After signing in, the services picked on the home page are saved to the account and the home page opens with them on later visits.
-- The nav button shows the user's first name; clicking it shows their account and a Sign out button.
+- The nav shows "Signed in as <first name>"; clicking it opens a small menu with Edit services and Sign out.
 - Google is the only sign-in option for now (Apple and email were removed until they work).

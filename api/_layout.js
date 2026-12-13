@@ -67,6 +67,7 @@ a{color:inherit}
 .brand .mark{width:28px;height:28px;flex:none;border-radius:6px;display:block}
 .brand span{font:500 17px/1.2 "Hanken Grotesk",system-ui,sans-serif}
 .nsign{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.nsign.in{background:none;color:#fff;padding:0 12px}.nsign.in:hover{filter:none;background:rgba(255,255,255,.08)}.nsign .nsi{color:rgba(255,255,255,.6);white-space:pre}@media(max-width:600px){.nsign .nsi{display:none}}
 main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
 .crumbs{font-size:14px;color:var(--dim);margin-bottom:18px}.crumbs a{text-decoration:none}.crumbs a:hover{color:var(--ink)}
 .intro h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.02em}.intro h1 .hd{color:var(--dim);font-weight:inherit}
