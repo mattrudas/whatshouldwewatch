@@ -19,10 +19,10 @@ export const svcPill = (o, L) => {
   return `<span class="sv">${L[o.k] ? `<img class="svi" src="${IMG}${esc(L[o.k])}" alt="">` : ''}${esc(s.n)}${o.via ? ' · ' + esc(o.via) : ''}</span>`;
 };
 
-export function card(g, L) {
+export function card(g, L, { time = true } = {}) {
   const o = g.on[0], s = SVC[o.k], more = g.on.length - 1;
   return `<a class="gm${s.t !== '#fff' ? ' light' : ''}" style="--c:${s.c};--t:${s.t}" href="/game/${esc(g.slug)}" data-on="${esc(JSON.stringify(g.on.map(x => ({ k: x.k, via: x.via || '' }))))}">
-  <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live ? '<span class="gm-live">Live</span>' : timeEl(g.at)}</div>
+  <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live ? '<span class="gm-live">Live</span>' : time ? timeEl(g.at) : ''}</div>
   <div class="gm-teams">${[g.away, g.home].map(t => `<div class="gm-t">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : '<i></i>'}<b>${esc(t.n)}</b>${g.live && t.score ? `<span>${esc(t.score)}</span>` : ''}</div>`).join('')}</div>
   ${g.live && g.st ? `<div class="gm-st">${esc(g.st)}</div>` : ''}
   <div class="gm-sv">${svcPill(o, L).replace('</span>', more ? ` +${more}</span>` : '</span>')}</div></a>`;
@@ -125,6 +125,13 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .gm-st{font-size:13px;opacity:.85;margin-top:-6px}
 .sv{font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);width:fit-content;display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .light .sv{background:rgba(0,0,0,.12)}
+.gm{background:var(--panel);color:var(--ink);border:1px solid var(--line);transition:transform .15s,border-color .15s}
+.gm:hover{border-color:var(--dim)}
+.gm .gm-lg{color:var(--dim);opacity:1}
+.gm .gm-live{background:rgba(255,255,255,.08)}
+.gm .sv,.gm.light .sv{background:var(--c);color:var(--t);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.slot+.slot{margin-top:28px}
+.slot h3{font:500 15px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 12px}.slot h3 .n{color:var(--dim)}
 .svi{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none;margin:-3px 0 -3px -5px}
 .match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,4vw,56px);align-items:start;margin-top:28px}
 @media(max-width:900px){.match{grid-template-columns:minmax(0,1fr)}}
