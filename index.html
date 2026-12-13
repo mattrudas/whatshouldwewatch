@@ -234,10 +234,8 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .nsearch:hover{color:#fff}
 .nsearch svg{width:18px;height:18px;flex:none}
 .ntabs{display:flex;align-items:center;justify-content:center;gap:32px}
-.ntabs button{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:rgba(255,255,255,.65);font:500 16px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:color .2s}
-.ntabs button:hover{color:#fff}
-.ntabs button[aria-pressed=true]{color:#fff}
-.ntabs button[aria-pressed=true]::after{content:'';position:absolute;left:0;right:0;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%)}
+.ntabs button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:rgba(255,255,255,.55);font:600 18px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:color .2s}
+.ntabs button:hover,.ntabs button[aria-pressed=true]{color:#fff}
 /* The Type dropdown is replaced by the header tabs; its hidden select still holds the state. */
 .gkind{display:none!important}
 .nright{display:flex;justify-content:flex-end;align-items:center;gap:20px}
