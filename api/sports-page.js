@@ -1,32 +1,38 @@
 // /sports and /sports/<sport> -> live and upcoming games on the streaming services, rendered on the server
 // so search engines see the full schedule.
+// Filters, same pattern as the home page: streaming service pills on the left, a multi-select Sport dropdown
+// on the right. One sport lives at /sports/<sport>; several at /sports?sports=a,b (canonical /sports).
+// ?frag=1 returns just the parts that change (JSON) so the Sport filter can swap them in without a reload.
 import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
-import { page, card, sportTabs, timeEl, esc, json } from './_layout.js';
+import { page, card, timeEl, esc, json } from './_layout.js';
 
 const list = arr => arr.length <= 2 ? arr.join(' and ') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`;
+const KEYS = Object.keys(SPORTS);
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
 export default async function handler(req, res) {
   const u = new URL(req.url, BASE);
-  const sport = (u.searchParams.get('sport') || '').toLowerCase();
-  if (sport && !SPORTS[sport]) { res.statusCode = 308; res.setHeader('Location', '/sports'); res.end(); return }
+  const one = (u.searchParams.get('sport') || '').toLowerCase();
+  if (one && !SPORTS[one]) { res.statusCode = 308; res.setHeader('Location', '/sports'); res.end(); return }
+  const asked = one ? [one] : (u.searchParams.get('sports') || '').toLowerCase().split(',');
+  let sel = KEYS.filter(k => asked.includes(k));
+  if (sel.length === KEYS.length) sel = [];
+  const frag = u.searchParams.has('frag');
 
   const [all, L] = await Promise.all([getGames(), logos()]);
-  const games = sport ? all.filter(g => g.sp === sport) : all;
-  const name = sport ? SPORTS[sport] : '';
+  const games = sel.length ? all.filter(g => sel.includes(g.sp)) : all;
+  const sport = sel.length === 1 ? sel[0] : '';
+  const names = sel.map(k => SPORTS[k]);
+  const name = names.length ? list(names) : '';
   const svcs = [...new Set(games.flatMap(g => g.on.map(o => SVC[o.k].n)))];
   const leagues = [...new Set(games.map(g => g.lg))];
 
   // Dated like the daily "what's on today" roundups people search for. Eastern time, since US schedules are.
   const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
-  const title = sport ? `${name} on TV today (${today}): every game, channel & how to stream | Whatshouldwewatch.tv`
-    : `Sports on TV today (${today}): every game, channel & how to stream | Whatshouldwewatch.tv`;
+  const title = `${name || 'Sports'} on TV today (${today}): every game, channel & how to stream | Whatshouldwewatch.tv`;
   const desc = games.length
     ? `${games.length} ${name ? name.toLowerCase() + ' ' : ''}game${games.length > 1 ? 's' : ''} streaming this week${leagues.length ? ` (${list(leagues.slice(0, 4))})` : ''}, on ${list(svcs.slice(0, 4))}. See what's live now and where to watch each game.`
     : `Which ${name ? name.toLowerCase() : 'sports'} games are streaming today, and on which service: Peacock, Prime Video, Paramount+, HBO Max, Disney+, Netflix, Apple TV, YouTube TV and Fubo.`;
-  // Service filter: every service with a game this week (across all sports, so the row doesn't shift between tabs).
-  const keys = Object.keys(SVC).filter(k => all.some(g => g.on.some(o => o.k === k)));
-  const meta = Object.fromEntries(keys.map(k => [k, { n: SVC[k].n, c: SVC[k].c, t: SVC[k].t }]));
-  const logoMap = Object.fromEntries(keys.filter(k => L[k]).map(k => [k, L[k]]));
   const canon = `${BASE}/sports${sport ? '/' + sport : ''}`;
 
   // Group: live now, then one section per day (Eastern).
@@ -40,32 +46,89 @@ export default async function handler(req, res) {
   }
   for (const [, xs] of byDay) groups.push(['', xs[0].at, xs]);
 
-  const body = `<div class="crumbs"><a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}</div>
-<section class="intro"><h1>${sport ? `${esc(name)} on TV today` : 'Sports on TV today'}<span class="hd"> · ${esc(today)}</span></h1>
-<p>${sport ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix, Apple TV, YouTube TV and Fubo this week, including games on NBC, CBS, FOX, TNT and ESPN that stream on those services.</p></section>
-${sportTabs(sport)}
-${games.length && keys.length > 1 ? `<div class="svcf" id="svcf" role="group" aria-label="Streaming services" hidden></div>` : ''}
-${groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2><div class="grid">${xs.map(g => card(g, L)).join('')}</div></section>`).join('')
-    : `<p class="empty">No ${name ? esc(name.toLowerCase()) + ' ' : ''}games on these services this week. ${sport === 'baseball' ? 'MLB is in its off-season.' : ''}</p>`}
-<p class="empty" id="svcEmpty" hidden>No games on the selected services this week.</p>
-${games.length && keys.length > 1 ? `<script>
-/* Streaming service filter, same behaviour as the home page chips. Kept for 30 minutes within a visit, across sport tabs. */
-(()=>{const S=${json(meta)},L=${json(logoMap)},K=${json(keys)},IMG='https://image.tmdb.org/t/p/w92',KEY='wsw-sp-svc';
-const bar=document.getElementById('svcf'),empty=document.getElementById('svcEmpty');bar.hidden=false;
-const X='<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const crumbs = `<a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}`;
+  const intro = `<h1>${esc(name || 'Sports')} on TV today<span class="hd"> · ${esc(today)}</span></h1>
+<p>${name ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix, Apple TV, YouTube TV and Fubo this week, including games on NBC, CBS, FOX, TNT and ESPN that stream on those services.</p>`;
+  const sched = (groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2><div class="grid">${xs.map(g => card(g, L)).join('')}</div></section>`).join('')
+    : `<p class="empty">No ${name ? esc(name.toLowerCase()) + ' ' : ''}games on these services this week. ${sport === 'baseball' ? 'MLB is in its off-season.' : ''}</p>`)
+    + '<p class="empty" id="svcEmpty" hidden>No games on the selected services this week.</p>';
+
+  if (frag) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    res.status(200).json({ title, crumbs, intro, sched });
+    return;
+  }
+
+  // Service pills: every service with a game this week (across all sports, so the row doesn't shift).
+  const keys = Object.keys(SVC).filter(k => all.some(g => g.on.some(o => o.k === k)));
+  const meta = Object.fromEntries(keys.map(k => [k, { n: SVC[k].n, c: SVC[k].c, t: SVC[k].t }]));
+  const logoMap = Object.fromEntries(keys.filter(k => L[k]).map(k => [k, L[k]]));
+
+  const body = `<div class="crumbs" id="crumbs">${crumbs}</div>
+<section class="intro" id="intro">${intro}</section>
+<div class="bar-f">
+  <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
+  <div class="gsel${sel.length ? ' on' : ''}" id="spG"><span class="gl2" id="spL">Sport:</span><span class="gbox" id="spBox"><button type="button" class="dd-btn" id="spBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="spL spBtn">${esc(sel.length > 1 ? sel.length + ' sports' : name || 'All')}</button>${CHEV}<ul class="dd-menu" id="spMenu" role="listbox" aria-multiselectable="true" aria-labelledby="spL"></ul></span></div>
+</div>
+<div id="sched">${sched}</div>
+<script>
+(()=>{const S=${json(meta)},L=${json(logoMap)},K=${json(keys)},SP=${json(SPORTS)},SK=Object.keys(SP),IMG='https://image.tmdb.org/t/p/w92',KEY='wsw-sp-svc';
 const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const X='<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const $=id=>document.getElementById(id),chips=$('chips'),pw=$('pwrap'),sched=$('sched');
+
+/* Streaming service pills (left). Same behaviour as the home page. Kept for 30 minutes within a visit. */
 let on=new Set(K);try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');if(s&&Date.now()-(s.t||0)<18e5&&Array.isArray(s.on)){const v=s.on.filter(k=>K.includes(k));if(v.length)on=new Set(v)}}catch(_){}
 const pill=(o,more)=>'<span class="sv">'+(L[o.k]?'<img class="svi" src="'+IMG+e(L[o.k])+'" alt="">':'')+e(S[o.k].n)+(o.via?' · '+e(o.via):'')+(more?' +'+more:'')+'</span>';
-function draw(){const all=on.size===K.length,sel=k=>!all&&on.has(k);
- bar.innerHTML='<button class="chip all" aria-pressed="'+all+'" data-s="*">All</button>'+K.map(k=>'<button class="chip" aria-pressed="'+sel(k)+'" data-s="'+k+'"'+(sel(k)?' aria-label="'+e(S[k].n)+', selected. Remove filter"':'')+'>'+(L[k]?'<img class="lg" src="'+IMG+e(L[k])+'" alt="">':'')+e(S[k].n)+(sel(k)?X:'')+'</button>').join('');
- let n=0;document.querySelectorAll('.gm[data-on]').forEach(a=>{let o=[];try{o=JSON.parse(a.dataset.on)}catch(_){}const m=all?o:o.filter(x=>on.has(x.k));a.hidden=!m.length;if(!m.length)return;n++;
+function drawChips(){const all=on.size===K.length,p=k=>!all&&on.has(k);
+ chips.innerHTML='<button type="button" class="chip all" aria-pressed="'+all+'" data-s="*">All</button>'+K.map(k=>'<button type="button" class="chip" aria-pressed="'+p(k)+'" data-s="'+k+'"'+(p(k)?' aria-label="'+e(S[k].n)+', selected. Remove filter"':'')+'>'+(L[k]?'<img class="lg" src="'+IMG+e(L[k])+'" alt="">':'')+e(S[k].n)+(p(k)?X:'')+'</button>').join('');fades()}
+function apply(){const all=on.size===K.length;let n=0;
+ sched.querySelectorAll('.gm[data-on]').forEach(a=>{let o=[];try{o=JSON.parse(a.dataset.on)}catch(_){}const m=all?o:o.filter(x=>on.has(x.k));a.hidden=!m.length;if(!m.length)return;n++;
   const s=S[m[0].k];if(!s)return;a.style.setProperty('--c',s.c);a.style.setProperty('--t',s.t);a.classList.toggle('light',s.t!=='#fff');a.querySelector('.gm-sv').innerHTML=pill(m[0],m.length-1)});
- document.querySelectorAll('section.day').forEach(s=>{s.hidden=!s.querySelector('.gm:not([hidden])')});empty.hidden=!!n||!document.querySelector('.gm[data-on]')}
-bar.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.s;
+ sched.querySelectorAll('section.day').forEach(s=>{s.hidden=!s.querySelector('.gm:not([hidden])')});
+ const em=$('svcEmpty');if(em)em.hidden=!!n||!sched.querySelector('.gm[data-on]')}
+chips.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.s;
  if(k==='*')on=new Set(K);else if(on.size===K.length)on=new Set([k]);else{on.has(k)?on.delete(k):on.add(k);if(!on.size)on=new Set(K)}
- try{sessionStorage.setItem(KEY,JSON.stringify({on:[...on],t:Date.now()}))}catch(_){}draw()});
-draw()})();
-</script>` : ''}`;
+ try{sessionStorage.setItem(KEY,JSON.stringify({on:[...on],t:Date.now()}))}catch(_){}drawChips();apply()});
+function fades(){pw.classList.toggle('l',chips.scrollLeft>2);pw.classList.toggle('e',chips.scrollLeft+chips.clientWidth>=chips.scrollWidth-2)}
+chips.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);
+
+/* Sport dropdown (right), multi-select. One sport -> /sports/<sport>, several -> /sports?sports=a,b. */
+let sel=new Set(${json(sel)});const g=$('spG'),box=$('spBox'),btn=$('spBtn'),menu=$('spMenu');
+const picked=()=>SK.filter(k=>sel.has(k));
+const items=()=>[...menu.querySelectorAll('button')];
+function drawSp(){const a=picked();btn.textContent=!a.length?'All':a.length===1?SP[a[0]]:a.length+' sports';g.classList.toggle('on',a.length>0);
+ if(!menu.firstChild)menu.innerHTML=['',...SK].map(k=>'<li role="none"><button type="button" role="option" data-v="'+k+'" tabindex="-1">'+(k?e(SP[k]):'All')+CHECK+'</button></li>').join('');
+ items().forEach(b=>b.setAttribute('aria-selected',b.dataset.v?sel.has(b.dataset.v):!a.length))}
+const fit=()=>{menu.style.left='';menu.style.right='';const pad=12,m=menu.getBoundingClientRect(),bx=box.getBoundingClientRect();
+ if(m.left<pad){menu.style.right='auto';menu.style.left=(pad-bx.left)+'px'}else if(m.right>innerWidth-pad){menu.style.right=(bx.right-(innerWidth-pad))+'px'}};
+const open=()=>{drawSp();box.classList.add('open');btn.setAttribute('aria-expanded','true');fit();const c=items().find(b=>b.getAttribute('aria-selected')==='true')||items()[0];c&&c.focus({preventScroll:true})};
+const close=f=>{box.classList.remove('open');btn.setAttribute('aria-expanded','false');if(f)btn.focus()};
+btn.addEventListener('click',()=>box.classList.contains('open')?close():open());
+btn.addEventListener('keydown',ev=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(ev.key)){ev.preventDefault();open()}});
+menu.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const v=b.dataset.v;
+ if(!v)sel.clear();else{sel.has(v)?sel.delete(v):sel.add(v);if(sel.size===SK.length)sel.clear()}
+ drawSp();load()});
+menu.addEventListener('keydown',ev=>{const a=items(),i=a.indexOf(document.activeElement);
+ if(ev.key==='ArrowDown'){ev.preventDefault();a[Math.min(a.length-1,i+1)].focus()}else if(ev.key==='ArrowUp'){ev.preventDefault();a[Math.max(0,i-1)].focus()}
+ else if(ev.key==='Home'){ev.preventDefault();a[0].focus()}else if(ev.key==='End'){ev.preventDefault();a[a.length-1].focus()}
+ else if(ev.key==='Escape'){ev.preventDefault();close(true)}else if(ev.key==='Tab')close()});
+document.addEventListener('click',ev=>{if(!ev.target.closest('#spBox'))close()});
+
+const localize=root=>root.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateTime);if(isNaN(d))return;const k=el.dataset.k;
+ const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+ el.textContent=k==='d'?d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}):k==='dt'?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+t:t.replace(/ [A-Z]{2,4}$/,'')});
+let tok=0,tmr;
+function load(){clearTimeout(tmr);tmr=setTimeout(async()=>{const a=picked(),t=++tok;sched.classList.add('ld');
+ const path=a.length===1?'/sports/'+a[0]:'/sports'+(a.length?'?sports='+a.join(','):'');
+ try{const r=await fetch('/api/sports-page?frag=1'+(a.length?'&sports='+a.join(','):''));if(!r.ok)throw 0;const j=await r.json();if(t!==tok)return;
+  $('crumbs').innerHTML=j.crumbs;$('intro').innerHTML=j.intro;sched.innerHTML=j.sched;document.title=j.title;localize($('intro'));localize(sched);apply();
+  history.replaceState(history.state,'',path)}catch(_){if(t===tok)location.href=path}finally{if(t===tok)sched.classList.remove('ld')}},250)}
+
+drawChips();apply()})();
+</script>`;
 
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: title.split(' | ')[0], url: canon, description: desc,
