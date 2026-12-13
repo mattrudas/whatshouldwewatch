@@ -67,7 +67,10 @@ button,input{font:inherit;color:inherit}
       <div class="nright"><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timerLabel">Set a time limit</span></button><a class="nsign" href="#signin" id="openSign" aria-haspopup="dialog">Sign in</a></div>
     </div>
   </nav>
+  <div class="hstack">
   <div class="slides" id="slides" tabindex="0" aria-live="polite"></div>
+  <div class="slides off" id="slidesSp" tabindex="-1" aria-live="polite" aria-hidden="true"></div>
+  </div>
   <div class="fxctl"><div class="wrap">
     <div class="dots" id="dots" role="group" aria-label="Choose slide"></div>
     <button class="arw" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -290,6 +293,22 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .brand span{font:500 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;white-space:nowrap}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
 .slides::-webkit-scrollbar{display:none}
+/* Hero swap (Type: Sports): the movie and game tracks share one cell and crossfade. */
+.hstack{display:grid}
+.hstack>.slides{grid-area:1/1;transition:opacity .5s cubic-bezier(.2,.7,.2,1),visibility .5s}
+.hstack>.slides.off,.hstack>.slides.swap{opacity:0;visibility:hidden;pointer-events:none}
+.hstack>.slides .slide .body{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.hstack>.slides.off .slide .body,.hstack>.slides.swap .slide .body{transform:translateY(12px)}
+@media(prefers-reduced-motion:reduce){.hstack>.slides,.hstack>.slides .slide .body{transition:none}}
+.slide.gs .bg{background:linear-gradient(110deg,var(--a) 0 50%,var(--h) 50% 100%)}
+.slide.gs .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,11,.94) 0,rgba(11,11,11,.72) 40%,rgba(11,11,11,.2) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 45%)}
+.slide.gs .body{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.slide.gs .body>.wrap{width:100%}
+@media(min-width:901px){.slide.gs h2,.slide.gs p:not(.eyebrow){max-width:calc(100% - 2*clamp(96px,11vw,160px) - 120px)}}
+.gs .glogos{position:absolute;top:50%;right:max(var(--gut),calc((100% - var(--max))/2 + var(--gut)));transform:translateY(-50%);display:flex;align-items:center;gap:clamp(14px,2.4vw,32px)}
+.gs .glogos img,.gs .glogos i{display:block;width:clamp(96px,11vw,160px);aspect-ratio:1;border-radius:50%;background:#fff;padding:clamp(14px,1.6vw,22px);object-fit:contain;box-sizing:border-box}
+.gs .glogos span{font:500 18px/1 "Hanken Grotesk",system-ui,sans-serif;color:rgba(255,255,255,.75)}
+@media(max-width:900px){.gs .glogos{position:static;transform:none;margin-bottom:18px;gap:10px}.gs .glogos img,.gs .glogos i{width:56px;padding:8px}.gs .glogos span{font-size:14px}}
 .slide{position:relative;flex:0 0 100%;scroll-snap-align:start;min-height:clamp(520px,66vh,620px);display:flex;flex-direction:column;justify-content:flex-end}
 .slide .bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 78% 35%,var(--c) 0,color-mix(in srgb,var(--c) 28%,#0b0b0b) 40%,#0b0b0b 78%);--ms:150px}
 .slide .bg::after{background:linear-gradient(90deg,rgba(11,11,11,.94) 0,rgba(11,11,11,.7) 42%,rgba(11,11,11,.12) 100%),linear-gradient(0deg,#0b0b0b 0,rgba(11,11,11,0) 45%)}
@@ -687,6 +706,7 @@ function renderSports(){
  const every=st.on.size===order.length;
  const sp=document.getElementById('sport');sp.value=st.sport;sp.closest('.gsel').classList.toggle('on',!!st.sport);
  const gs=SP.games.filter(g=>!st.sport||SPORT_OF[g.lg]===st.sport).map(g=>({...g,on:g.on.filter(o=>S[o.k]&&(every||st.on.has(o.k)))})).filter(g=>g.on.length);
+ window.__spHero&&window.__spHero(gs);
  const today=new Date(),tmw=new Date(Date.now()+864e5),rows=[],by=new Map();
  const live=gs.filter(g=>g.live);if(live.length)rows.push(['Live now',live]);
  for(const g of gs.filter(g=>!g.live)){const d=new Date(g.at),key=dayKey(d);if(!by.has(key))by.set(key,{d,xs:[]});by.get(key).xs.push(g)}
@@ -700,6 +720,7 @@ function render(){
  drawChips();drawSrc();
  document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';document.getElementById('sportG').style.display=st.kind==='sports'?'':'none';
  if(st.kind==='sports'){renderSports();return}
+ window.__spHero&&window.__spHero(null);
  const best=new Map();
  const kinds=st.kind==='all'?['movie','tv']:[st.kind];
  order.filter(k=>st.on.has(k)).forEach(k=>kinds.forEach(kd=>(D[k][kd]||[]).forEach((t,i)=>{const b=best.get(t);if(!b||i<b.i)best.set(t,{t,k,kd,i})})));
@@ -812,17 +833,55 @@ slidesEl.innerHTML=FEAT.map((f,i)=>{const k=f.svc[0],B=BASE[k],m=mv(f.t,k);const
  ${i===0?'<h1>':'<h2>'}<a class="htl" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt}>${esc(f.t)}</a>${i===0?'</h1>':'</h2>'}
  <p>${esc(f.d)}</p>
  <div class="hctas"><a class="watch" data-k="${k}" href="${(GO[f.svc[0]]||GO.jw)(encodeURIComponent(f.t))}" target="_blank" rel="noopener" tabindex="-1">${esc(f.btn)}</a><a class="hmore" href="${page(f.t,f.ty,f.svc[0],0,'')}"${tgt} tabindex="-1">Learn more</a></div></div></div></article>`}).join('');
-dotsEl.innerHTML=FEAT.map((f,i)=>`<button aria-label="${esc(BASE[f.svc[0]].n)}: ${esc(f.t)}" data-i="${i}"></button>`).join('');
+const spEl=document.getElementById('slidesSp');
+let act=slidesEl,cnt=FEAT.length;
+const drawDots=labels=>{dotsEl.innerHTML=labels.map((l,i)=>`<button aria-label="${esc(l)}" data-i="${i}"></button>`).join('');document.querySelector('.fxctl').style.visibility=labels.length>1?'':'hidden'};
+drawDots(FEAT.map(f=>BASE[f.svc[0]].n+': '+f.t));
 let cur=0;
-function setCur(i){cur=i;dotsEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));slidesEl.querySelectorAll('.slide').forEach((sl,j)=>sl.querySelectorAll('.watch,.hmore').forEach(a=>a.tabIndex=j===i?0:-1))}
-function go(i){i=(i+FEAT.length)%FEAT.length;target=i;slidesEl.scrollTo({left:i*slidesEl.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setCur(i)}
+function setCur(i){cur=i;dotsEl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===i));act.querySelectorAll('.slide').forEach((sl,j)=>sl.querySelectorAll('.watch,.hmore').forEach(a=>a.tabIndex=j===i?0:-1))}
+function go(i){i=(i+cnt)%cnt;target=i;act.scrollTo({left:i*act.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setCur(i)}
 dotsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
-slidesEl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
-let settle,target=null;slidesEl.addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(()=>{const n=Math.round(slidesEl.scrollLeft/slidesEl.clientWidth);if(target!==null&&n!==target)return;target=null;setCur(n)},140)},{passive:true});
-['pointerdown','wheel','touchstart'].forEach(ev=>slidesEl.addEventListener(ev,()=>{target=null},{passive:true}));
-addEventListener('resize',()=>slidesEl.scrollTo({left:cur*slidesEl.clientWidth}));
+let settle,target=null;
+[slidesEl,spEl].forEach(el=>{
+ el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+ el.addEventListener('scroll',()=>{if(el!==act)return;clearTimeout(settle);settle=setTimeout(()=>{const n=Math.round(el.scrollLeft/el.clientWidth);if(target!==null&&n!==target)return;target=null;setCur(n)},140)},{passive:true});
+ ['pointerdown','wheel','touchstart'].forEach(ev=>el.addEventListener(ev,()=>{target=null},{passive:true}))});
+addEventListener('resize',()=>act.scrollTo({left:cur*act.clientWidth}));
 setCur(0);
+
+// ---- Sports hero: with Type set to Sports, the hero crossfades to the day's big games (team colours and logos). ----
+// Picks up to 6 games from now to 36 hours out that pass the Service and Sport filters: live games first, then the biggest
+// (NFL, then national prime-time windows, then streaming-only games), shown in start-time order.
+const LGW={'NFL':6,'NBA':4,'College Football':3,'Premier League':3,'Champions League':3,'NHL':3,'MLB':3,'WNBA':2,'MLS':2};
+const ET=d=>+new Date(d).toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hour12:false});
+function pickHero(gs){const until=Date.now()+36*36e5;
+ const sc=g=>(g.live?20:0)+(LGW[g.lg]||1)+(ET(g.at)>=19?3:0)+(!['ytv','fubo'].includes(g.on[0].k)?2:0);
+ return gs.filter(g=>g.live||new Date(g.at)<until).map(g=>[g,sc(g)]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])
+  .sort((a,b)=>(b.live-a.live)||(new Date(a.at)-new Date(b.at)))}
+function gameSlide(g,i,n){const o=g.on[0],k=o.k,B=BASE[k]||S[k],d=new Date(g.at),today=new Date(),tmw=new Date(Date.now()+864e5);
+ const day=dayKey(d)===dayKey(today)?'Today':dayKey(d)===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long'});
+ const when=g.live?'Live now':`${day} · ${d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`;
+ const t=`${g.away.n} at ${g.home.n}`,q=encodeURIComponent(g.away.n+' '+g.home.n),lg=LOGO[k]?`<img class="plogo" src="${IMG}w92${LOGO[k]}" alt="">`:'<i></i>';
+ const det=[g.lg,g.live&&g.st?g.st:'',g.live&&(g.away.score||g.home.score)?`${g.away.n} ${g.away.score||0}, ${g.home.n} ${g.home.score||0}`:'',!g.live&&g.venue?g.venue:''].filter(Boolean).join(' · ');
+ const logo=x=>x.logo?`<img src="${esc(x.logo)}" alt="">`:'<i></i>';
+ const href=SUB&&g.slug?'/game/'+encodeURIComponent(g.slug):'';
+ return `<article class="slide gs" role="group" aria-roledescription="slide" aria-label="${i+1} of ${n}: ${esc(t)}"><div class="bg" style="--a:${g.away.c||B.c};--h:${g.home.c||g.home.c2||B.c}"></div><div class="body"><div class="wrap">
+ <div class="glogos" aria-hidden="true">${logo(g.away)}<span>at</span>${logo(g.home)}</div>
+ <p class="eyebrow">${esc(when)} on</p><div class="pills"><span class="pill${B.t!=='#fff'?' dk':''}" data-k="${k}" style="--c:${B.c};--t:${B.t}">${lg}${esc(B.n)}${o.via?' · '+esc(o.via):''}</span></div>
+ <h2>${href?`<a class="htl" href="${href}">${esc(t)}</a>`:esc(t)}</h2><p>${esc(det)}</p>
+ <div class="hctas"><a class="watch" data-k="${k}" href="${(GO[k]||GO.jw)(q)}" target="_blank" rel="noopener" tabindex="-1">${LOGO[k]?`<img class="wlogo" src="${IMG}w92${LOGO[k]}" alt="">`:''}Watch on ${esc(B.n)}</a>${href?`<a class="hmore" href="${href}" tabindex="-1">Game details</a>`:''}</div></div></div></article>`}
+let heroSig='',swapT;
+window.__spHero=gs=>{const games=gs?pickHero(gs):[],on=games.length>0;
+ const sig=on?games.map(g=>g.id+(g.live?g.away.score+'-'+g.home.score:'')+g.on[0].k).join('|')+(Object.keys(LOGO).length?'L':''):'';
+ if(sig===heroSig)return;const was=heroSig;heroSig=sig;
+ const fill=()=>{spEl.innerHTML=games.map((g,i)=>gameSlide(g,i,games.length)).join('');spEl.scrollLeft=0;cnt=games.length;drawDots(games.map(g=>`${g.away.n} at ${g.home.n}`));setCur(0)};
+ const show=el=>{const other=el===slidesEl?spEl:slidesEl;act=el;el.classList.remove('off');el.removeAttribute('aria-hidden');el.tabIndex=0;other.classList.add('off');other.setAttribute('aria-hidden','true');other.tabIndex=-1};
+ clearTimeout(swapT);
+ if(!on){if(act!==slidesEl){cnt=FEAT.length;drawDots(FEAT.map(f=>BASE[f.svc[0]].n+': '+f.t));show(slidesEl);slidesEl.scrollLeft=0;setCur(0)}return}
+ if(act===spEl&&was){spEl.classList.add('swap');swapT=setTimeout(()=>{fill();requestAnimationFrame(()=>spEl.classList.remove('swap'))},matchMedia('(prefers-reduced-motion: reduce)').matches?0:260);return}
+ fill();show(spEl)};
+if(st.kind==='sports'&&SP)render();
 
 // ---- Search ----
 const buildIdx=()=>{const m=new Map();const add=(t,k,ty,r)=>{const key=t+'|'+k,o=m.get(key);if(!o||r<o.r)m.set(key,{t,k,ty,r})};
