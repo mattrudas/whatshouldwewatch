@@ -58,7 +58,7 @@ export default async function handler(req, res) {
   let d = null, image = `${BASE}/og.png`, year = u.searchParams.get('y') || '';
   if (id && token) {
     const [detail, svc] = await Promise.all([
-      tmdb(`/${id}?language=en-US&append_to_response=credits,watch/providers`, token).catch(() => null),
+      tmdb(`/${id}?language=en-US&append_to_response=credits,watch/providers,videos`, token).catch(() => null),
       s ? s : serviceFor(id, ty),
     ]);
     d = detail; s = svc;
@@ -70,6 +70,10 @@ export default async function handler(req, res) {
     }
   }
   const overview = (d && d.overview) || '';
+  // Trailer: TMDB's YouTube videos, preferring an official trailer, then any trailer, then a teaser.
+  const vids = ((d && d.videos && d.videos.results) || []).filter(v => v.site === 'YouTube' && /^[\w-]{6,20}$/.test(v.key || ''));
+  const pick = (type, off) => vids.find(v => v.type === type && (!off || v.official));
+  const trailer = pick('Trailer', true) || pick('Trailer') || pick('Teaser', true) || pick('Teaser') || null;
 
   const where = s === 'theaters' ? 'in theaters' : s === 'rent' ? 'to rent or buy' : NAMES[s] ? `on ${NAMES[s]}` : '';
   const title = t ? `${t}${year ? ` (${year})` : ''}: where to watch${where ? ` ${where}` : ''} | Whatshouldwewatch.tv` : 'Whatshouldwewatch.tv';
@@ -97,6 +101,7 @@ export default async function handler(req, res) {
     ...(d && d.genres && d.genres.length && { genre: d.genres.map(g => g.name) }),
     ...(by.length && { [ty === 'tv' ? 'creator' : 'director']: by.map(name => ({ '@type': 'Person', name })) }),
     ...(cast.length && { actor: cast.map(name => ({ '@type': 'Person', name })) }),
+    ...(trailer && { trailer: { '@type': 'VideoObject', name: `${t} trailer`, description: trailer.name || `Official trailer for ${t}`, thumbnailUrl: `https://i.ytimg.com/vi/${trailer.key}/hqdefault.jpg`, embedUrl: `https://www.youtube-nocookie.com/embed/${trailer.key}`, ...(trailer.published_at && { uploadDate: trailer.published_at }) } }),
   };
 
   const meta = [
@@ -142,6 +147,8 @@ export default async function handler(req, res) {
     .replace('<meta name="robots" content="noindex"><!--META-->', meta)
     .replace('<h1 id="t"></h1>', `<h1 id="t">${attr(t)}</h1>`);
   if (overview) html = html.replace('<div id="ov"><p class="muted">Loading…</p></div>', `<div id="ov"><p>${attr(overview)}</p></div>`);
+  // Loads as a still with a play button; the YouTube player only loads when someone presses play.
+  if (trailer) html = html.replace('<div id="trailer" hidden></div>', `<div id="trailer"><h2>Trailer</h2><button class="tr" type="button" data-yt="${attr(trailer.key)}" aria-label="Play the ${attr(t)} trailer" style="background-image:url(https://i.ytimg.com/vi/${attr(trailer.key)}/hqdefault.jpg)"><span class="tr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></button></div>`);
   if (facts.length) html = html.replace('<dl class="facts" id="facts"></dl>', `<dl class="facts" id="facts">${facts.map(([a, b]) => `<dt>${attr(a)}</dt><dd>${attr(b)}</dd>`).join('')}</dl>`);
   if (qa.length) html = html.replace('<div id="qa" hidden></div>', `<details class="qa" id="qa"><summary><h2>Quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${qa.map(([q, a]) => `<dt>${attr(q)}</dt><dd>${attr(a)}</dd>`).join('')}</dl></details>`);
   if (watchHead) html = html.replace('<aside class="watch" id="watch" aria-labelledby="wh"></aside>', `<aside class="watch" id="watch" aria-labelledby="wh"><h2 id="wh">${attr(watchHead)}</h2></aside>`);

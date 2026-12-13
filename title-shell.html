@@ -62,6 +62,16 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:
 @media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}.watch{order:-1}}
 h2{font-size:20px;margin-bottom:12px}
 .about p{margin:0 0 16px;font-size:16px;line-height:1.6;max-width:680px}
+#trailer{margin-top:36px}#trailer h2{margin:0 0 16px}
+.tr{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:16px;overflow:hidden;cursor:pointer;background:#111 center/cover no-repeat}
+.tr::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.24);transition:background .2s}
+.tr:hover::after{background:rgba(0,0,0,.12)}
+.tr-play{position:absolute;z-index:1;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;background:rgba(28,28,28,.8);border:1px solid rgba(255,255,255,.18);color:#fff;transition:transform .2s}
+.tr:hover .tr-play{transform:scale(1.06)}
+.tr-play svg{width:24px;height:24px;margin-left:2px}
+.tr:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.trf{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
+@media (prefers-reduced-motion:reduce){.tr-play,.tr::after{transition:none}}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:20px 0 0;font-size:15px}
 .facts dt{color:var(--dim)}
 .facts dd{margin:0}
@@ -150,6 +160,7 @@ footer p{margin:0}
       <h2 id="ah">About</h2>
       <div id="ov"><p class="muted">Loading…</p></div>
       <dl class="facts" id="facts"></dl>
+      <div id="trailer" hidden></div>
       <div id="castWrap" hidden><h2 style="margin-top:36px">Cast</h2><div class="cast" id="cast"></div></div>
       <div id="qa" hidden></div>
     </section>
@@ -258,5 +269,11 @@ fetch('/api/tmdb?'+qs).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
 <script src="/library.js"></script>
 <script src="/auth.js"></script>
 <script src="/nav.js"></script>
+<script>
+// Trailer: swap the still for the YouTube player on press (privacy-enhanced domain, autoplay since they asked for it).
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tr[data-yt]');if(!b)return;
+ var f=document.createElement('iframe');f.className='trf';f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.yt)+'?autoplay=1&rel=0&playsinline=1';
+ f.title=b.getAttribute('aria-label').replace(/^Play the /,'');f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;b.replaceWith(f);f.focus()});
+</script>
 </body>
 </html>
