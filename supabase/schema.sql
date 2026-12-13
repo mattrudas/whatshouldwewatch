@@ -80,3 +80,10 @@ drop policy if exists "read own events" on public.library_events;
 create policy "read own events" on public.library_events for select using (auth.uid() = user_id);
 drop policy if exists "log own events" on public.library_events;
 create policy "log own events" on public.library_events for insert with check (auth.uid() = user_id);
+
+-- Let signed-in users reach these tables through the site at all. Supabase projects created after
+-- May 30, 2026 no longer grant new tables to the API automatically. The row rules above still decide
+-- which rows each person sees; nothing is granted to signed-out (anon) visitors.
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.library to authenticated;
+grant select, insert on public.library_events to authenticated;
