@@ -1,8 +1,8 @@
 // /team/<league>/<team> -> "<Team> schedule <season>": every game this season, with the channel for each and
 // where to stream it, plus results so far. Rendered on the server so search engines see the whole season.
-// Only teams in TEAM_PAGES (api/_teams.js) have a page for now; any other address is a 404.
+// Every team in TEAM_LEAGUES (api/_teams.js) has a page; anything else is a 404.
 import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
-import { TEAM_LEAGUES, TEAM_PAGES, leagueTeams, teamSeason } from './_teams.js';
+import { TEAM_LEAGUES, leagueTeams, teamSeason } from './_teams.js';
 import { page, svcPill, timeEl, esc } from './_layout.js';
 
 const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
     res.status(404).send(page({ title: 'Team not found | Whatshouldwewatch.tv', desc: 'This team page does not exist.', robots: 'noindex',
       body: `<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a></div><section class="intro"><h1>Team not found</h1><p>We don't have a schedule page for this team yet. Here's <a href="/sports">what's on now</a>.</p></section>` }));
   };
-  if (!L0 || !TEAM_PAGES.includes(`${key}/${slug}`)) return missing();
+  if (!L0 || !slug) return missing();
 
   const t = (await leagueTeams(key)).find(x => x.slug === slug);
   if (!t) return missing();
@@ -66,7 +66,7 @@ export default async function handler(req, res) {
     const name = `${g.opp.logo ? `<img src="${esc(g.opp.logo)}" alt="" loading="lazy">` : ''}${esc(g.opp.n)}`;
     return `<span class="va">${g.home ? 'vs' : 'at'}</span>${live.has(g.slug) ? `<a href="/game/${esc(g.slug)}">${name}</a>` : `<span>${name}</span>`}`;
   };
-  const row = g => `<li class="tg"><div class="tg-d">${g.final ? esc(et(g.at, { weekday: 'short', month: 'short', day: 'numeric' })) : timeEl(g.at, 'dt')}${g.post ? ' · Playoffs' : ''}</div>
+  const row = g => `<li class="tg"><div class="tg-d">${g.final || g.tba ? esc(et(g.at, { weekday: 'short', month: 'short', day: 'numeric' })) + (g.tba && !g.final ? ' · Time TBA' : '') : timeEl(g.at, 'dt')}${g.post ? ' · Playoffs' : ''}</div>
 <div class="tg-o">${opp(g)}</div><div class="tg-w">${where(g)}</div>
 <div class="tg-r">${g.final ? `<span class="${g.win === 'W' ? 'w' : g.win === 'L' ? 'l' : ''}">${esc(g.win)}</span> ${esc(g.my)}–${esc(g.their)}` : g.live ? `<span class="live">Live${g.detail ? ' · ' + esc(g.detail) : ''}</span>` : ''}</div></li>`;
 
@@ -85,7 +85,7 @@ export default async function handler(req, res) {
   const canon = `${BASE}/team/${key}/${slug}`;
 
   const faq = [];
-  if (next) faq.push([`What channel is the ${t.n} game on?`, `The next game, ${next.home ? 'at home against' : 'away at'} the ${next.opp.full || next.opp.n} on ${et(next.at, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET, is on ${whereTxt(next)}.`]);
+  if (next) faq.push([`What channel is the ${t.n} game on?`, `The next game, ${next.home ? 'at home against' : 'away at'} the ${next.opp.full || next.opp.n} on ${next.tba ? et(next.at, { weekday: 'long', month: 'short', day: 'numeric' }) + ' (time to be announced)' : et(next.at, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'}, is on ${whereTxt(next)}.`]);
   if (left.length) faq.push([`How can I watch the ${t.n} without cable?`, `${nat.length} of the ${left.length} remaining game${left.length === 1 ? '' : 's'} ${nat.length === 1 ? 'is' : 'are'} on national TV${svcRank.length ? `, streaming on ${list(svcRank.map(([k, c]) => `${SVC[k].n} (${c})`))}` : ''}.${nat.some(g => g.on.some(o => o.k === 'ytv' || o.k === 'fubo')) ? ' YouTube TV and Fubo carry the national TV channels too.' : ''}${locals.length && nat.length < left.length ? ` ${left.length - nat.length === 1 ? 'The other game is' : `The other ${left.length - nat.length} are`} on local TV (${list(locals)}).` : ''}`]);
   if (done.length) faq.push([`What is the ${t.n} record?`, `${w}–${l} so far this season.`]);
 
