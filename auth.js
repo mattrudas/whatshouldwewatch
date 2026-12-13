@@ -22,7 +22,10 @@
     if (!btn) return;
     btn.classList.toggle('in', !!s);
     btn.textContent = s ? firstName(s) : 'Sign in';
-    if (s) { const pre = document.createElement('span'); pre.className = 'nsi'; pre.textContent = 'Signed in as '; btn.prepend(pre) }
+    if (s) {
+      const pre = document.createElement('span'); pre.className = 'nsi'; pre.textContent = 'Signed in as '; btn.prepend(pre);
+      btn.insertAdjacentHTML('beforeend', '<svg class="nchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+    }
   };
 
   const dlg = document.getElementById('signDlg');
