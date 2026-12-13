@@ -663,14 +663,15 @@ const AW=[
  {t:'Project Hail Mary',k:'prime',aw:'4 Golden Globe nominations'}
 ];
 const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
-const order=['netflix','max','prime','disney','hulu','apple','para','peacock','theaters'];
+// Streaming services only. Theaters (D.theaters) stays in the data for search and awards, but isn't a filter or a row (Dec 2026).
+const order=['netflix','max','prime','disney','hulu','apple','para','peacock'];
 const st={on:new Set(order),genre:'',kind:'movie',sport:''};
 // Filters carry over only within a visit: back/forward, a reload or a See-more list page, within 30 minutes. A fresh visit, or clicking Home from another page, starts from the default view.
 const NAVT=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type,OAUTH=(()=>{try{const v=sessionStorage.getItem('wsww-oauth');sessionStorage.removeItem('wsww-oauth');return !!v}catch(e){return false}})(),KEEP=NAVT==='back_forward'||NAVT==='reload'||OAUTH||/[?&]list=/.test(location.search);
 try{localStorage.removeItem('stv3')}catch(e){}
 // Lets auth.js read and set the service chips for signed-in users.
-window.WSHome={keep:KEEP,all:order.length,get:()=>[...st.on],set:l=>{const v=l.filter(k=>S[k]);if(v.length){st.on=new Set(v);render()}},onChange:null};
-const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(['Football','Basketball','Hockey','Baseball','Soccer'].includes(s.sport))st.sport=s.sport;if(Array.isArray(s.on)&&s.on.length)st.on=new Set(s.on.filter(k=>S[k]))}}catch(e){}};loadSt();
+window.WSHome={keep:KEEP,all:order.length,get:()=>[...st.on],set:l=>{const v=l.filter(k=>order.includes(k));if(v.length){st.on=new Set(v);render()}},onChange:null};
+const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(['Football','Basketball','Hockey','Baseball','Soccer'].includes(s.sport))st.sport=s.sport;if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
 // Coming back to a page the browser kept in memory (or filters changed in another tab): pick up the latest filters.
 const resync=()=>{loadSt(true);const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
 addEventListener('pageshow',e=>{if(e.persisted)resync()});
@@ -690,7 +691,7 @@ const svIco=k=>k==='theaters'?'<svg class="svi tk" viewBox="0 0 24 24" fill="non
 const GO={netflix:q=>'https://www.netflix.com/search?q='+q,max:q=>'https://play.hbomax.com/search/result?q='+q,prime:q=>'https://www.amazon.com/s?i=instant-video&k='+q,disney:()=>'https://www.disneyplus.com/',hulu:q=>'https://www.hulu.com/search?q='+q,apple:q=>'https://tv.apple.com/search?term='+q,para:q=>'https://www.paramountplus.com/search/?q='+q,peacock:q=>'https://www.peacocktv.com/watch/search?q='+q,mgm:()=>'https://www.mgmplus.com/',theaters:q=>'https://www.fandango.com/search?q='+q+'&mode=all',jw:q=>'https://www.justwatch.com/us/search?q='+q};
 const tile=([t,k,ty,i,g])=>{const m=mv(t,k);return `<a data-art="poster" data-t="${esc(t)}" data-ty="${ty==='Movie'?'movie':'tv'}" class="tile ${m.c}${S[k].t!=='#fff'?' light':''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};" href="${page(t,ty==='Movie'?'movie':'tv',k,i+1,g)}"${tgt}><div class="n">${i+1}</div><div><div class="ti">${esc(t)}</div>${st.kind==='all'?`<div class="ty">${ty==='Movie'?'Movie':'Show'}</div>`:''}<div class="sv">${svIco(k)}${S[k].n}</div></div></a>`};
 
-function drawSrc(){if(!document.getElementById('src'))return;if(LIVE){document.getElementById('src').innerHTML=`<li><strong>Streaming lists</strong> — the most popular titles on each service in the US, from TMDB's popularity ranking. Refreshed daily; last updated ${esc(new Date(LIVE).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.</li><li><strong>Top 10 across all services</strong> — TMDB's trending this week, limited to titles on these services</li><li><strong>In theaters</strong> — TMDB's now playing list for the US${Object.keys(BO).some(t=>D.theaters.movie.includes(t))?'; weekend grosses are studio estimates via Comscore/Rentrak (AP), Dec 4–6':''}</li><li><strong>Genres</strong> — from TMDB, plus a Holiday tag for Christmas titles</li><li><strong>Awards season and the hero</strong> — picked by hand from awards news and each service's biggest new arrival</li>`;return}document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
+function drawSrc(){if(!document.getElementById('src'))return;if(LIVE){document.getElementById('src').innerHTML=`<li><strong>Streaming lists</strong> — the most popular titles on each service in the US, from TMDB's popularity ranking. Refreshed daily; last updated ${esc(new Date(LIVE).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.</li><li><strong>Top 10 across all services</strong> — TMDB's trending this week, limited to titles on these services</li><li><strong>Genres</strong> — from TMDB, plus a Holiday tag for Christmas titles</li><li><strong>Awards season and the hero</strong> — picked by hand from awards news and each service's biggest new arrival</li>`;return}document.getElementById('src').innerHTML=order.map(k=>`<li><strong style="color:${S[k].cc}">${S[k].n}</strong> — ${esc(S[k].scope)}: ${esc(S[k].src)}</li>`).join('')+'<li><strong>Genres</strong> — main and secondary genre for each title, assigned from its listing on Rotten Tomatoes, Apple TV, Disney+, studio press pages and similar; each row puts titles whose main genre matches first, then by their best chart position</li><li><strong>Across every service</strong> — Reelgood Streaming Top 10 overall, movies and shows charts, Nov 26 – Dec 2, 2026 (US)</li>'};
 
 const chips=document.getElementById('chips');
 const IMG='https://image.tmdb.org/t/p/';
@@ -699,7 +700,7 @@ const TICKET='<svg class="lg tk" viewBox="0 0 24 24" fill="none" stroke="current
 let LOGO={};
 function drawChips(){requestAnimationFrame(()=>window.__fades&&window.__fades());const all=st.on.size===order.length,on=k=>!all&&st.on.has(k);
  const pill=k=>`<button class="chip${k==='theaters'?' th-chip':''}" style="--c:${S[k].c};--t:${S[k].t};" aria-pressed="${on(k)}" data-s="${k}"${on(k)?` aria-label="${S[k].n}, selected. Remove filter"`:''}>${k==='theaters'?TICKET:LOGO[k]?`<img class="lg" src="${IMG}w92${LOGO[k]}" alt="">`:''}${S[k].n}${on(k)?X_ICON:''}</button>`;
- chips.innerHTML=`<button class="chip all" aria-pressed="${all}" data-s="*">All</button>`+pill('theaters')+order.filter(k=>k!=='theaters').map(pill).join('')}
+ chips.innerHTML=`<button class="chip all" aria-pressed="${all}" data-s="*">All</button>`+order.map(pill).join('')}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
  if(k==='*'){st.on=new Set(order)}else if(st.on.size===order.length){st.on=new Set([k])}else{st.on.has(k)?st.on.delete(k):st.on.add(k);if(!st.on.size)st.on=new Set(order)}
  refine()});
@@ -790,9 +791,7 @@ function render(){
  const thOn=st.on.size===order.length||(st.on.has('theaters')&&st.on.size>1);
  const thList=(D.theaters.movie||[]).filter(t=>!st.genre||gOf(t).includes(st.genre));
  const TK=TICKET.replace('class="lg tk"','');
- // With a genre picked, skip the section when only one or two movies in theaters match.
- const cineH=st.kind==='tv'||!thOn||!thList.length||(st.genre&&thList.length<3)?'':`<section class="cine" aria-labelledby="cineH"><div class="cine-h"><div><h2 id="cineH">Now in theaters</h2><p>This weekend's top movies at the box office.</p></div><button class="seeall" type="button" data-only-theaters>See more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="strip">${thList.slice(0,10).map(t=>{const i=D.theaters.movie.indexOf(t),m=mv(t,'theaters');
-  return `<div class="mv ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="backdrop" data-t="${esc(t)}" data-ty="movie"><div class="mv-top"><span class="mv-rk">${i+1}</span>${BO[t]?`<span class="mv-gross">${BO[t]}<span>this weekend</span></span>`:''}</div><div class="mv-bot"><div><a class="t" href="${page(t,'movie','theaters',i+1,'')}"${tgt}>${esc(t)}</a><small>${esc(gOf(t).join(' · '))}</small></div><a class="tix" href="https://www.fandango.com/search?q=${encodeURIComponent(t)}&mode=all" target="_blank" rel="noopener">${TK}Get tickets</a></div></div>`}).join('')}</div></section>`;
+ const cineH=''; // The "Now in theaters" carousel was removed (Dec 2026).
  document.getElementById('kind').value=st.kind;document.getElementById('kind').closest('.gsel').classList.toggle('on',st.kind!=='all');document.getElementById('genre').closest('.gsel').classList.toggle('on',!!st.genre);
  const stack=st.on.size===order.length?'':`<span class="hlogos" aria-hidden="true">${sel.map(k=>k==='theaters'?`<span class="hl tk">${TK}</span>`:LOGO[k]?`<img class="hl" src="${IMG}w92${LOGO[k]}" alt="">`:`<span class="hl" style="background:${S[k].c};color:${S[k].t}">${esc(S[k].n[0])}</span>`).join('')}</span>`;
  const topLbl=st.on.size===order.length?esc(topT):sel.length===1?`${esc(topT)}${stack}`:`Top 10 across${stack}`;
@@ -939,7 +938,7 @@ if(st.kind==='sports'&&SP)render();
 
 // ---- Search ----
 const buildIdx=()=>{const m=new Map();const add=(t,k,ty,r)=>{const key=t+'|'+k,o=m.get(key);if(!o||r<o.r)m.set(key,{t,k,ty,r})};
- order.forEach(k=>['movie','tv'].forEach(kd=>(D[k][kd]||[]).forEach((t,i)=>add(t,k,kd,i))));
+ [...order,'theaters'].forEach(k=>['movie','tv'].forEach(kd=>((D[k]||{})[kd]||[]).forEach((t,i)=>add(t,k,kd,i))));
  X.forEach(([t,k,ty],i)=>add(t,k,ty==='Movie'?'movie':'tv',i));AW.forEach(a=>add(a.t,a.k,'movie',3));return[...m.values()]};
 let IDX=buildIdx();
 const sDlg=document.getElementById('searchDlg'),sq=document.getElementById('sq'),sres=document.getElementById('sres');
