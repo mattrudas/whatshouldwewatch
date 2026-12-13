@@ -984,7 +984,7 @@ function askRank(I){
   if(I.g.length&&!hit.length&&!(I.award&&AWT.has(o.t)))return null;
   hit.forEach(g=>{sc+=gs[0]===g?3:2});if(I.g.length&&hit.length===I.g.length)sc+=2;
   if(I.award&&AWT.has(o.t)){sc+=4;why.push(AW.find(a=>a.t===o.t).aw)}
-  if(norm(o.t).includes(I.q)&&I.q.length>2)sc+=12;
+  if(norm(o.t).includes(I.q)&&I.q.length>2)sc+=12;if(norm(o.t)===I.q)sc+=30;
   sc+=(10-Math.min(o.r,10))/10;
   why.push(o.k==='theaters'?'In theaters':o.k==='rent'?'Rent or buy':`#${o.r+1} on ${S[o.k].n}`);
   return {...o,sc,why:why.join(' · ')}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||a.r-b.r).filter((o,i,a)=>a.findIndex(x=>x.t===o.t)===i)}
@@ -1033,6 +1033,23 @@ function addGames(raw){const tok=++gTok;const put=games=>{if(tok!==gTok||sq.valu
  // A sports-only request ("chiefs game this week") shouldn't also show unrelated movies.
  if(/\b(game|games|match|play|playing|vs|kickoff)\b/i.test(raw)){[...sres.children].forEach(c=>{if(c!==box)c.remove()})}};
  if(WKD)put(WKD);else getWeek().then(g=>glide(()=>put(g)))}
+// ---- Titles in search: look the words up as a title too ("fight club"), so a title that isn't on this week's charts
+// still comes up, and an exact name always beats reading the words as a genre ("fight" -> Action). ----
+const FIND=new Map();let fTok=0,fPend=null;
+const findTitle=q=>{const k=norm(q);if(!FIND.has(k))FIND.set(k,fetch('/api/similar?'+new URLSearchParams({find:1,q})).then(r=>r.ok?r.json():null).then(j=>(j&&j.matches)||[]).catch(()=>[]));return FIND.get(k)};
+function addTitles(raw){if(!SUB||raw.length<2||likeTarget(raw))return;const tok=++fTok;
+ const p=findTitle(raw).then(ms=>{if(tok!==fTok||sq.value.trim()!==raw)return;
+  const exact=ms.filter(m=>m.exact&&(m.on.length||m.rent)).slice(0,2),empty=!!sres.querySelector('.snone');
+  const show=exact.length?exact:empty?ms.filter(m=>m.on.length||m.rent).slice(0,3):[];if(!show.length)return;
+  show.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
+  const names=new Set(show.map(r=>norm(r.t)));
+  // An exact title match means the words were a name, not a request: drop the genre reading and duplicates.
+  if(exact.length){sres.querySelectorAll('.sint').forEach(n=>n.remove());sres.querySelectorAll('.sr-i:not(.sr-g)').forEach(a=>{const b=a.querySelector('b');if(b&&names.has(norm(b.textContent)))a.remove()})}
+  sres.querySelectorAll('.snone').forEach(n=>n.remove());
+  const box=document.createElement('div');box.className='stitles';
+  box.innerHTML=show.map(r=>srItem({t:r.t,ty:r.ty,k:r.on[0]||'rent',why:[r.y,r.on.length>1?'Also on '+r.on.slice(1).map(x=>S[x].n).join(', '):''].filter(Boolean).join(' · ')})).join('');
+  const g=sres.querySelector('.sgames');if(g)g.after(box);else sres.prepend(box);attachArt(box)});
+ fPend={raw,p};p.finally(()=>{if(fPend&&fPend.p===p)fPend=null})}
 function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarget(raw):null;if(L){drawLike(L,raw);return}
  if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,3).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
  else{const I=parseAsk(raw),meant=I.svc.length||I.kind||I.g.length||I.no.length||I.award;
@@ -1040,7 +1057,7 @@ function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarge
   const hits=askRank(I).filter(o=>meant||o.sc>=12).slice(0,12);
   const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`),I.award?'<span>Award contenders</span>':''].filter(Boolean);
   h=(tags.length?`<div class="sint">Looking for ${tags.join('')}</div>`:'')+(hits.length?hits.map(srItem).join(''):meant?`<p class="sempty">Nothing on this week's charts fits that. Try fewer details, or a different service.</p>`:`<div class="snone"><b>No matches for “${esc(raw)}”</b><p>Try a title, a genre like “cozy mysteries”, a streaming service, or a team like “Chiefs game this week”.</p><div class="sex">${EX.slice(0,3).map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`)}
- sres.innerHTML=h;attachArt(sres);clampEx();if(raw)addGames(raw)}
+ sres.innerHTML=h;attachArt(sres);clampEx();if(raw){addGames(raw);addTitles(raw)}}
 // Keep the example prompts to two rows, whatever the screen width.
 function clampEx(){const ex=sres.querySelector('.sex');if(!ex||!ex.offsetParent)return;const bs=[...ex.children],tops=[...new Set(bs.map(b=>b.offsetTop))].sort((x,y)=>x-y);if(tops.length>2)bs.forEach(b=>{if(b.offsetTop>tops[1])b.remove()})}
 sres.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){sq.value=b.dataset.ex;glide(drawSearch);sq.focus()}});
@@ -1055,7 +1072,10 @@ document.getElementById('openSearch').onclick=openSearch;
 // Subpages link their search bar to /#search; open it here and tidy the address.
 if(location.hash==='#search'){history.replaceState(history.state,'',location.pathname+location.search);openSearch()};
 sq.addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>{sTimer=0;glide(drawSearch)},90)});
-sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){if(sTimer){clearTimeout(sTimer);sTimer=0;drawSearch()}const a=sres.querySelector('a');if(a){e.preventDefault();a.click()}}});
+sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){e.preventDefault();if(sTimer){clearTimeout(sTimer);sTimer=0;drawSearch()}
+  // If the title lookup for these exact words is still running, give it a moment so Enter opens the title, not a guess.
+  const go=()=>{const a=sres.querySelector('a');if(a)a.click()};const raw=sq.value.trim();
+  if(fPend&&fPend.raw===raw)Promise.race([fPend.p,new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(go));else go()}});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
  if((e.key==='/'&&!typing)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){e.preventDefault();openSearch()}});
 // Every dialog closes with a short dissolve (close(), the X, a backdrop click and Escape all go through it).

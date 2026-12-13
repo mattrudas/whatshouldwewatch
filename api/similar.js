@@ -24,6 +24,33 @@ export default async function handler(req, res) {
   const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
   const type = ['movie', 'tv'].includes(u.searchParams.get('type')) ? u.searchParams.get('type') : '';
   const idm = /^(movie|tv)\/(\d{1,9})$/.exec(u.searchParams.get('id') || '');
+
+  // ?find=1: plain title lookup for search ("fight club"), with where the best match streams.
+  if (u.searchParams.get('find') && q.length >= 2) {
+    try {
+      const r = await tmdb(`/search/multi?${new URLSearchParams({ query: q, include_adult: 'false', language: 'en-US' })}`, token);
+      const want = norm(q);
+      let xs = (r.results || []).filter(x => (x.media_type === 'movie' || x.media_type === 'tv') && (x.poster_path || x.backdrop_path) && !x.adult);
+      // Exact names first (most-voted first among them), then TMDB's own order.
+      xs = xs.map((x, i) => ({ x, i, ex: norm(x.title || x.name) === want })).sort((a, b) => (b.ex - a.ex) || (a.ex && b.ex ? (b.x.vote_count || 0) - (a.x.vote_count || 0) : a.i - b.i)).slice(0, 4);
+      const { ids } = await providerIds(token);
+      const byProvider = Object.fromEntries(Object.entries(ids).map(([k, id]) => [id, k]));
+      const matches = await Promise.all(xs.map(async ({ x, ex }) => {
+        const ty = x.media_type;
+        const wp = await tmdb(`/${ty}/${x.id}/watch/providers`, token).catch(() => ({ results: {} }));
+        const us = (wp.results && wp.results.US) || {};
+        const on = [...new Set([...(us.flatrate || []), ...(us.ads || [])].map(p => byProvider[p.provider_id]).filter(Boolean))];
+        return { id: `${ty}/${x.id}`, t: x.title || x.name, ty, y: (x.release_date || x.first_air_date || '').slice(0, 4) || null, exact: ex,
+          g: genresOf(x), poster: x.poster_path || null, backdrop: x.backdrop_path || null, on, rent: !on.length && !!((us.rent || []).length || (us.buy || []).length) };
+      }));
+      res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
+      res.status(200).json({ matches });
+    } catch (e) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(502).json({ error: 'Lookup failed' });
+    }
+    return;
+  }
   if (!idm && q.length < 2) { res.status(400).json({ error: 'q or id is required' }); return }
 
   try {
