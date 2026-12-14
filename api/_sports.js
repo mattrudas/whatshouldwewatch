@@ -146,3 +146,27 @@ export async function getGames() {
 export async function logos() {
   try { const r = await fetch(`${BASE}/api/tmdb?providers=4`); return r.ok ? await r.json() : {} } catch (e) { return {} }
 }
+
+// When a sport has nothing this week: the date its next game is scheduled (any league for that sport;
+// preseason and spring training skipped, so it's the real season start),
+// looked up over the next ~7 months in one ranged scoreboard call per league. ISO string or ''.
+// Kept for 12 hours; a failed lookup just means no date is shown.
+const NEXT = new Map();
+export async function nextStart(sport) {
+  const hit = NEXT.get(sport);
+  if (hit && Date.now() - hit.t < 432e5) return hit.at;
+  const from = easternDay(new Date(Date.now() + DAYS * 864e5)).replace(/-/g, '');
+  const to = easternDay(new Date(Date.now() + 210 * 864e5)).replace(/-/g, '');
+  const firsts = await Promise.all(LEAGUES.filter(l => l[2] === sport).map(async ([path]) => {
+    try {
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${from}-${to}&limit=1000`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(4000) });
+      if (!r.ok) return '';
+      const j = await r.json();
+      const ts = (j.events || []).filter(e => !(e.season && e.season.type === 1)).map(e => e.date).filter(d => d && new Date(d) > Date.now()).sort((a, b) => new Date(a) - new Date(b));
+      return ts[0] || '';
+    } catch (e) { return '' }
+  }));
+  const at = firsts.filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0] || '';
+  NEXT.set(sport, { t: Date.now(), at });
+  return at;
+}
