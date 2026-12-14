@@ -1,8 +1,9 @@
-// / -> the home page with its chart rows already filled in on the server, so search engines, link previews
+// / -> the home page (vercel.json rewrites "/" to /api/title?page=home, which hands off to this file;
+// it isn't its own function because the Hobby plan allows 12 per deployment) with its chart rows already filled in on the server, so search engines, link previews
 // and AI crawlers see the real Top 10s (with title links and posters) without running JavaScript, and
 // visitors see today's lists on first paint instead of the hand-entered fallback.
 //
-// middleware.js sends "/" here. The rows are built from the same /api/catalog the page loads, with the
+// The rows are built from the same /api/catalog the page loads, with the
 // same logic as render() in index.html for a first visit (every service, Movies, no genre). The page keeps
 // these rows until the catalog arrives, then re-renders them identically. If anything fails, the plain
 // index.html is served, exactly as before.
@@ -105,10 +106,12 @@ function build(j, LOGO) {
 
 const getJSON = (path, ms) => fetch(BASE + path, { signal: AbortSignal.timeout(ms) }).then(r => r.ok ? r.json() : null).catch(() => null);
 
-export default async function handler(req, res) {
+export default async function home(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   let html = SHELL;
-  try {
+  const u = new URL(req.url, BASE);
+  // List views (/?list=…) are built by the page itself.
+  if (!u.searchParams.has('list')) try {
     const [cat, logos] = await Promise.all([getJSON('/api/catalog', 4000), getJSON('/api/tmdb?providers=4', 2000)]);
     if (cat && cat.services) {
       const out = build(cat, logos && typeof logos === 'object' ? logos : {});
