@@ -22,7 +22,11 @@ const CSS = `<style>
 .tg-o a,.tg-o .on{display:inline-flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}.tg-o a:hover{text-decoration:underline}
 .tg-w{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 .tg-w .loc{color:var(--dim);text-decoration:none}.tg-w a.loc:hover{color:var(--ink);text-decoration:underline}
-.tloc{margin-top:20px;max-width:720px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
+/* Local-games note: open on desktop, collapsed on phones (script below the markup). */
+.tloc{margin-top:20px;max-width:720px;border:1px solid var(--line);border-radius:14px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
+.tloc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px}.tloc>summary::-webkit-details-marker{display:none}
+.tloc>summary svg{width:18px;height:18px;flex:none;color:var(--dim);transition:transform .2s}.tloc[open]>summary svg{transform:rotate(180deg)}
+.tloc>p{margin:0;padding:0 18px 16px}
 .tg-r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tg-r .w{color:#4ade80}.tg-r .l{color:#f87171}
 .tg-r .live{color:#F2B705}
@@ -124,7 +128,8 @@ export default async function handler(req, res) {
   const body = `${CSS}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${L0.sp}">${esc(sport)}</a></div>
 <section class="intro">${t.logo ? `<img class="tlogo" src="${esc(t.logo)}" alt="${esc(t.full)} logo">` : ''}<h1>${esc(t.full)} streaming &amp; TV schedule ${esc(yr)}</h1>
 <p>${done.length ? `${w}–${l} · ` : ''}${left.length ? `${left.length} games left, ${nat.length} on national TV. Every game with its channel and where to stream it.` : 'The season is over. Every result is below.'}</p>
-${localTxt ? `<p class="tloc" id="local"><b>How to stream the ${locN} local game${locN === 1 ? '' : 's'}.</b> ${esc(localTxt)}</p>` : ''}</section>
+${localTxt ? `<details class="tloc" id="local" open><summary><b>How to stream the ${locN} local game${locN === 1 ? '' : 's'}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>${esc(localTxt)}</p></details>
+<script>(()=>{const d=document.getElementById('local');if(!d)return;if(matchMedia('(max-width:760px)').matches)d.open=false;document.addEventListener('click',e=>{if(e.target.closest('a.loc'))d.open=true})})()</script>` : ''}</section>
 ${months.map(([m, gs]) => `<section class="tsec"><h2>${esc(m)}</h2><ul class="tl">${head(false)}${gs.map(row).join('')}</ul></section>`).join('')}
 ${done.length ? `<details class="qa tmore"${left.length ? '' : ' open'}><summary><h2 style="font-size:24px">Results so far (${w}–${l})</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="tl">${head(true)}${done.slice().reverse().map(row).join('')}</ul></details>` : ''}
 ${faq.length ? `<section class="more"><details class="qa"><summary><h2 style="font-size:24px">${esc(t.n)}: quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></section>` : ''}
