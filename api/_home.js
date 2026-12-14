@@ -12,7 +12,8 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SHELL = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+let SHELL = '';
+try { SHELL = readFileSync(new URL('../index.html', import.meta.url), 'utf8') } catch (e) { SHELL = '' }
 const BASE = 'https://www.whatshouldwewatch.tv';
 const IMG = 'https://image.tmdb.org/t/p/';
 
@@ -20,7 +21,7 @@ const IMG = 'https://image.tmdb.org/t/p/';
 // awards list have one source of truth.
 // G (genres) is written with short names for each genre (const A='Action',C='Comedy',…), so those are read first.
 const CTX = vm.createContext({});
-{ const m = SHELL.match(/\nconst (A='Action',[^\n;]*);/); if (m) vm.runInContext(`var ${m[1]};`, CTX) }
+try { const m = SHELL.match(/\nconst (A='Action',[^\n;]*);/); if (m) vm.runInContext(`var ${m[1]};`, CTX) } catch (e) { /* fall back to the plain page */ }
 function grab(name) {
   const at = SHELL.indexOf(`const ${name}=`);
   if (at < 0) throw new Error(`missing ${name}`);
@@ -36,13 +37,15 @@ function grab(name) {
   }
   return vm.runInContext(`(${SHELL.slice(start, i)})`, CTX);
 }
-const S = grab('S'), GN = grab('GN'), G0 = grab('G'), YEAR = grab('YEAR'), AW = grab('AW'), TROPHY = grab('TROPHY'), TICKET = grab('TICKET');
-const order = grab('order');
+// Read once, on first use, so a problem here can only ever fall back to the plain page (never break /title).
+let S, GN, G0, YEAR, AW, TROPHY, TICKET, order;
+const init = () => { if (S) return; [GN, G0, YEAR, AW, TROPHY, TICKET, order] = ['GN', 'G', 'YEAR', 'AW', 'TROPHY', 'TICKET', 'order'].map(grab); S = grab('S') };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ARW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
 function build(j, LOGO) {
+  init();
   const G = {}, IDS = {}, NW = new Set(), ART = {}, seen = new Map(), D = {};
   const gOf = t => G[t] || G0[t] || [];
   const take = x => {
@@ -108,6 +111,7 @@ const getJSON = (path, ms) => fetch(BASE + path, { signal: AbortSignal.timeout(m
 
 export default async function home(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  if (!SHELL) return res.status(500).send('');
   let html = SHELL;
   const u = new URL(req.url, BASE);
   // List views (/?list=…) are built by the page itself.
