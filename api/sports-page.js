@@ -3,7 +3,7 @@
 // Filters, same pattern as the home page: streaming service pills on the left, a multi-select Sport dropdown
 // on the right. One sport lives at /sports/<sport>; several at /sports?sports=a,b (canonical /sports).
 // ?frag=1 returns just the parts that change (JSON) so the Sport filter can swap them in without a reload.
-import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
+import { getGames, logos, nextStart, SPORTS, SVC, BASE } from './_sports.js';
 import { page, card, timeEl, esc, json } from './_layout.js';
 import { TEAM_LEAGUES, leagueTeams } from './_teams.js';
 
@@ -28,11 +28,18 @@ export default async function handler(req, res) {
   const svcs = [...new Set(games.flatMap(g => g.on.map(o => SVC[o.k].n)))];
   const leagues = [...new Set(games.map(g => g.lg))];
 
+  // One sport with nothing this week (an off-season, or a long break): say when it's back, point to the
+  // sports that do have games, and to the team schedules below, instead of an empty page.
+  const nextAt = sport && !games.length ? await nextStart(sport) : '';
+  const nextDay = nextAt ? new Date(nextAt).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const offSeason = sport && !games.length && (!nextAt || new Date(nextAt) - Date.now() > 14 * 864e5);
+
   // Dated like the daily "what's on today" roundups people search for. Eastern time, since US schedules are.
   const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
   const title = `${name || 'Sports'} on TV today (${today}): every game, channel & how to stream | Whatshouldwewatch.tv`;
   const desc = games.length
     ? `${games.length} ${name ? name.toLowerCase() + ' ' : ''}game${games.length > 1 ? 's' : ''} streaming this week${leagues.length ? ` (${list(leagues.slice(0, 4))})` : ''}, on ${list(svcs.slice(0, 4))}. See what's live now and where to watch each game.`
+    : sport ? `${name} is ${offSeason ? 'in its off-season' : 'between games this week'}${nextDay ? `; the next game is ${nextDay}` : ''}. See every team's streaming schedule, and which other sports are on TV and streaming today.`
     : `Which ${name ? name.toLowerCase() : 'sports'} games are streaming today, and on which service: Peacock, Prime Video, Paramount+, HBO Max, Disney+, Netflix, Apple TV, YouTube TV and Fubo.`;
   const canon = `${BASE}/sports${sport ? '/' + sport : ''}`;
 
@@ -56,8 +63,16 @@ export default async function handler(req, res) {
   const crumbs = `<a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}`;
   const intro = `<h1>${esc(name || 'Sports')} on TV today<span class="hd"> · ${esc(today)}</span></h1>
 <p>${name ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix, Apple TV, YouTube TV and Fubo this week, including games on NBC, CBS, FOX, TNT and ESPN that stream on those services.</p>`;
+  const offNote = () => {
+    const others = KEYS.filter(k => k !== sport).map(k => [k, all.filter(g => g.sp === k).length]).filter(([, n]) => n);
+    const lgs = Object.values(TEAM_LEAGUES).some(t => t.sp === sport);
+    return `<div class="off"><p><strong>${esc(name)} ${offSeason ? 'is in its off-season.' : 'has no games on these services this week.'}</strong> ${nextDay ? `The next game is scheduled for ${esc(nextDay)}.` : ''}${lgs ? ' Every team’s schedule is below.' : ''}</p>`
+      + (others.length ? `<p>On this week instead: ${others.map(([k, n]) => `<a href="/sports/${k}">${esc(SPORTS[k])}</a> (${n} game${n > 1 ? 's' : ''})`).join(', ')}.</p>` : '')
+      + `<style>.off{margin:8px 0 0;max-width:720px}.off p{margin:0 0 8px;color:var(--dim);font-size:16px;line-height:1.5}.off strong{color:var(--ink);font-weight:600}.off a{color:var(--ink)}</style></div>`;
+  };
   let sched = (groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2>${h ? `<div class="grid">${xs.map(g => card(g, L)).join('')}</div>` : slots(xs)}</section>`).join('')
-    : `<p class="empty">No ${name ? esc(name.toLowerCase()) + ' ' : ''}games on these services this week. ${sport === 'baseball' ? 'MLB is in its off-season.' : ''}</p>`)
+    : sport ? offNote()
+    : `<p class="empty">No games on these services this week.</p>`)
     + '<p class="empty" id="svcEmpty" hidden>No games on the selected services this week.</p>';
 
   // Team schedule pages for the leagues shown (all four on /sports). Part of the swapped schedule so it follows the Sport filter.
