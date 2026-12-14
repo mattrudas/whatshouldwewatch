@@ -33,6 +33,36 @@ const CSS = `<style>
 .tg-r .w{color:#4ade80}.tg-r .l{color:#f87171}
 .tg-r .live{color:#F2B705}
 .tmore{margin-top:24px}
+/* Calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.cal .wd{padding:10px 12px;font-size:13px;color:var(--dim)}.cal .ws{display:none}
+.cal .cd,.cal .cx{min-height:128px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.cal .cx{background:rgba(255,255,255,.015)}
+.cal .dn{font-size:13px;color:var(--dim);line-height:1}
+.cal .td .dn{display:inline-grid;place-items:center;width:24px;height:24px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink);color:var(--inv);font-weight:600}
+.cal .cg{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:0;border-radius:10px;background:var(--hov);color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:default}
+.cal a.cg{cursor:pointer}.cal a.cg:hover{background:rgba(255,255,255,.09)}
+.cal .co{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px}
+.cal .co img{width:24px;height:24px;object-fit:contain;flex:none}
+.cal .co .va{color:var(--dim);font-size:12px}
+.cal .co b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ct{font-size:13px;color:var(--dim)}.cal .ct.w{color:#4ade80}.cal .ct.l{color:#f87171}.cal .ct.lv{color:#F2B705}
+.cal .cs{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:var(--ink)}
+.cal .cs img{width:16px;height:16px;border-radius:50%;object-fit:cover;flex:none}
+.cal .cs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .cs.loc i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--line);color:var(--dim);font:600 9px/1 "Hanken Grotesk",system-ui,sans-serif;font-style:normal;flex:none}
+.cal-list{display:none}
+@media(max-width:760px){
+ .cal .wd{padding:8px 0;text-align:center;font-size:12px}.cal .wl{display:none}.cal .ws{display:inline}
+ .cal .cd,.cal .cx{min-height:72px;padding:6px 4px;gap:4px;align-items:center}
+ .cal .cg{padding:4px;gap:4px;align-items:center;background:none;cursor:pointer;width:100%}
+ .cal .cg.sel{background:var(--hov);box-shadow:inset 0 0 0 1.5px var(--ink)}
+ .cal .co{justify-content:center}.cal .co .va,.cal .co b,.cal .ct,.cal .cs span{display:none}
+ .cal .co img{width:28px;height:28px}
+ .cal .cs{justify-content:center}.cal .cs img,.cal .cs.loc i{width:14px;height:14px}
+ .cal-list{display:block;margin-top:12px;border-top:0}.cal-list li{display:none}.cal-list li.on{display:grid}
+}
 .tg.tg-h{padding:10px 0;font-size:13px;color:var(--dim);font-weight:500}
 .tg-h .tg-r{text-align:right}
 .tg-h{display:none}@media(min-width:761px){.tg-h{display:grid}}
@@ -88,19 +118,46 @@ export default async function handler(req, res) {
     // The page's own team logo first, then vs/at and the opponent.
     return `${t.logo ? `<img src="${esc(t.logo)}" alt="${esc(t.n)}" loading="lazy">` : ''}<span class="va">${g.home ? 'vs' : 'at'}</span>${live.has(g.slug) ? `<a href="/game/${esc(g.slug)}">${name}</a>` : `<span class="on">${name}</span>`}`;
   };
-  const row = g => `<li class="tg"><div class="tg-d">${g.final || g.tba ? esc(et(g.at, { weekday: 'short', month: 'short', day: 'numeric' })) + (g.tba && !g.final ? ' · Time TBA' : '') : timeEl(g.at, 'dt')}${g.post ? ' · Playoffs' : ''}</div>
+  const row = g => `<li class="tg" data-g="${esc(g.id)}"><div class="tg-d">${g.final || g.tba ? esc(et(g.at, { weekday: 'short', month: 'short', day: 'numeric' })) + (g.tba && !g.final ? ' · Time TBA' : '') : timeEl(g.at, 'dt')}${g.post ? ' · Playoffs' : ''}</div>
 <div class="tg-o">${opp(g)}</div><div class="tg-w">${where(g)}</div>
 <div class="tg-r">${g.final ? `<span class="${g.win === 'W' ? 'w' : g.win === 'L' ? 'l' : ''}">${esc(g.win)}</span> ${esc(g.my)}–${esc(g.their)}` : g.live ? `<span class="live">Live${g.detail ? ' · ' + esc(g.detail) : ''}</span>` : ''}</div></li>`;
 
   // Column headings (desktop; rows stack on phones).
   const head = res => `<li class="tg tg-h" aria-hidden="true"><div>Date</div><div>Opponent</div><div>Where to watch</div><div class="tg-r">${res ? 'Result' : ''}</div></li>`;
-  // Upcoming games, one section per month (Eastern).
+  // Month calendars (Eastern dates), from this month to the last scheduled game. Each day with a game shows the
+  // opponent, time (or result) and where it streams. Phones show logo + service icon; tapping a day shows its full row below.
+  const ymd = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const byDay = new Map(); for (const g of games) { const k = ymd(g.at); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(g) }
+  const todayK = ymd(new Date().toISOString());
   const months = [];
-  for (const g of left) {
-    const m = et(g.at, { month: 'long', year: 'numeric' });
-    if (!months.length || months[months.length - 1][0] !== m) months.push([m, []]);
-    months[months.length - 1][1].push(g);
+  if (left.length) {
+    let [y, m] = todayK.split('-').map(Number); const [ly, lm] = ymd(left[left.length - 1].at).split('-').map(Number);
+    while (y < ly || (y === ly && m <= lm)) { months.push([y, m]); m++; if (m > 12) { m = 1; y++ } }
   }
+  const IMG = 'https://image.tmdb.org/t/p/w92';
+  const cell = g => {
+    const o = shown(g)[0], more = shown(g).length - 1;
+    const svc = o ? `<span class="cs">${L[o.k] ? `<img src="${IMG}${esc(L[o.k])}" alt="">` : ''}<span>${esc(SVC[o.k].n)}${more ? ` +${more}` : ''}</span></span>`
+      : `<span class="cs loc"><i aria-hidden="true">L</i><span>${g.local.length ? 'Local TV' : 'TV TBA'}</span></span>`;
+    const when = g.final ? `<span class="ct ${g.win === 'W' ? 'w' : g.win === 'L' ? 'l' : ''}">${esc(g.win)} ${esc(g.my)}–${esc(g.their)}</span>`
+      : g.live ? '<span class="ct lv">Live</span>' : g.tba ? '<span class="ct">TBA</span>' : `<span class="ct">${timeEl(g.at, 't')}</span>`;
+    const inner = `<span class="co">${g.opp.logo ? `<img src="${esc(g.opp.logo)}" alt="" loading="lazy">` : ''}<span class="va">${g.home ? 'vs' : '@'}</span><b>${esc(g.opp.n)}</b></span>${when}${svc}`;
+    return live.has(g.slug) ? `<a class="cg" data-g="${esc(g.id)}" href="/game/${esc(g.slug)}">${inner}</a>` : `<button class="cg" type="button" data-g="${esc(g.id)}">${inner}</button>`;
+  };
+  const WD = [['Sun', 'S'], ['Mon', 'M'], ['Tue', 'T'], ['Wed', 'W'], ['Thu', 'T'], ['Fri', 'F'], ['Sat', 'S']];
+  const calendar = ([y, m]) => {
+    const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const name = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const cells = [], inMonth = [];
+    for (let i = 0; i < first; i++) cells.push('<div class="cx"></div>');
+    for (let d = 1; d <= days; d++) {
+      const k = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, gs = byDay.get(k) || [];
+      inMonth.push(...gs);
+      cells.push(`<div class="cd${k === todayK ? ' td' : ''}${gs.length ? ' has' : ''}"><span class="dn">${d}</span>${gs.map(cell).join('')}</div>`);
+    }
+    while (cells.length % 7) cells.push('<div class="cx"></div>');
+    return `<section class="tsec"><h2>${esc(name)}</h2><div class="cal" role="grid" aria-label="${esc(name)}">${WD.map(([a, b]) => `<div class="wd"><span class="wl">${a}</span><span class="ws">${b}</span></div>`).join('')}${cells.join('')}</div>${inMonth.length ? `<ul class="tl cal-list">${inMonth.map(row).join('')}</ul>` : ''}</section>`;
+  };
 
   const title = `${t.n} streaming schedule ${yr}: TV channel for every ${t.full} game | Whatshouldwewatch.tv`;
   const desc = left.length
@@ -140,7 +197,12 @@ function set(open){if(an){an.cancel();an=null}
  else{const h=b.offsetHeight;d.classList.add('shut');an=b.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:320,easing:'cubic-bezier(.4,0,.2,1)'});an.onfinish=()=>{an=null;d.open=false;d.classList.remove('shut')}}}
 d.querySelector('summary').addEventListener('click',e=>{e.preventDefault();set(!d.open||d.classList.contains('shut'))});
 document.addEventListener('click',e=>{if(e.target.closest('a.loc')&&!d.open)set(true)})})()</script>` : ''}</section>
-${months.map(([m, gs]) => `<section class="tsec"><h2>${esc(m)}</h2><ul class="tl">${head(false)}${gs.map(row).join('')}</ul></section>`).join('')}
+${months.map(calendar).join('')}
+${months.length ? `<script>(()=>{const M=matchMedia('(max-width:760px)');
+/* Phones: tapping a day shows that game's full details under the calendar. The first upcoming game in each month starts selected. */
+const pick=(sec,id)=>{sec.querySelectorAll('.cg.sel').forEach(c=>c.classList.remove('sel'));sec.querySelectorAll('.cal-list li').forEach(li=>li.classList.toggle('on',li.dataset.g===id));const c=sec.querySelector('.cg[data-g="'+id+'"]');if(c)c.classList.add('sel')};
+document.querySelectorAll('.tsec').forEach(sec=>{const cs=[...sec.querySelectorAll('.cg')];if(!cs.length)return;const up=cs.find(c=>!/\b[WL] \d/.test(c.textContent))||cs[0];pick(sec,up.dataset.g)});
+document.addEventListener('click',e=>{const c=e.target.closest('.cal .cg');if(!c||!M.matches)return;e.preventDefault();pick(c.closest('.tsec'),c.dataset.g)})})()</script>` : ''}
 ${done.length ? `<details class="qa tmore"${left.length ? '' : ' open'}><summary><h2 style="font-size:24px">Results so far (${w}–${l})</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="tl">${head(true)}${done.slice().reverse().map(row).join('')}</ul></details>` : ''}
 ${faq.length ? `<section class="more"><details class="qa"><summary><h2 style="font-size:24px">${esc(t.n)}: quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></section>` : ''}
 <p class="note" style="margin-top:24px;color:var(--dim);font-size:14px">Schedules and channels come from ESPN and can change, especially late-season national TV picks. Times are shown in your time zone.</p>`;
