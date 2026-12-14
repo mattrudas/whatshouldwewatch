@@ -11,6 +11,15 @@ const et = (iso, o) => new Date(iso).toLocaleString('en-US', { timeZone: 'Americ
 const CSS = `<style>
 /* Team logo on its own line between the breadcrumbs and the heading. */
 .tlogo{display:block;width:clamp(64px,7vw,96px);height:clamp(64px,7vw,96px);object-fit:contain;margin:0 0 16px}
+/* Next game: the answer to "what channel is the game on" before anything else. */
+.tnext{margin-top:24px;padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:var(--hov);display:grid;gap:10px}
+.tn-l{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.tn-m{display:flex;align-items:center;gap:12px;font-size:24px;line-height:1.2;flex-wrap:wrap}.tn-m b{font-weight:500}
+.tn-m img{width:40px;height:40px;object-fit:contain}.tn-m .va{color:var(--dim);font-size:18px}
+.tn-d{font-size:16px;color:var(--dim)}
+.tn-w{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tn-w .loc{color:var(--dim)}
+.tn-go{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--ink);text-decoration:none;font-size:15px}.tn-go svg{width:16px;height:16px}.tn-go:hover{text-decoration:underline}
+@media(max-width:760px){.tnext{padding:16px}.tn-m{font-size:20px}.tn-m img{width:32px;height:32px}.tn-go{margin-left:0;width:100%}}
 .tsec{margin-top:clamp(32px,4vw,48px)}
 .tsec h2{font-size:24px;margin:0 0 20px}
 .tmore>.tl{margin-top:8px}
@@ -181,6 +190,10 @@ export default async function handler(req, res) {
   const body = `${CSS}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${L0.sp}">${esc(sport)}</a></div>
 <section class="intro">${t.logo ? `<img class="tlogo" src="${esc(t.logo)}" alt="${esc(t.full)} logo">` : ''}<h1>${esc(t.full)} streaming &amp; TV schedule ${esc(yr)}</h1>
 <p>${done.length ? `${w}–${l} · ` : ''}${left.length ? `${left.length} games left, ${nat.length} on national TV. Every game with its channel and where to stream it.` : 'The season is over. Every result is below.'}</p>
+${next ? `<div class="tnext"><div class="tn-l">${next.live ? 'Live now' : 'Next game'}</div>
+<div class="tn-m">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}<span class="va">${next.home ? 'vs' : '@'}</span>${next.opp.logo ? `<img src="${esc(next.opp.logo)}" alt="">` : ''}<b>${esc(next.opp.full || next.opp.n)}</b></div>
+<div class="tn-d">${next.tba ? esc(et(next.at, { weekday: 'long', month: 'short', day: 'numeric' })) + ' · Time TBA' : timeEl(next.at, 'dt')}</div>
+<div class="tn-w">${where(next)}${live.has(next.slug) ? `<a class="tn-go" href="/game/${esc(next.slug)}">Game details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : ''}</div></div>` : ''}
 ${localTxt ? `<details class="tloc" id="local" open><summary><b>How to stream the ${locN} local game${locN === 1 ? '' : 's'}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tb"><p>${esc(localTxt)}</p></div></details>
 <script>(()=>{const d=document.getElementById('local');if(!d)return;if(matchMedia('(max-width:760px)').matches)d.open=false;
 const b=d.querySelector('.tb'),RM=matchMedia('(prefers-reduced-motion: reduce)');let an=null;

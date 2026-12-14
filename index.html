@@ -349,6 +349,9 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .sr-i .th{width:52px;height:78px;border-radius:8px;position:relative;overflow:hidden;isolation:isolate}
 .sr-i b{display:block;font-size:15px}
 .sr-i small{color:var(--dim);font-size:13px}
+.tmlist{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.tmlist::-webkit-scrollbar{display:none}
+.tmlist a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 8px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:999px;color:inherit;text-decoration:none;font-size:15px;white-space:nowrap}
+.tmlist a:hover{background:rgba(255,255,255,.06)}.tmlist img{width:28px;height:28px;object-fit:contain}
 .sr-t .th{height:52px;display:grid;place-items:center;background:var(--hov)}.sr-t .th img{width:32px;height:32px;object-fit:contain}
 .sr-i .svp{font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:var(--c);color:var(--t);white-space:nowrap}
 .sex{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 0;margin-bottom:24px;overflow:hidden}
@@ -813,6 +816,7 @@ function renderSports(){
  for(const [key,{d,xs}] of by)rows.push([key===dayKey(today)?'Later today':key===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),xs]);
  const spSlug=st.sport?'/'+st.sport.toLowerCase():'';
  out.innerHTML=rows.length?rows.map(([h,xs],ri)=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2>${ri===0&&SUB?`<a class="seeall" href="/sports${spSlug}">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:''}</div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sport?esc(st.sport.toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
+ window.__teamRows&&window.__teamRows();
 }
 function render(){
  try{sessionStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sport:st.sport,t:Date.now()}))}catch(e){}
@@ -1081,6 +1085,11 @@ const teamItem=t=>`<a class="sr-i sr-t" href="/team/${encodeURIComponent(t.k)}/$
 function labelRest(){sres.querySelectorAll('h3.srest').forEach(n=>n.remove());if(!sres.querySelector('.steams,.sgames'))return;
  const first=[...sres.children].find(c=>!c.classList.contains('steams')&&!c.classList.contains('sgames'));
  if(first){const h=document.createElement('h3');h.className='srest';h.textContent='Movies & TV';first.before(h)}}
+window.__teamRows=()=>{getTeams().then(teams=>{if(st.kind!=='sports'||!teams||!teams.length)return;const out=document.getElementById('out');if(!out||out.querySelector('.tmrows'))return;
+ const byLg=new Map();for(const t of teams){if(st.sport&&SPORT_OF[t.lg]!==st.sport)continue;if(!byLg.has(t.lg))byLg.set(t.lg,[]);byLg.get(t.lg).push(t)}
+ if(!byLg.size)return;const box=document.createElement('div');box.className='tmrows';
+ box.innerHTML=[...byLg].map(([lg,ts])=>`<section class="row tmrow" aria-label="${esc(lg)} team streaming schedules"><div class="rh"><h2>${esc(lg)} team streaming schedules</h2></div><div class="tmlist">${ts.slice().sort((a,b)=>a.full.localeCompare(b.full)).map(t=>`<a href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}" title="${esc(t.full)} streaming schedule">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}<span>${esc(t.n)}</span></a>`).join('')}</div></section>`).join('');
+ out.append(box)})};
 let tTok=0;
 function addTeams(raw){const tok=++tTok;const put=teams=>{if(tok!==tTok||sq.value.trim()!==raw)return;const hits=teamHits(raw,teams);if(!hits.length)return;
  sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='steams';box.innerHTML='<h3>Sports</h3>'+hits.map(teamItem).join('');const gb=sres.querySelector('.sgames');gb?gb.before(box):sres.append(box);labelRest()};
