@@ -15,7 +15,7 @@
       "maxDuration": 60
     },
     "api/title.js": {
-      "includeFiles": "title-shell.html"
+      "includeFiles": "{title-shell.html,index.html}"
     },
     "api/week-page.js": {
       "includeFiles": "data/this-week.json",
@@ -23,6 +23,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/title?page=home"
+    },
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"

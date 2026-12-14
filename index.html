@@ -882,7 +882,15 @@ const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(k
  const hol=st.genre?null:shown.find(([g])=>g==='Holiday');
  const rowsOut=hol?shown.filter(r=>r!==hol):shown;
  const holH=hol?`<section class="row" aria-label="Top 10 Holiday"><div class="rh"><h2>Holiday</h2>${seeAll('Holiday',hol[1].length)}</div><div class="strip">${hol[1].slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,'Holiday'])).join('')}</div></section>`:'';
- document.getElementById('out').innerHTML=(st.genre?'':rowH('',topT,top))+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(gLabel(g))}"><div class="rh"><h2>${esc(gLabel(g))}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
+ // First visit: the server already filled in today's rows (api/home.js). Keep them until the live catalog
+ // arrives rather than swapping in the hand-entered fallback lists.
+ const OUT=document.getElementById('out');
+ if(OUT.dataset.ssr&&!LIVE&&!st.genre&&st.kind==='movie'&&st.on.size===order.length){attachArt();return}
+ delete OUT.dataset.ssr;
+ // Posters already on screen stay put through a re-render instead of fading in again.
+ const had=new Map([...OUT.querySelectorAll('[data-art]>img.art.on')].map(i=>[i.parentElement.dataset.art+'|'+i.parentElement.dataset.ty+'|'+i.parentElement.dataset.t,i.src]));
+ OUT.innerHTML=(st.genre?'':rowH('',topT,top))+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(gLabel(g))}"><div class="rh"><h2>${esc(gLabel(g))}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
+ if(had.size)OUT.querySelectorAll('[data-art]').forEach(el=>{const src=had.get(el.dataset.art+'|'+el.dataset.ty+'|'+el.dataset.t);if(!src)return;const img=new Image();img.className='art on';img.alt='';img.decoding='async';img.src=src;el.prepend(img);el.classList.add('has-art');el.dataset.seen='1';SHOWN.add(src)});
  attachArt();
 }
 

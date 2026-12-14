@@ -2,6 +2,7 @@
 // so search engines and link previews (iMessage, Slack, social) see the real movie or show without running JavaScript.
 import { readFileSync } from 'node:fs';
 import { tmdb, SERVICES, nextEpisode } from './_shared.js';
+import home from './_home.js';
 
 const SHELL = readFileSync(new URL('../title-shell.html', import.meta.url), 'utf8');
 const BASE = 'https://www.whatshouldwewatch.tv';
@@ -25,6 +26,7 @@ async function serviceFor(id, ty) {
 
 export default async function handler(req, res) {
   const u = new URL(req.url, BASE);
+  if (u.searchParams.get('page') === 'home') return home(req, res);
   let t = (u.searchParams.get('t') || '').slice(0, 160);
   const id = /^(movie|tv)\/\d{1,9}$/.test(u.searchParams.get('id') || '') ? u.searchParams.get('id') : '';
   const ty = id ? id.split('/')[0] : u.searchParams.get('ty') === 'tv' ? 'tv' : 'movie';
