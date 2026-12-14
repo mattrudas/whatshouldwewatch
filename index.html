@@ -149,6 +149,8 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 @media(max-width:600px){.mv-bot{flex-direction:column;align-items:flex-start}}
 :root:not(.lt) .awards2 h2 svg{color:#F2B705}
 .mv-gross.aw-p{display:inline-flex;align-items:center;gap:6px;color:#F2B705}
+/* Award tags never run past the card: on a narrow card they shrink and wrap onto a second line. */
+.mv-top{min-width:0;max-width:100%}.mv-gross.aw-p{max-width:100%;min-width:0;white-space:normal;line-height:1.25;border-radius:14px;text-wrap:balance}
 .mv-gross.aw-p svg{width:15px;height:15px;flex:none}
 .mv-top .aw-svc{font-size:15px;padding:5px 14px 5px 5px}
 .mv-top .aw-svc img,.mv-top .aw-svc i{width:26px;height:26px}
