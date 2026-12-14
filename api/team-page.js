@@ -35,7 +35,7 @@ const CSS = `<style>
 .tg-o a,.tg-o .on{display:inline-flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}.tg-o a:hover{text-decoration:underline}
 .tg-w{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 .tg-w .loc{color:var(--dim);text-decoration:none}.tg-w a.loc:hover{color:var(--ink);text-decoration:underline}
-/* Local-games note: open on desktop, collapsed on phones (script below the markup). */
+/* Local-games note: collapsed on load everywhere; the text is still in the page for search engines. */
 .tloc{margin-top:20px;border:1px solid var(--line);border-radius:16px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
 .tloc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px}.tloc>summary::-webkit-details-marker{display:none}
 .tloc>summary svg{width:18px;height:18px;flex:none;color:var(--dim);transition:transform .2s}.tloc[open]>summary svg{transform:rotate(180deg)}
@@ -201,9 +201,8 @@ ${next ? `<div class="tnext"${brand ? ` style="--tc:${esc(brand)}"` : ''}><div c
 <div class="tn-m">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}<span class="va">${next.home ? 'vs' : '@'}</span>${next.opp.logo ? `<img src="${esc(next.opp.logo)}" alt="">` : ''}<b>${esc(next.opp.full || next.opp.n)}</b></div>
 <div class="tn-d">${next.tba ? esc(et(next.at, { weekday: 'long', month: 'short', day: 'numeric' })) + ' · Time TBA' : timeEl(next.at, 'dt')}</div>
 <div class="tn-w">${where(next)}${live.has(next.slug) ? `<a class="tn-go" href="/game/${esc(next.slug)}">Game details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : ''}</div></div>` : ''}
-${localTxt ? `<details class="tloc" id="local" open><summary><b>How to stream the ${locN} local game${locN === 1 ? '' : 's'}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tb"><p>${esc(localTxt)}</p></div></details>
-<script>(()=>{const d=document.getElementById('local');if(!d)return;if(matchMedia('(max-width:760px)').matches)d.open=false;
-const b=d.querySelector('.tb'),RM=matchMedia('(prefers-reduced-motion: reduce)');let an=null;
+${localTxt ? `<details class="tloc" id="local"><summary><b>How to stream the ${locN} local game${locN === 1 ? '' : 's'}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tb"><p>${esc(localTxt)}</p></div></details>
+<script>(()=>{const d=document.getElementById('local');if(!d)return;const b=d.querySelector('.tb'),RM=matchMedia('(prefers-reduced-motion: reduce)');let an=null;
 /* Gentle open/close: the body eases its height and fades, the arrow turns with it. */
 function set(open){if(an){an.cancel();an=null}
  if(RM.matches||!b.animate){d.open=open;return}
