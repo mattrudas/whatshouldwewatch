@@ -349,6 +349,7 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .sr-i .th{width:52px;height:78px;border-radius:8px;position:relative;overflow:hidden;isolation:isolate}
 .sr-i b{display:block;font-size:15px}
 .sr-i small{color:var(--dim);font-size:13px}
+.sr-t .th{height:52px;display:grid;place-items:center;background:var(--hov)}.sr-t .th img{width:32px;height:32px;object-fit:contain}
 .sr-i .svp{font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:var(--c);color:var(--t);white-space:nowrap}
 .sex{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 0;margin-bottom:24px;overflow:hidden}
 .sex button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 13px;font:400 14px/1.2 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;text-align:left}
@@ -1071,11 +1072,20 @@ function gameItem(g){const o=g.on[0],k=o.k,d=new Date(g.at);
  const where=[...(g.tv||[]).slice(0,2),S[k].n].filter((x,i,a)=>a.indexOf(x)===i).join(' / ');
  const logo=t=>t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'<i></i>';
  return `<a class="sr-i sr-g" href="${g.slug?'/game/'+encodeURIComponent(g.slug):(GO[k]||GO.jw)(encodeURIComponent(g.away.n+' '+g.home.n))}"${g.slug?'':' target="_blank" rel="noopener"'}><span class="th gl">${logo(g.away)}${logo(g.home)}</span><span><b>${esc(g.away.n)} at ${esc(g.home.n)}</b><small>${esc(g.lg)} · ${esc(when)}</small><span class="why">Watch on ${esc(where)}</span></span><span class="svp" style="--c:${S[k].c};--t:${S[k].t}">${svIco(k)}${esc(S[k].n)}</span></a>`}
+// ---- Teams in search: "chiefs" -> the Kansas City Chiefs' streaming schedule page ----
+let TMS=null,TMD=null;const getTeams=()=>TMS||(TMS=fetch('/api/teams').then(r=>r.ok?r.json():null).then(j=>(TMD=(j&&j.teams)||[])).catch(()=>(TMD=[])));
+function teamHits(raw,teams){const q=norm(raw);if(!q)return [];const toks=q.split(/\s+/).filter(w=>w.length>2&&!GSTOP.has(w)&&w!=='schedule'&&w!=='team');if(!toks.length)return [];
+ return teams.filter(t=>{const n=norm(t.n).split(' '),f=norm(t.full);return toks.some(w=>n.includes(w))||(f.length>3&&q.includes(f))}).slice(0,3)}
+const teamItem=t=>`<a class="sr-i sr-t" href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}"><span class="th">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}</span><span><b>${esc(t.full)}</b><small>${esc(t.lg)} · Streaming &amp; TV schedule</small></span></a>`;
+let tTok=0;
+function addTeams(raw){const tok=++tTok;const put=teams=>{if(tok!==tTok||sq.value.trim()!==raw)return;const hits=teamHits(raw,teams);if(!hits.length)return;
+ sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='steams';box.innerHTML='<h3>Teams</h3>'+hits.map(teamItem).join('');sres.prepend(box)};
+ if(TMD)put(TMD);else getTeams().then(t=>glide(()=>put(t)))}
 let gTok=0;
 function addGames(raw){const tok=++gTok;const put=games=>{if(tok!==gTok||sq.value.trim()!==raw)return;const hits=gameHits(raw,games);if(!hits.length)return;
- sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='sgames';box.innerHTML='<h3>Games</h3>'+hits.map(gameItem).join('');sres.prepend(box);
+ sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='sgames';box.innerHTML='<h3>Games</h3>'+hits.map(gameItem).join('');const tb=sres.querySelector('.steams');tb?tb.after(box):sres.prepend(box);
  // A sports-only request ("chiefs game this week") shouldn't also show unrelated movies.
- if(/\b(game|games|match|play|playing|vs|kickoff)\b/i.test(raw)){[...sres.children].forEach(c=>{if(c!==box)c.remove()})}};
+ if(/\b(game|games|match|play|playing|vs|kickoff)\b/i.test(raw)){[...sres.children].forEach(c=>{if(c!==box&&!c.classList.contains('steams'))c.remove()})}};
  if(WKD)put(WKD);else getWeek().then(g=>glide(()=>put(g)))}
 // ---- Titles in search: look the words up as a title too ("fight club"), so a title that isn't on this week's charts
 // still comes up, and an exact name always beats reading the words as a genre ("fight" -> Action). ----
@@ -1100,7 +1110,7 @@ function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarge
   const hits=askRank(I).filter(o=>meant||o.sc>=12).slice(0,12);
   const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`),I.award?'<span>Award contenders</span>':''].filter(Boolean);
   h=(tags.length?`<div class="sint">Looking for ${tags.join('')}</div>`:'')+(hits.length?hits.map(srItem).join(''):meant?`<p class="sempty">Nothing on this week's charts fits that. Try fewer details, or a different service.</p>`:`<div class="snone"><b>No matches for “${esc(raw)}”</b><p>Try a title, a genre like “cozy mysteries”, a streaming service, or a team like “Chiefs game this week”.</p><div class="sex">${EX.slice(0,3).map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`)}
- sres.innerHTML=h;attachArt(sres);clampEx();if(raw){addGames(raw);addTitles(raw)}}
+ sres.innerHTML=h;attachArt(sres);clampEx();if(raw){addTeams(raw);addGames(raw);addTitles(raw)}}
 // Keep the example prompts to two rows, whatever the screen width.
 function clampEx(){const ex=sres.querySelector('.sex');if(!ex||!ex.offsetParent)return;const bs=[...ex.children],tops=[...new Set(bs.map(b=>b.offsetTop))].sort((x,y)=>x-y);if(tops.length>2)bs.forEach(b=>{if(b.offsetTop>tops[1])b.remove()})}
 sres.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){sq.value=b.dataset.ex;glide(drawSearch);sq.focus()}});
@@ -1110,7 +1120,7 @@ function glide(fn){const d=document.getElementById('searchDlg');if(!d||!d.open||
  const a=d.getBoundingClientRect().height;d.getAnimations().forEach(x=>x.cancel());fn();const b=d.getBoundingClientRect().height;
  if(Math.abs(a-b)>2)d.animate([{height:a+'px'},{height:b+'px'}],{duration:220,easing:'cubic-bezier(.2,.7,.2,1)'})}
 let sTimer=0;
-function openSearch(){getWeek();sq.value='';drawSearch();sDlg.showModal();clampEx();sq.focus()}
+function openSearch(){getWeek();getTeams();sq.value='';drawSearch();sDlg.showModal();clampEx();sq.focus()}
 document.getElementById('openSearch').onclick=openSearch;
 // ---- Phone menu (left): Movies, TV, Sports, Search ----
 (()=>{const m=document.getElementById('menuDlg'),b=document.getElementById('openMenu');if(!m||!b)return;
