@@ -57,7 +57,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
   document.body.append(fBtn, dlg);
   const body = dlg.querySelector('#wtBody'), fLbl = fBtn.querySelector('span');
 
-  // The home page's nav button, if there is one. It starts a timer; once one is running, the
+  // The home page's "Can't decide? Set a timer" button (beside the filters), if there is one. It starts a timer; once one is running, the
   // countdown lives only in the floating pill (bottom right) and the nav button steps aside.
   const navBtn = document.getElementById('openTimer'), navLbl = document.getElementById('timerLabel');
 
@@ -77,7 +77,7 @@ dialog.wt::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webkit
   function paintBtns() {
     const left = end - Date.now(), on = end && left > 0, txt = on ? fmt(left) + ' left' : 'Set a time limit';
     [fBtn, navBtn].forEach(b => b && b.classList.toggle('running', !!on));
-    fLbl.textContent = txt; if (navLbl) navLbl.textContent = txt;
+    fLbl.textContent = txt; if (navLbl) navLbl.textContent = on ? txt : (navLbl.dataset.idle || txt);
     // Subpages (title pages and Top 25 lists) only show the timer while one is running.
     const sub = !navBtn || document.body.classList.contains('listmode');
     // The floating pill only appears while a timer is running.
