@@ -1073,7 +1073,7 @@ function gameItem(g){const o=g.on[0],k=o.k,d=new Date(g.at);
  const logo=t=>t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'<i></i>';
  return `<a class="sr-i sr-g" href="${g.slug?'/game/'+encodeURIComponent(g.slug):(GO[k]||GO.jw)(encodeURIComponent(g.away.n+' '+g.home.n))}"${g.slug?'':' target="_blank" rel="noopener"'}><span class="th gl">${logo(g.away)}${logo(g.home)}</span><span><b>${esc(g.away.n)} at ${esc(g.home.n)}</b><small>${esc(g.lg)} · ${esc(when)}</small><span class="why">Watch on ${esc(where)}</span></span><span class="svp" style="--c:${S[k].c};--t:${S[k].t}">${svIco(k)}${esc(S[k].n)}</span></a>`}
 // ---- Teams in search: "chiefs" -> the Kansas City Chiefs' streaming schedule page ----
-let TMS=null,TMD=null;const getTeams=()=>TMS||(TMS=fetch('/api/teams').then(r=>r.ok?r.json():null).then(j=>(TMD=(j&&j.teams)||[])).catch(()=>(TMD=[])));
+let TMS=null,TMD=null;const getTeams=()=>TMS||(TMS=fetch('/api/sports?teams=1').then(r=>r.ok?r.json():null).then(j=>(TMD=(j&&j.teams)||[])).catch(()=>(TMD=[])));
 function teamHits(raw,teams){const q=norm(raw);if(!q)return [];const toks=q.split(/\s+/).filter(w=>w.length>2&&!GSTOP.has(w)&&w!=='schedule'&&w!=='team');if(!toks.length)return [];
  return teams.filter(t=>{const n=norm(t.n).split(' '),f=norm(t.full);return toks.some(w=>n.includes(w))||(f.length>3&&q.includes(f))}).slice(0,3)}
 const teamItem=t=>`<a class="sr-i sr-t" href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}"><span class="th">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}</span><span><b>${esc(t.full)}</b><small>${esc(t.lg)} · Streaming &amp; TV schedule</small></span></a>`;
