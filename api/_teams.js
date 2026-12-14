@@ -17,7 +17,7 @@ export const TEAM_LEAGUES = {
 // confirmed), otherwise its app or a TV provider sign-in. Outside the area: the league's out-of-market package.
 // Checked Dec 2026 against each network's or league's own announcements.
 export const LOCAL_STREAM = [
-  [/spectrum ?sportsnet|specsn/i, 'Spectrum SportsNet+'],
+  [/spectrum ?sports ?net|specsn/i, 'Spectrum SportsNet+'],
   [/fanduel|fdsn|bally/i, 'the FanDuel Sports Network app'],
   [/dazn/i, 'DAZN'],
   // MSG Networks and YES: DAZN is their exclusive streaming home from the 2026-27 NBA and NHL seasons (replacing Gotham Sports).
@@ -63,7 +63,9 @@ function localNets(comp, homeAway) {
       for (const n of b.names || []) out.add(n.trim());
     }
   }
-  return [...out];
+  // ESPN can list a network and its "+" streaming version separately ("Spectrum Sports Net", "Spectrum Sports Net +"): keep one.
+  const all = [...out].map(n => n.replace(/\s+/g, ' '));
+  return all.filter(n => !(/\s?\+$/.test(n) && all.includes(n.replace(/\s?\+$/, ''))));
 }
 
 // The season for one team, regular season plus postseason once it's scheduled. Kept for 30 minutes.
