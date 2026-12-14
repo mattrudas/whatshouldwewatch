@@ -24,7 +24,7 @@ const CSS = `<style>
 .tg-w{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 .tg-w .loc{color:var(--dim);text-decoration:none}.tg-w a.loc:hover{color:var(--ink);text-decoration:underline}
 /* Local-games note: open on desktop, collapsed on phones (script below the markup). */
-.tloc{margin-top:20px;border:1px solid var(--line);border-radius:14px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
+.tloc{margin-top:20px;border:1px solid var(--line);border-radius:16px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
 .tloc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px}.tloc>summary::-webkit-details-marker{display:none}
 .tloc>summary svg{width:18px;height:18px;flex:none;color:var(--dim);transition:transform .2s}.tloc[open]>summary svg{transform:rotate(180deg)}
 .tloc>.tb{overflow:hidden}.tloc .tb p{margin:0;max-width:none;padding:0 18px 16px}
@@ -34,7 +34,8 @@ const CSS = `<style>
 .tg-r .live{color:#F2B705}
 .tmore{margin-top:24px}
 /* Calendar */
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cal>div:nth-child(7n){border-right:0}.cal>div:nth-last-child(-n+7){border-bottom:0}
 .cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
 .cal .wd{padding:10px 12px;font-size:13px;color:var(--dim)}.cal .ws{display:none}
 .cal .cd,.cal .cx{min-height:128px;padding:10px;display:flex;flex-direction:column;gap:8px}
