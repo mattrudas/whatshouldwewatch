@@ -1,7 +1,9 @@
 import { getGames, SPORTS } from './_sports.js';
 import { KEYS, archiveWeeks, weekEnd } from './_week.js';
 import { TEAM_LEAGUES, leagueTeams } from './_teams.js';
-// /sitemap.xml -> home and one title page for everything in today's catalog.
+// /sitemap.xml -> the pages we most want indexed: home, the titles currently charting on each service,
+// sports and team pages, and new-this-week pages. Other title pages stay live and linked, just not pushed here,
+// so Google spends its crawling on the strongest pages.
 // The "See more" list pages (/?list=…) are left out: they share index.html, whose canonical is the home page.
 const xml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -16,19 +18,22 @@ export default async function handler(req, res) {
     const r = await fetch(`${base}/api/catalog`);
     const j = r.ok ? await r.json() : null;
     const seen = new Set();
-    for (const [k, L] of Object.entries((j && j.services) || {})) for (const ty of ['movie', 'tv']) for (const x of L[ty] || []) {
+    // Top 20 movies and top 20 shows per service (what the charts show).
+    for (const [k, L] of Object.entries((j && j.services) || {})) for (const ty of ['movie', 'tv']) for (const x of (L[ty] || []).slice(0, 20)) {
       if (seen.has(x.id)) continue; seen.add(x.id);
       urls.push([`${base}/title?id=${x.id}`, null]); // the same one-URL-per-title form as the page's canonical
     }
   } catch (e) { /* fall back to the fixed pages */ }
   // New this week: the hub, each service, and each service's recent past weeks.
-  urls.push([`${base}/this-week`, day], ...KEYS.map(k => [`${base}/this-week/${k}`, day]), ...archiveWeeks().flatMap(w => KEYS.map(k => [`${base}/this-week/${k}/${w}`, weekEnd(w)])));
+  urls.push([`${base}/this-week`, day], ...KEYS.map(k => [`${base}/this-week/${k}`, day]), ...archiveWeeks().slice(0, 4).flatMap(w => KEYS.map(k => [`${base}/this-week/${k}/${w}`, weekEnd(w)])));
   // Sports: the hub, each sport with games on, and a page per upcoming game.
   try {
     const games = await getGames();
     urls.push([`${base}/sports`, day]);
     for (const sp of Object.keys(SPORTS)) if (games.some(g => g.sp === sp)) urls.push([`${base}/sports/${sp}`, day]);
-    for (const g of games) urls.push([`${base}/game/${g.slug}`, null]);
+    // Game pages only for the next three days (they redirect to the team page once the game is over).
+    const soon = Date.now() + 3 * 864e5;
+    for (const g of games) if (new Date(g.at).getTime() <= soon) urls.push([`${base}/game/${g.slug}`, null]);
     // Team schedule pages: every team in each league (schedules and channels change through the season).
     for (const k of Object.keys(TEAM_LEAGUES)) for (const t of await leagueTeams(k)) urls.push([`${base}/team/${k}/${t.slug}`, day]);
   } catch (e) { /* leave sports out */ }

@@ -70,7 +70,7 @@ export default async function handler(req, res) {
   let d = null, image = `${BASE}/og.png`, year = u.searchParams.get('y') || '';
   if (id && token) {
     const [detail, svc] = await Promise.all([
-      tmdb(`/${id}?language=en-US&append_to_response=credits,watch/providers,videos`, token).catch(e => { tmdbStatus = +((String(e.message).match(/TMDB (\d+)/) || [])[1] || 500); return null }),
+      tmdb(`/${id}?language=en-US&append_to_response=credits,watch/providers,videos,recommendations`, token).catch(e => { tmdbStatus = +((String(e.message).match(/TMDB (\d+)/) || [])[1] || 500); return null }),
       s ? s : serviceFor(id, ty),
     ]);
     d = detail; s = svc;
@@ -151,7 +151,12 @@ export default async function handler(req, res) {
     if (ty === 'movie' && d.runtime) qa.push([`How long is ${t}?`, `${Math.floor(d.runtime / 60) ? `${Math.floor(d.runtime / 60)} hr ` : ''}${d.runtime % 60 ? `${d.runtime % 60} min` : ''}`.trim() + '.']);
   }
 
-  const facts = [[ty === 'tv' ? 'Created by' : 'Directed by', by.join(', ')], ['Starring', cast.join(', ')], ['Next episode', nxText || '']].filter(([, v]) => v);
+  // Details unique to each title (genre, release), so pages read less like copies of one template.
+  const rel = d && (d.release_date || d.first_air_date) ? new Date((d.release_date || d.first_air_date) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
+  const facts = [[ty === 'tv' ? 'Created by' : 'Directed by', by.join(', ')], ['Starring', cast.join(', ')], ['Genre', d && d.genres ? d.genres.map(g => g.name).slice(0, 3).join(', ') : ''], [ty === 'tv' ? 'First aired' : 'Released', rel], ['Next episode', nxText || '']].filter(([, v]) => v);
+  // More like this, in the server HTML so search engines follow the links (the page script swaps in the
+  // streamable-only list when it loads).
+  const recs = ((d && d.recommendations && d.recommendations.results) || []).filter(x => x.poster_path && (x.title || x.name) && (x.media_type === 'movie' || x.media_type === 'tv')).slice(0, 12);
   const watchHead = s === 'theaters' ? 'Watch it in theaters' : s === 'rent' ? 'Rent or buy it' : NAMES[s] ? `Watch on ${NAMES[s]}` : '';
 
   let html = SHELL
@@ -164,6 +169,8 @@ export default async function handler(req, res) {
   if (trailer) html = html.replace('<div class="lib" id="trl" hidden></div>', `<div class="lib" id="trl"><button type="button" class="lb" data-yt="${attr(trailer.key)}" data-name="${attr(t)} trailer"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span class="tx">Watch trailer</span><span class="tx-s" aria-hidden="true">Trailer</span></button></div>`);
   if (facts.length) html = html.replace('<dl class="facts" id="facts"></dl>', `<dl class="facts" id="facts">${facts.map(([a, b]) => `<dt>${attr(a)}</dt><dd>${attr(b)}</dd>`).join('')}</dl>`);
   if (qa.length) html = html.replace('<div id="qa" hidden></div>', `<details class="qa" id="qa"><summary><h2>Quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${qa.map(([q, a]) => `<dt>${attr(q)}</dt><dd>${attr(a)}</dd>`).join('')}</dl></details>`);
+  if (recs.length >= 3) html = html.replace('<section class="more" id="more" aria-labelledby="mh" hidden><div class="in"><h2 id="mh">More like this</h2><div class="mstrip" id="mstrip"></div>',
+    `<section class="more" id="more" aria-labelledby="mh"><div class="in"><h2 id="mh">More like this</h2><div class="mstrip" id="mstrip">${recs.map(x => { const n = x.title || x.name, yr = (x.release_date || x.first_air_date || '').slice(0, 4); return `<a class="mt" href="/title?id=${x.media_type}/${x.id}"><div class="ph"><img class="pst" src="https://image.tmdb.org/t/p/w342${attr(x.poster_path)}" alt="" loading="lazy"></div><b>${attr(n)}</b><small>${[yr, x.media_type === 'tv' ? 'Series' : ''].filter(Boolean).join(' · ')}</small></a>` }).join('')}</div>`);
   if (watchHead) html = html.replace('<aside class="watch" id="watch" aria-labelledby="wh"></aside>', `<aside class="watch" id="watch" aria-labelledby="wh"><h2 id="wh">${attr(watchHead)}</h2></aside>`);
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
