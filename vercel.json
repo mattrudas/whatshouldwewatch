@@ -20,6 +20,9 @@
     "api/week-page.js": {
       "includeFiles": "data/this-week.json",
       "maxDuration": 60
+    },
+    "api/home.js": {
+      "includeFiles": "index.html"
     }
   },
   "rewrites": [

@@ -5,6 +5,7 @@ The top movies and shows on every streaming service, in one place, with real pos
 ```
 index.html      the whole site (HTML, CSS and JS in one file)
 api/tmdb.js     a small server function that looks up artwork on TMDB
+api/home.js     serves the home page with today's chart rows already filled in (middleware.js routes "/" to it)
 package.json    tells Vercel to use modern Node
 ```
 
