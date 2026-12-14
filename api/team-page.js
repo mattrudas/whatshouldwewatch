@@ -12,7 +12,8 @@ const CSS = `<style>
 /* Team logo on its own line between the breadcrumbs and the heading. */
 .tlogo{display:block;width:clamp(64px,7vw,96px);height:clamp(64px,7vw,96px);object-fit:contain;margin:0 0 16px}
 .tsec{margin-top:clamp(32px,4vw,48px)}
-.tsec h2{font-size:24px;margin:0 0 8px}
+.tsec h2{font-size:24px;margin:0 0 20px}
+.tmore>.tl{margin-top:8px}
 .tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .tg{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(0,1.3fr) auto;align-items:center;gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
 .tg-d{color:var(--dim)}
