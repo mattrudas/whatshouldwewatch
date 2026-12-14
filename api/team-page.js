@@ -34,7 +34,8 @@ const CSS = `<style>
 .tg-r .live{color:#F2B705}
 .tmore{margin-top:24px}
 /* Calendar */
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cal>div:nth-child(7n){border-right:0}.cal>div:nth-last-child(-n+7){border-bottom:0}
 .cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
 .cal .wd{padding:10px 12px;font-size:13px;color:var(--dim)}.cal .ws{display:none}
 .cal .cd,.cal .cx{min-height:128px;padding:10px;display:flex;flex-direction:column;gap:8px}
