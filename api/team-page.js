@@ -83,15 +83,15 @@ export default async function handler(req, res) {
     months[months.length - 1][1].push(g);
   }
 
-  const title = `${t.full} schedule ${yr}: TV channel & how to stream every game | Whatshouldwewatch.tv`;
+  const title = `${t.n} streaming schedule ${yr}: TV channel for every ${t.full} game | Whatshouldwewatch.tv`;
   const desc = left.length
-    ? `All ${left.length} remaining ${t.full} games, with the TV channel for each and where to stream it${svcRank.length ? ` (${list(svcRank.slice(0, 4).map(([k]) => SVC[k].n))})` : ''}. Next up: ${next.home ? 'vs' : 'at'} ${next.opp.n}, ${et(next.at, { month: 'short', day: 'numeric' })}.`
+    ? `The ${t.n} streaming and TV schedule: all ${left.length} remaining ${t.full} games, with the channel for each and where to stream it${svcRank.length ? ` (${list(svcRank.slice(0, 4).map(([k]) => SVC[k].n))})` : ''}. Next up: ${next.home ? 'vs' : 'at'} ${next.opp.n}, ${et(next.at, { month: 'short', day: 'numeric' })}.`
     : `The ${t.full} ${yr} season: every result, and where each game was on.`;
   const canon = `${BASE}/team/${key}/${slug}`;
 
   const faq = [];
   if (next) faq.push([`What channel is the ${t.n} game on?`, `The next game, ${next.home ? 'at home against' : 'away at'} the ${next.opp.full || next.opp.n} on ${next.tba ? et(next.at, { weekday: 'long', month: 'short', day: 'numeric' }) + ' (time to be announced)' : et(next.at, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'}, is on ${whereTxt(next)}.`]);
-  if (left.length) faq.push([`How can I watch the ${t.n} without cable?`, `${nat.length} of the ${left.length} remaining game${left.length === 1 ? '' : 's'} ${nat.length === 1 ? 'is' : 'are'} on national TV${svcRank.length ? `, streaming on ${list(svcRank.map(([k, c]) => `${SVC[k].n} (${c})`))}` : ''}.${nat.some(g => g.on.some(o => o.k === 'ytv' || o.k === 'fubo')) ? ' YouTube TV and Fubo carry the national TV channels too.' : ''}${locals.length && nat.length < left.length ? ` ${left.length - nat.length === 1 ? 'The other game is' : `The other ${left.length - nat.length} are`} on local TV (${list(locals)}).` : ''}`]);
+  if (left.length) faq.push([`Where can I stream ${t.n} games without cable?`, `${nat.length} of the ${left.length} remaining game${left.length === 1 ? '' : 's'} ${nat.length === 1 ? 'is' : 'are'} on national TV${svcRank.length ? `, streaming on ${list(svcRank.map(([k, c]) => `${SVC[k].n} (${c})`))}` : ''}.${nat.some(g => g.on.some(o => o.k === 'ytv' || o.k === 'fubo')) ? ' YouTube TV and Fubo carry the national TV channels too.' : ''}${locals.length && nat.length < left.length ? ` ${left.length - nat.length === 1 ? 'The other game is' : `The other ${left.length - nat.length} are`} on local TV (${list(locals)}).` : ''}`]);
   if (done.length) faq.push([`What is the ${t.n} record?`, `${w}–${l} so far this season.`]);
 
   const ld = {
@@ -109,7 +109,7 @@ export default async function handler(req, res) {
   };
 
   const body = `${CSS}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${L0.sp}">${esc(sport)}</a></div>
-<section class="intro"><h1>${esc(t.full)} schedule ${esc(yr)}</h1>
+<section class="intro"><h1>${esc(t.full)} streaming &amp; TV schedule ${esc(yr)}</h1>
 <p>${done.length ? `${w}–${l} · ` : ''}${left.length ? `${left.length} games left, ${nat.length} on national TV. Every game with its channel and where to stream it.` : 'The season is over. Every result is below.'}</p></section>
 ${months.map(([m, gs]) => `<section class="tsec"><h2>${esc(m)}</h2><ul class="tl">${head(false)}${gs.map(row).join('')}</ul></section>`).join('')}
 ${done.length ? `<details class="qa tmore"${left.length ? '' : ' open'}><summary><h2 style="font-size:24px">Results so far (${w}–${l})</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="tl">${head(true)}${done.slice().reverse().map(row).join('')}</ul></details>` : ''}
