@@ -1077,13 +1077,17 @@ let TMS=null,TMD=null;const getTeams=()=>TMS||(TMS=fetch('/api/sports?teams=1').
 function teamHits(raw,teams){const q=norm(raw);if(!q)return [];const toks=q.split(/\s+/).filter(w=>w.length>2&&!GSTOP.has(w)&&w!=='schedule'&&w!=='team');if(!toks.length)return [];
  return teams.filter(t=>{const n=norm(t.n).split(' '),f=norm(t.full);return toks.some(w=>n.includes(w))||(f.length>3&&q.includes(f))}).slice(0,3)}
 const teamItem=t=>`<a class="sr-i sr-t" href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}"><span class="th">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}</span><span><b>${esc(t.full)}</b><small>${esc(t.lg)} · Streaming &amp; TV schedule</small></span></a>`;
+// Movies & TV results come first; Sports (teams, then games) sits below. When Sports shows, the movie results get a "Movies & TV" heading.
+function labelRest(){sres.querySelectorAll('h3.srest').forEach(n=>n.remove());if(!sres.querySelector('.steams,.sgames'))return;
+ const first=[...sres.children].find(c=>!c.classList.contains('steams')&&!c.classList.contains('sgames'));
+ if(first){const h=document.createElement('h3');h.className='srest';h.textContent='Movies & TV';first.before(h)}}
 let tTok=0;
 function addTeams(raw){const tok=++tTok;const put=teams=>{if(tok!==tTok||sq.value.trim()!==raw)return;const hits=teamHits(raw,teams);if(!hits.length)return;
- sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='steams';box.innerHTML='<h3>Sports</h3>'+hits.map(teamItem).join('');sres.prepend(box)};
+ sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='steams';box.innerHTML='<h3>Sports</h3>'+hits.map(teamItem).join('');const gb=sres.querySelector('.sgames');gb?gb.before(box):sres.append(box);labelRest()};
  if(TMD)put(TMD);else getTeams().then(t=>glide(()=>put(t)))}
 let gTok=0;
 function addGames(raw){const tok=++gTok;const put=games=>{if(tok!==gTok||sq.value.trim()!==raw)return;const hits=gameHits(raw,games);if(!hits.length)return;
- sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='sgames';box.innerHTML='<h3>Games</h3>'+hits.map(gameItem).join('');const tb=sres.querySelector('.steams');tb?tb.after(box):sres.prepend(box);
+ sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='sgames';box.innerHTML='<h3>Games</h3>'+hits.map(gameItem).join('');const tb=sres.querySelector('.steams');tb?tb.after(box):sres.append(box);labelRest();
  // A sports-only request ("chiefs game this week") shouldn't also show unrelated movies.
  if(/\b(game|games|match|play|playing|vs|kickoff)\b/i.test(raw)){[...sres.children].forEach(c=>{if(c!==box&&!c.classList.contains('steams'))c.remove()})}};
  if(WKD)put(WKD);else getWeek().then(g=>glide(()=>put(g)))}
@@ -1101,7 +1105,7 @@ function addTitles(raw){if(!SUB||raw.length<2||likeTarget(raw))return;const tok=
   sres.querySelectorAll('.snone').forEach(n=>n.remove());
   const box=document.createElement('div');box.className='stitles';
   box.innerHTML=show.map(r=>srItem({t:r.t,ty:r.ty,k:r.on[0]||'rent',why:[r.y,r.on.length>1?'Also on '+r.on.slice(1).map(x=>S[x].n).join(', '):''].filter(Boolean).join(' · ')})).join('');
-  const g=sres.querySelector('.sgames')||sres.querySelector('.steams');if(g)g.after(box);else sres.prepend(box);attachArt(box)});
+  sres.prepend(box);attachArt(box);labelRest()});
  fPend={raw,p};p.finally(()=>{if(fPend&&fPend.p===p)fPend=null})}
 function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarget(raw):null;if(L){drawLike(L,raw);return}
  if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,3).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
