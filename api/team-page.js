@@ -24,7 +24,7 @@ const CSS = `<style>
 .tg-w{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 .tg-w .loc{color:var(--dim);text-decoration:none}.tg-w a.loc:hover{color:var(--ink);text-decoration:underline}
 /* Local-games note: open on desktop, collapsed on phones (script below the markup). */
-.tloc{margin-top:20px;border:1px solid var(--line);border-radius:14px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
+.tloc{margin-top:20px;border:1px solid var(--line);border-radius:16px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
 .tloc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px}.tloc>summary::-webkit-details-marker{display:none}
 .tloc>summary svg{width:18px;height:18px;flex:none;color:var(--dim);transition:transform .2s}.tloc[open]>summary svg{transform:rotate(180deg)}
 .tloc>.tb{overflow:hidden}.tloc .tb p{margin:0;max-width:none;padding:0 18px 16px}
