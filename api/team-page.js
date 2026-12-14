@@ -27,7 +27,12 @@ const CSS = `<style>
 .tg.tg-h{padding:10px 0;font-size:13px;color:var(--dim);font-weight:500}
 .tg-h .tg-r{text-align:right}
 .tg-h{display:none}@media(min-width:761px){.tg-h{display:grid}}
-@media(max-width:760px){.tg{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.tg-d{grid-column:1/-1;font-size:14px}.tg-w{grid-column:1/-1}.tg-r{grid-row:2;grid-column:2}}
+/* Phones: each game is a compact block. Date (result or Live on the right), then the matchup, then where to watch. */
+@media(max-width:760px){.tg{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 0}
+ .tg-d{grid-row:1;grid-column:1;font-size:14px}.tg-r{grid-row:1;grid-column:2;font-size:14px}
+ .tg-o{grid-row:2;grid-column:1/-1;gap:8px;font-size:16px}.tg-o img{width:28px;height:28px}.tg-o a,.tg-o .on{gap:8px}
+ .tg-w{grid-row:3;grid-column:1/-1}.tg-w .sv{font-size:12px}.tg-w .loc{font-size:14px}
+ .tsec h2{font-size:20px}}
 </style>`;
 
 export default async function handler(req, res) {
