@@ -55,13 +55,26 @@ export default async function handler(req, res) {
     }
   }
 
+  // A title we can't load must not be served as an empty 200 page (Google reports those as soft 404s):
+  // unknown titles get a real 404, and a temporary TMDB problem gets a 503 so Google simply comes back later.
+  const gone = (code, msg) => {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    if (code === 503) res.setHeader('Retry-After', '600');
+    res.status(code).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${msg} | Whatshouldwewatch.tv</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1c1c1c;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif;text-align:center}a{color:#f5f5f5}</style></head><body><main><h1>${msg}</h1><p><a href="/">See what's on now</a></p></main></body></html>`);
+  };
+  if (!id) return gone(404, 'Title not found');
+  if (!token) return gone(503, 'Try again in a moment');
+  let tmdbStatus = 0;
+
   let d = null, image = `${BASE}/og.png`, year = u.searchParams.get('y') || '';
   if (id && token) {
     const [detail, svc] = await Promise.all([
-      tmdb(`/${id}?language=en-US&append_to_response=credits,watch/providers,videos`, token).catch(() => null),
+      tmdb(`/${id}?language=en-US&append_to_response=credits,watch/providers,videos`, token).catch(e => { tmdbStatus = +((String(e.message).match(/TMDB (\d+)/) || [])[1] || 500); return null }),
       s ? s : serviceFor(id, ty),
     ]);
     d = detail; s = svc;
+    if (!d) return gone(tmdbStatus === 404 ? 404 : 503, tmdbStatus === 404 ? 'Title not found' : 'Try again in a moment');
     if (d) {
       if (!t) t = (d.title || d.name || '').slice(0, 160);
       year = (d.release_date || d.first_air_date || year || '').slice(0, 4);

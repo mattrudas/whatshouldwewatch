@@ -2,7 +2,7 @@
 // Games are only in the schedule until they finish; after that the page says so and asks not to be indexed.
 import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
 import { page, card, timeEl, esc } from './_layout.js';
-import { teamHref } from './_teams.js';
+import { teamHref, TEAM_LEAGUES, leagueTeams } from './_teams.js';
 
 const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 
@@ -14,6 +14,14 @@ export default async function handler(req, res) {
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   if (!g) {
+    // Finished (or unknown) game: send people and search engines to the home team's season schedule, which
+    // lives on, rather than a dead page. Slugs read <league>-<away>-vs-<home>-<yyyy-mm-dd>.
+    const m = slug.match(/^([a-z0-9]+)-(.+)-vs-(.+)-\d{4}-\d{2}-\d{2}$/);
+    if (m && TEAM_LEAGUES[m[1]]) {
+      const ts = await leagueTeams(m[1]);
+      const home = ts.find(t => t.slug === m[3]) || ts.find(t => t.slug === m[2]);
+      if (home) { res.setHeader('Cache-Control', 'public, s-maxage=86400'); res.statusCode = 308; res.setHeader('Location', `/team/${m[1]}/${home.slug}`); return res.end() }
+    }
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=600');
     res.status(404).send(page({
       title: 'This game has ended | Whatshouldwewatch.tv', desc: 'This game is over or no longer on the schedule.', robots: 'noindex',
