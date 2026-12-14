@@ -1079,7 +1079,7 @@ function teamHits(raw,teams){const q=norm(raw);if(!q)return [];const toks=q.spli
 const teamItem=t=>`<a class="sr-i sr-t" href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}"><span class="th">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}</span><span><b>${esc(t.full)}</b><small>${esc(t.lg)} · Streaming &amp; TV schedule</small></span></a>`;
 let tTok=0;
 function addTeams(raw){const tok=++tTok;const put=teams=>{if(tok!==tTok||sq.value.trim()!==raw)return;const hits=teamHits(raw,teams);if(!hits.length)return;
- sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='steams';box.innerHTML='<h3>Teams</h3>'+hits.map(teamItem).join('');sres.prepend(box)};
+ sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='steams';box.innerHTML='<h3>Sports</h3>'+hits.map(teamItem).join('');sres.prepend(box)};
  if(TMD)put(TMD);else getTeams().then(t=>glide(()=>put(t)))}
 let gTok=0;
 function addGames(raw){const tok=++gTok;const put=games=>{if(tok!==gTok||sq.value.trim()!==raw)return;const hits=gameHits(raw,games);if(!hits.length)return;
