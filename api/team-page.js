@@ -9,8 +9,8 @@ const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(',
 const et = (iso, o) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', ...o });
 
 const CSS = `<style>
-.th1{display:flex;align-items:center;gap:clamp(12px,1.6vw,24px)}
-.th1 img{width:1.2em;height:1.2em;object-fit:contain;flex:none}
+/* Team logo on its own line between the breadcrumbs and the heading. */
+.tlogo{display:block;width:clamp(64px,7vw,96px);height:clamp(64px,7vw,96px);object-fit:contain;margin:0 0 16px}
 .tsec{margin-top:clamp(32px,4vw,48px)}
 .tsec h2{font-size:24px;margin:0 0 8px}
 .tl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -117,7 +117,7 @@ export default async function handler(req, res) {
   };
 
   const body = `${CSS}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${L0.sp}">${esc(sport)}</a></div>
-<section class="intro"><h1 class="th1">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}<span>${esc(t.full)} streaming &amp; TV schedule ${esc(yr)}</span></h1>
+<section class="intro">${t.logo ? `<img class="tlogo" src="${esc(t.logo)}" alt="${esc(t.full)} logo">` : ''}<h1>${esc(t.full)} streaming &amp; TV schedule ${esc(yr)}</h1>
 <p>${done.length ? `${w}–${l} · ` : ''}${left.length ? `${left.length} games left, ${nat.length} on national TV. Every game with its channel and where to stream it.` : 'The season is over. Every result is below.'}</p></section>
 ${months.map(([m, gs]) => `<section class="tsec"><h2>${esc(m)}</h2><ul class="tl">${head(false)}${gs.map(row).join('')}</ul></section>`).join('')}
 ${done.length ? `<details class="qa tmore"${left.length ? '' : ' open'}><summary><h2 style="font-size:24px">Results so far (${w}–${l})</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="tl">${head(true)}${done.slice().reverse().map(row).join('')}</ul></details>` : ''}
