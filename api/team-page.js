@@ -40,7 +40,7 @@ const CSS = `<style>
 .cal .cd,.cal .cx{min-height:128px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .cal .cx{background:rgba(255,255,255,.015)}
 .cal .dn{font-size:13px;color:var(--dim);line-height:1}
-.cal .td .dn{display:inline-grid;place-items:center;width:24px;height:24px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink);color:var(--inv);font-weight:600}
+.cal .td .dn{display:inline-grid;place-items:center;width:24px;height:24px;margin:-5px 0 0 -5px;border-radius:50%;background:#f5f5f5;color:#1c1c1c;font-weight:600}
 .cal .cg{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:0;border-radius:10px;background:var(--hov);color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:default}
 .cal a.cg{cursor:pointer}.cal a.cg:hover{background:rgba(255,255,255,.09)}
 .cal .co{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px}
@@ -141,8 +141,9 @@ export default async function handler(req, res) {
       : `<span class="cs loc"><i aria-hidden="true">L</i><span>${g.local.length ? 'Local TV' : 'TV TBA'}</span></span>`;
     const when = g.final ? `<span class="ct ${g.win === 'W' ? 'w' : g.win === 'L' ? 'l' : ''}">${esc(g.win)} ${esc(g.my)}–${esc(g.their)}</span>`
       : g.live ? '<span class="ct lv">Live</span>' : g.tba ? '<span class="ct">TBA</span>' : `<span class="ct">${timeEl(g.at, 't')}</span>`;
-    const inner = `<span class="co">${g.opp.logo ? `<img src="${esc(g.opp.logo)}" alt="" loading="lazy">` : ''}<span class="va">${g.home ? 'vs' : '@'}</span><b>${esc(g.opp.n)}</b></span>${when}${svc}`;
-    return live.has(g.slug) ? `<a class="cg" data-g="${esc(g.id)}" href="/game/${esc(g.slug)}">${inner}</a>` : `<button class="cg" type="button" data-g="${esc(g.id)}">${inner}</button>`;
+    const inner = `<span class="co"><span class="va">${g.home ? 'vs' : '@'}</span>${g.opp.logo ? `<img src="${esc(g.opp.logo)}" alt="" loading="lazy">` : ''}<b>${esc(g.opp.n)}</b></span>${when}${svc}`;
+    const f = g.final ? ' data-f="1"' : '';
+    return live.has(g.slug) ? `<a class="cg"${f} data-g="${esc(g.id)}" href="/game/${esc(g.slug)}">${inner}</a>` : `<button class="cg"${f} type="button" data-g="${esc(g.id)}">${inner}</button>`;
   };
   const WD = [['Sun', 'S'], ['Mon', 'M'], ['Tue', 'T'], ['Wed', 'W'], ['Thu', 'T'], ['Fri', 'F'], ['Sat', 'S']];
   const calendar = ([y, m]) => {
@@ -201,7 +202,7 @@ ${months.map(calendar).join('')}
 ${months.length ? `<script>(()=>{const M=matchMedia('(max-width:760px)');
 /* Phones: tapping a day shows that game's full details under the calendar. The first upcoming game in each month starts selected. */
 const pick=(sec,id)=>{sec.querySelectorAll('.cg.sel').forEach(c=>c.classList.remove('sel'));sec.querySelectorAll('.cal-list li').forEach(li=>li.classList.toggle('on',li.dataset.g===id));const c=sec.querySelector('.cg[data-g="'+id+'"]');if(c)c.classList.add('sel')};
-document.querySelectorAll('.tsec').forEach(sec=>{const cs=[...sec.querySelectorAll('.cg')];if(!cs.length)return;const up=cs.find(c=>!/\b[WL] \d/.test(c.textContent))||cs[0];pick(sec,up.dataset.g)});
+document.querySelectorAll('.tsec').forEach(sec=>{const cs=[...sec.querySelectorAll('.cg')];if(!cs.length)return;const up=cs.find(c=>!c.dataset.f)||cs[0];pick(sec,up.dataset.g)});
 document.addEventListener('click',e=>{const c=e.target.closest('.cal .cg');if(!c||!M.matches)return;e.preventDefault();pick(c.closest('.tsec'),c.dataset.g)})})()</script>` : ''}
 ${done.length ? `<details class="qa tmore"${left.length ? '' : ' open'}><summary><h2 style="font-size:24px">Results so far (${w}–${l})</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="tl">${head(true)}${done.slice().reverse().map(row).join('')}</ul></details>` : ''}
 ${faq.length ? `<section class="more"><details class="qa"><summary><h2 style="font-size:24px">${esc(t.n)}: quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></section>` : ''}
