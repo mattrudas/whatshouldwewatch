@@ -12,6 +12,15 @@ export const TEAM_LEAGUES = {
   mlb: { path: 'baseball/mlb', lg: 'MLB', sp: 'baseball' },
 };
 
+// How to stream games that are only on local TV.
+// In the team's home area: the regional network's own streaming service where we know it (add more as they're
+// confirmed), otherwise its app or a TV provider sign-in. Outside the area: the league's out-of-market package.
+export const LOCAL_STREAM = [
+  [/^spectrum sportsnet/i, 'Spectrum SportsNet+'],
+];
+export const OUT_OF_MARKET = { nba: 'NBA League Pass', mlb: 'MLB.TV', nhl: 'the ESPN app' };
+export const localStream = net => (LOCAL_STREAM.find(([re]) => re.test(net)) || [])[1] || '';
+
 // Every team in these leagues has a page (Dec 2026: all NBA, NFL, NHL and MLB teams).
 // Team addresses are always the slug of ESPN's display name, so links can be built from a game's team name.
 export const teamHref = (lgName, full) => { const k = Object.keys(TEAM_LEAGUES).find(x => TEAM_LEAGUES[x].lg === lgName); return k && full ? `/team/${k}/${slugify(full)}` : '' };

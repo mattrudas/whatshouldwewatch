@@ -2,7 +2,7 @@
 // where to stream it, plus results so far. Rendered on the server so search engines see the whole season.
 // Every team in TEAM_LEAGUES (api/_teams.js) has a page; anything else is a 404.
 import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
-import { TEAM_LEAGUES, leagueTeams, teamSeason } from './_teams.js';
+import { TEAM_LEAGUES, leagueTeams, teamSeason, localStream, OUT_OF_MARKET } from './_teams.js';
 import { page, svcPill, timeEl, esc } from './_layout.js';
 
 const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
@@ -21,7 +21,8 @@ const CSS = `<style>
 .tg-o img{display:block;width:32px;height:32px;object-fit:contain;flex:none;margin:0}
 .tg-o a,.tg-o .on{display:inline-flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}.tg-o a:hover{text-decoration:underline}
 .tg-w{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
-.tg-w .loc{color:var(--dim)}
+.tg-w .loc{color:var(--dim);text-decoration:none}.tg-w a.loc:hover{color:var(--ink);text-decoration:underline}
+.tloc{margin-top:20px;max-width:720px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
 .tg-r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tg-r .w{color:#4ade80}.tg-r .l{color:#f87171}
 .tg-r .live{color:#F2B705}
@@ -63,6 +64,10 @@ export default async function handler(req, res) {
   for (const g of nat) for (const o of g.on) if (o.k !== 'ytv' && o.k !== 'fubo') bySvc[o.k] = (bySvc[o.k] || 0) + 1;
   const svcRank = Object.entries(bySvc).sort((a, b) => b[1] - a[1]);
   const locals = [...new Set(left.flatMap(g => g.local))];
+  // How to stream the local-only games (one line per regional network, plus the out-of-market package).
+  const locN = left.filter(g => !g.on.length && g.local.length).length, oom = OUT_OF_MARKET[key];
+  const locWays = locals.map(n => { const d = localStream(n); return d ? `${n}, which streams on ${d} (or with a TV provider sign-in)` : `${n}, which you can stream with its own app or a TV provider sign-in` });
+  const localTxt = locN && locWays.length ? `In the ${t.n}${/s$/i.test(t.n) ? "'" : "'s"} home area they're on ${list(locWays)}.${oom ? ` Outside the area, they stream on ${oom}.` : ''}` : '';
   const w = done.filter(g => g.win === 'W').length, l = done.filter(g => g.win === 'L').length;
   const yr = season || new Date().getFullYear();
 
@@ -70,7 +75,7 @@ export default async function handler(req, res) {
   const shown = g => { const a = g.on.filter(o => o.k !== 'ytv' && o.k !== 'fubo'); return a.length ? a : g.on };
   const where = g => g.on.length
     ? shown(g).map(o => svcPill(o, L)).join('')
-    : g.local.length ? `<span class="loc">Local TV · ${esc(g.local.join(', '))}</span>` : '<span class="loc">TV to be announced</span>';
+    : g.local.length ? `<a class="loc" href="#local">Local TV · ${esc(g.local.join(', '))}</a>` : '<span class="loc">TV to be announced</span>';
   const whereTxt = g => g.on.length ? list([...new Set([...g.tv, ...g.on.map(o => SVC[o.k].n)])]) : g.local.length ? `local TV (${g.local.join(', ')})` : 'a channel still to be announced';
   const opp = g => {
     const name = `${g.opp.logo ? `<img src="${esc(g.opp.logo)}" alt="" loading="lazy">` : ''}${esc(g.opp.n)}`;
@@ -99,7 +104,7 @@ export default async function handler(req, res) {
 
   const faq = [];
   if (next) faq.push([`What channel is the ${t.n} game on?`, `The next game, ${next.home ? 'at home against' : 'away at'} the ${next.opp.full || next.opp.n} on ${next.tba ? et(next.at, { weekday: 'long', month: 'short', day: 'numeric' }) + ' (time to be announced)' : et(next.at, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'}, is on ${whereTxt(next)}.`]);
-  if (left.length) faq.push([`Where can I stream ${t.n} games without cable?`, `${nat.length} of the ${left.length} remaining game${left.length === 1 ? '' : 's'} ${nat.length === 1 ? 'is' : 'are'} on national TV${svcRank.length ? `, streaming on ${list(svcRank.map(([k, c]) => `${SVC[k].n} (${c})`))}` : ''}.${nat.some(g => g.on.some(o => o.k === 'ytv' || o.k === 'fubo')) ? ' YouTube TV and Fubo carry the national TV channels too.' : ''}${locals.length && nat.length < left.length ? ` ${left.length - nat.length === 1 ? 'The other game is' : `The other ${left.length - nat.length} are`} on local TV (${list(locals)}).` : ''}`]);
+  if (left.length) faq.push([`Where can I stream ${t.n} games without cable?`, `${nat.length} of the ${left.length} remaining game${left.length === 1 ? '' : 's'} ${nat.length === 1 ? 'is' : 'are'} on national TV${svcRank.length ? `, streaming on ${list(svcRank.map(([k, c]) => `${SVC[k].n} (${c})`))}` : ''}.${nat.some(g => g.on.some(o => o.k === 'ytv' || o.k === 'fubo')) ? ' YouTube TV and Fubo carry the national TV channels too.' : ''}${locals.length && nat.length < left.length ? ` ${left.length - nat.length === 1 ? 'The other game is' : `The other ${left.length - nat.length} are`} on local TV (${list(locals)}). ${localTxt}` : ''}`]);
   if (done.length) faq.push([`What is the ${t.n} record?`, `${w}–${l} so far this season.`]);
 
   const ld = {
@@ -118,7 +123,8 @@ export default async function handler(req, res) {
 
   const body = `${CSS}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${L0.sp}">${esc(sport)}</a></div>
 <section class="intro">${t.logo ? `<img class="tlogo" src="${esc(t.logo)}" alt="${esc(t.full)} logo">` : ''}<h1>${esc(t.full)} streaming &amp; TV schedule ${esc(yr)}</h1>
-<p>${done.length ? `${w}–${l} · ` : ''}${left.length ? `${left.length} games left, ${nat.length} on national TV. Every game with its channel and where to stream it.` : 'The season is over. Every result is below.'}</p></section>
+<p>${done.length ? `${w}–${l} · ` : ''}${left.length ? `${left.length} games left, ${nat.length} on national TV. Every game with its channel and where to stream it.` : 'The season is over. Every result is below.'}</p>
+${localTxt ? `<p class="tloc" id="local"><b>How to stream the ${locN} local game${locN === 1 ? '' : 's'}.</b> ${esc(localTxt)}</p>` : ''}</section>
 ${months.map(([m, gs]) => `<section class="tsec"><h2>${esc(m)}</h2><ul class="tl">${head(false)}${gs.map(row).join('')}</ul></section>`).join('')}
 ${done.length ? `<details class="qa tmore"${left.length ? '' : ' open'}><summary><h2 style="font-size:24px">Results so far (${w}–${l})</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="tl">${head(true)}${done.slice().reverse().map(row).join('')}</ul></details>` : ''}
 ${faq.length ? `<section class="more"><details class="qa"><summary><h2 style="font-size:24px">${esc(t.n)}: quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></section>` : ''}

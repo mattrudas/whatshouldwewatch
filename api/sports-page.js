@@ -5,6 +5,7 @@
 // ?frag=1 returns just the parts that change (JSON) so the Sport filter can swap them in without a reload.
 import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
 import { page, card, timeEl, esc, json } from './_layout.js';
+import { TEAM_LEAGUES, leagueTeams } from './_teams.js';
 
 const list = arr => arr.length <= 2 ? arr.join(' and ') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`;
 const KEYS = Object.keys(SPORTS);
@@ -55,9 +56,15 @@ export default async function handler(req, res) {
   const crumbs = `<a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}`;
   const intro = `<h1>${esc(name || 'Sports')} on TV today<span class="hd"> · ${esc(today)}</span></h1>
 <p>${name ? `Every ${esc(name.toLowerCase())} game` : 'The games'} on Peacock, Prime Video, Paramount+, HBO Max, Disney+, Hulu, Netflix, Apple TV, YouTube TV and Fubo this week, including games on NBC, CBS, FOX, TNT and ESPN that stream on those services.</p>`;
-  const sched = (groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2>${h ? `<div class="grid">${xs.map(g => card(g, L)).join('')}</div>` : slots(xs)}</section>`).join('')
+  let sched = (groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2>${h ? `<div class="grid">${xs.map(g => card(g, L)).join('')}</div>` : slots(xs)}</section>`).join('')
     : `<p class="empty">No ${name ? esc(name.toLowerCase()) + ' ' : ''}games on these services this week. ${sport === 'baseball' ? 'MLB is in its off-season.' : ''}</p>`)
     + '<p class="empty" id="svcEmpty" hidden>No games on the selected services this week.</p>';
+
+  // Team schedule pages for the leagues shown (all four on /sports). Part of the swapped schedule so it follows the Sport filter.
+  const lgKeys = Object.keys(TEAM_LEAGUES).filter(k => !sel.length || sel.includes(TEAM_LEAGUES[k].sp));
+  const teamLists = await Promise.all(lgKeys.map(async k => [k, await leagueTeams(k)]));
+  const teamsHtml = teamLists.filter(([, ts]) => ts.length).map(([k, ts]) => `<section class="tms"><h2>${esc(TEAM_LEAGUES[k].lg)} team streaming schedules</h2><ul>${ts.slice().sort((a, b) => a.full.localeCompare(b.full)).map(t => `<li><a href="/team/${k}/${esc(t.slug)}">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : ''}${esc(t.full)}</a></li>`).join('')}</ul></section>`).join('');
+  sched += teamsHtml ? `<style>.tms{margin-top:clamp(40px,5vw,64px)}.tms h2{font-size:24px;margin:0 0 16px}.tms ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:4px 24px}.tms a{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--dim);text-decoration:none;font-size:15px}.tms a:hover{color:var(--ink)}.tms img{width:24px;height:24px;object-fit:contain;flex:none}</style>${teamsHtml}` : '';
 
   if (frag) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
