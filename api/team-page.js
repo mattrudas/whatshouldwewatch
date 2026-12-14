@@ -40,7 +40,7 @@ const CSS = `<style>
 .cal .cd,.cal .cx{min-height:128px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .cal .cx{background:rgba(255,255,255,.015)}
 .cal .dn{font-size:13px;color:var(--dim);line-height:1}
-.cal .td .dn{display:inline-grid;place-items:center;width:24px;height:24px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink);color:var(--inv);font-weight:600}
+.cal .td .dn{display:inline-grid;place-items:center;width:24px;height:24px;margin:-5px 0 0 -5px;border-radius:50%;background:#f5f5f5;color:#1c1c1c;font-weight:600}
 .cal .cg{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:0;border-radius:10px;background:var(--hov);color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:default}
 .cal a.cg{cursor:pointer}.cal a.cg:hover{background:rgba(255,255,255,.09)}
 .cal .co{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px}
@@ -53,16 +53,8 @@ const CSS = `<style>
 .cal .cs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal .cs.loc i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--line);color:var(--dim);font:600 9px/1 "Hanken Grotesk",system-ui,sans-serif;font-style:normal;flex:none}
 .cal-list{display:none}
-@media(max-width:760px){
- .cal .wd{padding:8px 0;text-align:center;font-size:12px}.cal .wl{display:none}.cal .ws{display:inline}
- .cal .cd,.cal .cx{min-height:72px;padding:6px 4px;gap:4px;align-items:center}
- .cal .cg{padding:4px;gap:4px;align-items:center;background:none;cursor:pointer;width:100%}
- .cal .cg.sel{background:var(--hov);box-shadow:inset 0 0 0 1.5px var(--ink)}
- .cal .co{justify-content:center}.cal .co .va,.cal .co b,.cal .ct,.cal .cs span{display:none}
- .cal .co img{width:28px;height:28px}
- .cal .cs{justify-content:center}.cal .cs img,.cal .cs.loc i{width:14px;height:14px}
- .cal-list{display:block;margin-top:12px;border-top:0}.cal-list li{display:none}.cal-list li.on{display:grid}
-}
+/* Phones: each month shows its list of games (date, matchup, where to watch) instead of the grid. */
+@media(max-width:760px){.cal{display:none}.cal-list{display:block}}
 .tg.tg-h{padding:10px 0;font-size:13px;color:var(--dim);font-weight:500}
 .tg-h .tg-r{text-align:right}
 .tg-h{display:none}@media(min-width:761px){.tg-h{display:grid}}
@@ -125,7 +117,7 @@ export default async function handler(req, res) {
   // Column headings (desktop; rows stack on phones).
   const head = res => `<li class="tg tg-h" aria-hidden="true"><div>Date</div><div>Opponent</div><div>Where to watch</div><div class="tg-r">${res ? 'Result' : ''}</div></li>`;
   // Month calendars (Eastern dates), from this month to the last scheduled game. Each day with a game shows the
-  // opponent, time (or result) and where it streams. Phones show logo + service icon; tapping a day shows its full row below.
+  // opponent, time (or result) and where it streams. Phones show the month's games as a list instead.
   const ymd = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const byDay = new Map(); for (const g of games) { const k = ymd(g.at); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(g) }
   const todayK = ymd(new Date().toISOString());
@@ -142,7 +134,8 @@ export default async function handler(req, res) {
     const when = g.final ? `<span class="ct ${g.win === 'W' ? 'w' : g.win === 'L' ? 'l' : ''}">${esc(g.win)} ${esc(g.my)}–${esc(g.their)}</span>`
       : g.live ? '<span class="ct lv">Live</span>' : g.tba ? '<span class="ct">TBA</span>' : `<span class="ct">${timeEl(g.at, 't')}</span>`;
     const inner = `<span class="co">${g.opp.logo ? `<img src="${esc(g.opp.logo)}" alt="" loading="lazy">` : ''}<span class="va">${g.home ? 'vs' : '@'}</span><b>${esc(g.opp.n)}</b></span>${when}${svc}`;
-    return live.has(g.slug) ? `<a class="cg" data-g="${esc(g.id)}" href="/game/${esc(g.slug)}">${inner}</a>` : `<button class="cg" type="button" data-g="${esc(g.id)}">${inner}</button>`;
+    const f = g.final ? ' data-f="1"' : '';
+    return live.has(g.slug) ? `<a class="cg"${f} data-g="${esc(g.id)}" href="/game/${esc(g.slug)}">${inner}</a>` : `<button class="cg"${f} type="button" data-g="${esc(g.id)}">${inner}</button>`;
   };
   const WD = [['Sun', 'S'], ['Mon', 'M'], ['Tue', 'T'], ['Wed', 'W'], ['Thu', 'T'], ['Fri', 'F'], ['Sat', 'S']];
   const calendar = ([y, m]) => {
@@ -198,11 +191,7 @@ function set(open){if(an){an.cancel();an=null}
 d.querySelector('summary').addEventListener('click',e=>{e.preventDefault();set(!d.open||d.classList.contains('shut'))});
 document.addEventListener('click',e=>{if(e.target.closest('a.loc')&&!d.open)set(true)})})()</script>` : ''}</section>
 ${months.map(calendar).join('')}
-${months.length ? `<script>(()=>{const M=matchMedia('(max-width:760px)');
-/* Phones: tapping a day shows that game's full details under the calendar. The first upcoming game in each month starts selected. */
-const pick=(sec,id)=>{sec.querySelectorAll('.cg.sel').forEach(c=>c.classList.remove('sel'));sec.querySelectorAll('.cal-list li').forEach(li=>li.classList.toggle('on',li.dataset.g===id));const c=sec.querySelector('.cg[data-g="'+id+'"]');if(c)c.classList.add('sel')};
-document.querySelectorAll('.tsec').forEach(sec=>{const cs=[...sec.querySelectorAll('.cg')];if(!cs.length)return;const up=cs.find(c=>!/\b[WL] \d/.test(c.textContent))||cs[0];pick(sec,up.dataset.g)});
-document.addEventListener('click',e=>{const c=e.target.closest('.cal .cg');if(!c||!M.matches)return;e.preventDefault();pick(c.closest('.tsec'),c.dataset.g)})})()</script>` : ''}
+
 ${done.length ? `<details class="qa tmore"${left.length ? '' : ' open'}><summary><h2 style="font-size:24px">Results so far (${w}–${l})</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="tl">${head(true)}${done.slice().reverse().map(row).join('')}</ul></details>` : ''}
 ${faq.length ? `<section class="more"><details class="qa"><summary><h2 style="font-size:24px">${esc(t.n)}: quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></section>` : ''}
 <p class="note" style="margin-top:24px;color:var(--dim);font-size:14px">Schedules and channels come from ESPN and can change, especially late-season national TV picks. Times are shown in your time zone.</p>`;
