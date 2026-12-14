@@ -24,10 +24,6 @@
   },
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/api/title?page=home"
-    },
-    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },
