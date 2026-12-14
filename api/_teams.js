@@ -47,7 +47,7 @@ export async function leagueTeams(key) {
   const raw = (j && j.sports && j.sports[0] && j.sports[0].leagues && j.sports[0].leagues[0] && j.sports[0].leagues[0].teams) || [];
   const list = raw.map(x => x.team).filter(Boolean).map(t => ({
     id: t.id, a: t.abbreviation, slug: slugify(t.displayName), full: t.displayName, n: t.shortDisplayName || t.name || t.displayName,
-    logo: (t.logos && t.logos[0] && t.logos[0].href) || '', c: /^[0-9a-f]{6}$/i.test(t.color || '') ? '#' + t.color : '',
+    logo: (t.logos && t.logos[0] && t.logos[0].href) || '', c: /^[0-9a-f]{6}$/i.test(t.color || '') ? '#' + t.color : '', c2: /^[0-9a-f]{6}$/i.test(t.alternateColor || '') ? '#' + t.alternateColor : '',
   }));
   if (list.length) TEAMS.set(key, { t: Date.now(), list });
   return list;

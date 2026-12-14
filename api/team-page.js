@@ -13,6 +13,9 @@ const CSS = `<style>
 .tlogo{display:block;width:clamp(64px,7vw,96px);height:clamp(64px,7vw,96px);object-fit:contain;margin:0 0 16px}
 /* Next game: the answer to "what channel is the game on" before anything else. */
 .tnext{margin-top:24px;padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:var(--hov);display:grid;gap:10px}
+/* Team-branded fill: the team colour fading across the card, darkened so white text stays readable. */
+.tnext[style]{background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 62%,#121212) 0%,color-mix(in srgb,var(--tc) 30%,#121212) 100%);border-color:color-mix(in srgb,var(--tc) 55%,transparent)}
+.tnext[style] .tn-l,.tnext[style] .tn-d,.tnext[style] .tn-m .va{color:rgba(255,255,255,.75)}
 .tn-l{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
 .tn-m{display:flex;align-items:center;gap:12px;font-size:24px;line-height:1.2;flex-wrap:wrap}.tn-m b{font-weight:500}
 .tn-m img{width:40px;height:40px;object-fit:contain}.tn-m .va{color:var(--dim);font-size:18px}
@@ -111,6 +114,10 @@ export default async function handler(req, res) {
 
   // Rows show the cheaper services; YouTube TV and Fubo only when nothing else has the game.
   const shown = g => { const a = g.on.filter(o => o.k !== 'ytv' && o.k !== 'fubo'); return a.length ? a : g.on };
+  // Team colour for the Next game box: the primary colour, or the alternate when the primary is too dark to show on
+  // the dark page (e.g. black or navy).
+  const lum = h => { const n = parseInt(h.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] };
+  const brand = [t.c, t.c2].find(h => h && lum(h) > .03) || t.c || '';
   const where = g => g.on.length
     ? shown(g).map(o => svcPill(o, L)).join('')
     : g.local.length ? `<a class="loc" href="#local">Local TV · ${esc(g.local.join(', '))}</a>` : '<span class="loc">TV to be announced</span>';
@@ -190,7 +197,7 @@ export default async function handler(req, res) {
   const body = `${CSS}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${L0.sp}">${esc(sport)}</a></div>
 <section class="intro">${t.logo ? `<img class="tlogo" src="${esc(t.logo)}" alt="${esc(t.full)} logo">` : ''}<h1>${esc(t.full)} streaming &amp; TV schedule ${esc(yr)}</h1>
 <p>${done.length ? `${w}–${l} · ` : ''}${left.length ? `${left.length} games left, ${nat.length} on national TV. Every game with its channel and where to stream it.` : 'The season is over. Every result is below.'}</p>
-${next ? `<div class="tnext"><div class="tn-l">${next.live ? 'Live now' : 'Next game'}</div>
+${next ? `<div class="tnext"${brand ? ` style="--tc:${esc(brand)}"` : ''}><div class="tn-l">${next.live ? 'Live now' : 'Next game'}</div>
 <div class="tn-m">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}<span class="va">${next.home ? 'vs' : '@'}</span>${next.opp.logo ? `<img src="${esc(next.opp.logo)}" alt="">` : ''}<b>${esc(next.opp.full || next.opp.n)}</b></div>
 <div class="tn-d">${next.tba ? esc(et(next.at, { weekday: 'long', month: 'short', day: 'numeric' })) + ' · Time TBA' : timeEl(next.at, 'dt')}</div>
 <div class="tn-w">${where(next)}${live.has(next.slug) ? `<a class="tn-go" href="/game/${esc(next.slug)}">Game details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : ''}</div></div>` : ''}
