@@ -15,7 +15,7 @@ const CSS = `<style>
 .tg{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(0,1.3fr) auto;align-items:center;gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
 .tg-d{color:var(--dim)}
 .tg-o{display:flex;align-items:center;gap:12px;min-width:0;font-weight:500}
-.tg-o .va{color:var(--dim);font-weight:400;width:18px}
+.tg-o .va{color:var(--dim);font-weight:400;min-width:18px;text-align:center}
 .tg-o img{display:block;width:32px;height:32px;object-fit:contain;flex:none;margin:0}
 .tg-o a,.tg-o .on{display:inline-flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}.tg-o a:hover{text-decoration:underline}
 .tg-w{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
@@ -67,7 +67,8 @@ export default async function handler(req, res) {
   const whereTxt = g => g.on.length ? list([...new Set([...g.tv, ...g.on.map(o => SVC[o.k].n)])]) : g.local.length ? `local TV (${g.local.join(', ')})` : 'a channel still to be announced';
   const opp = g => {
     const name = `${g.opp.logo ? `<img src="${esc(g.opp.logo)}" alt="" loading="lazy">` : ''}${esc(g.opp.n)}`;
-    return `<span class="va">${g.home ? 'vs' : 'at'}</span>${live.has(g.slug) ? `<a href="/game/${esc(g.slug)}">${name}</a>` : `<span class="on">${name}</span>`}`;
+    // The page's own team logo first, then vs/at and the opponent.
+    return `${t.logo ? `<img src="${esc(t.logo)}" alt="${esc(t.n)}" loading="lazy">` : ''}<span class="va">${g.home ? 'vs' : 'at'}</span>${live.has(g.slug) ? `<a href="/game/${esc(g.slug)}">${name}</a>` : `<span class="on">${name}</span>`}`;
   };
   const row = g => `<li class="tg"><div class="tg-d">${g.final || g.tba ? esc(et(g.at, { weekday: 'short', month: 'short', day: 'numeric' })) + (g.tba && !g.final ? ' · Time TBA' : '') : timeEl(g.at, 'dt')}${g.post ? ' · Playoffs' : ''}</div>
 <div class="tg-o">${opp(g)}</div><div class="tg-w">${where(g)}</div>
