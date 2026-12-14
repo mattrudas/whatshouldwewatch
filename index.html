@@ -1079,7 +1079,7 @@ function teamHits(raw,teams){const q=norm(raw);if(!q)return [];const toks=q.spli
 const teamItem=t=>`<a class="sr-i sr-t" href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}"><span class="th">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}</span><span><b>${esc(t.full)}</b><small>${esc(t.lg)} · Streaming &amp; TV schedule</small></span></a>`;
 let tTok=0;
 function addTeams(raw){const tok=++tTok;const put=teams=>{if(tok!==tTok||sq.value.trim()!==raw)return;const hits=teamHits(raw,teams);if(!hits.length)return;
- sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='steams';box.innerHTML='<h3>Teams</h3>'+hits.map(teamItem).join('');sres.prepend(box)};
+ sres.querySelectorAll('.snone').forEach(n=>n.remove());const box=document.createElement('div');box.className='steams';box.innerHTML='<h3>Sports</h3>'+hits.map(teamItem).join('');sres.prepend(box)};
  if(TMD)put(TMD);else getTeams().then(t=>glide(()=>put(t)))}
 let gTok=0;
 function addGames(raw){const tok=++gTok;const put=games=>{if(tok!==gTok||sq.value.trim()!==raw)return;const hits=gameHits(raw,games);if(!hits.length)return;
@@ -1097,11 +1097,11 @@ function addTitles(raw){if(!SUB||raw.length<2||likeTarget(raw))return;const tok=
   const show=exact.length?exact:empty?ms.filter(m=>m.on.length||m.rent).slice(0,3):[];if(!show.length)return;
   show.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
   // An exact title match means the words were a name, not a request: drop the genre reading and its guesses.
-  if(exact.length){sres.querySelectorAll('.sint').forEach(n=>n.remove());sres.querySelectorAll('.sr-i:not(.sr-g)').forEach(a=>a.remove())}
+  if(exact.length){sres.querySelectorAll('.sint').forEach(n=>n.remove());sres.querySelectorAll('.sr-i:not(.sr-g):not(.sr-t)').forEach(a=>a.remove())}
   sres.querySelectorAll('.snone').forEach(n=>n.remove());
   const box=document.createElement('div');box.className='stitles';
   box.innerHTML=show.map(r=>srItem({t:r.t,ty:r.ty,k:r.on[0]||'rent',why:[r.y,r.on.length>1?'Also on '+r.on.slice(1).map(x=>S[x].n).join(', '):''].filter(Boolean).join(' · ')})).join('');
-  const g=sres.querySelector('.sgames');if(g)g.after(box);else sres.prepend(box);attachArt(box)});
+  const g=sres.querySelector('.sgames')||sres.querySelector('.steams');if(g)g.after(box);else sres.prepend(box);attachArt(box)});
  fPend={raw,p};p.finally(()=>{if(fPend&&fPend.p===p)fPend=null})}
 function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarget(raw):null;if(L){drawLike(L,raw);return}
  if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,3).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
