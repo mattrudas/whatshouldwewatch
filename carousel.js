@@ -10,9 +10,10 @@
   .sxb{position:absolute;top:calc(50% - 4px);z-index:2;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(28,28,28,.8);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;opacity:0;pointer-events:none;transition:opacity .2s,background-color .2s}
   .sxb svg{width:18px;height:18px}
   .sxb:hover{background:#2a2a2a}
-  .sxb.p{left:max(8px,calc(max(var(--gut),(100% - var(--max))/2) - 22px))}
-  .sxb.n{right:max(8px,calc(max(var(--gut),(100% - var(--max))/2) - 22px))}
-  .more .sxb.p{left:-22px}.more .sxb.n{right:-22px}
+  /* Arrows sit 16px inside the content edge, not on it, so they clear the screen edge. */
+  .sxb.p{left:calc(max(var(--gut),(100% - var(--max))/2) + 16px)}
+  .sxb.n{right:calc(max(var(--gut),(100% - var(--max))/2) + 16px)}
+  .more .sxb.p{left:16px}.more .sxb.n{right:16px}
   .sx.sm .sxb{top:50%;z-index:3;width:28px;height:28px}
   .sx.sm .sxb svg{width:14px;height:14px}
   .sx.sm .sxb.p{left:4px}.sx.sm .sxb.n{right:4px}
