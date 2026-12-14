@@ -15,8 +15,16 @@ export const TEAM_LEAGUES = {
 // How to stream games that are only on local TV.
 // In the team's home area: the regional network's own streaming service where we know it (add more as they're
 // confirmed), otherwise its app or a TV provider sign-in. Outside the area: the league's out-of-market package.
+// Checked Dec 2026 against each network's or league's own announcements.
 export const LOCAL_STREAM = [
-  [/^spectrum sportsnet/i, 'Spectrum SportsNet+'],
+  [/spectrum ?sportsnet|specsn/i, 'Spectrum SportsNet+'],
+  [/fanduel|fdsn|bally/i, 'the FanDuel Sports Network app'],
+  [/dazn/i, 'DAZN'],
+  // MSG Networks and YES: DAZN is their exclusive streaming home from the 2026-27 NBA and NHL seasons (replacing Gotham Sports).
+  [/^(msg|msg ?sn|msg ?sportsnet|msg ?2|msg\+|yes|yes network)$/i, 'DAZN'],
+  [/nesn/i, 'NESN 360'],
+  [/monumental|mnmt/i, 'Monumental+'],
+  [/nbc ?s(ports)?[ -]?(bay ?area|ba|boston|bos|b|california|ca|philadelphia|phi|p)$/i, 'Peacock with the NBC Sports regional add-on'],
 ];
 export const OUT_OF_MARKET = { nba: 'NBA League Pass', mlb: 'MLB.TV', nhl: 'the ESPN app' };
 export const localStream = net => (LOCAL_STREAM.find(([re]) => re.test(net)) || [])[1] || '';
