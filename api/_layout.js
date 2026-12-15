@@ -159,7 +159,7 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
  background:linear-gradient(105deg,color-mix(in srgb,var(--a) 60%,#121212) 0 50%,color-mix(in srgb,var(--h) 60%,#121212) 50% 100%)}
  .ghero .gh-s{display:flex;align-items:center;justify-content:center;gap:28px;color:#fff;text-decoration:none;font:500 28px/1.1 "Hanken Grotesk",system-ui,sans-serif}
  .ghero img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
- .ghero .sc{font-size:48px;font-weight:600;font-variant-numeric:tabular-nums}
+
  .ghero~.match .teams{display:none}}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:24px 0 0;font-size:15px}
 .facts dt{color:var(--dim)}.facts dd{margin:0}
