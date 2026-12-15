@@ -70,11 +70,11 @@ export default async function handler(req, res) {
   const o0 = g.on[0], s0 = SVC[o0.k];
   const opts = g.on.map((o, i) => {
     const s = SVC[o.k];
-    return `<a class="opt${i === 0 ? ' go' : ''}" style="--c:${s.c};--t:${s.t}" href="${esc(s.go(q))}" target="_blank" rel="noopener">${L[o.k] ? `<img src="https://image.tmdb.org/t/p/w92${esc(L[o.k])}" alt="">` : ''}<span><b>${i === 0 ? 'Watch on ' : ''}${esc(s.n)}</b><small>${o.via ? `Streams the ${esc(o.via)} broadcast${o.k === 'ytv' || o.k === 'fubo' ? ' live' : ''}` : 'Streaming'}${o.k === 'disney' && o.via ? ' with an ESPN plan' : ''}</small></span></a>`;
+    return `<a class="opt${i === 0 ? ' go' : ''}" style="--c:${s.c};--t:${s.t}" href="${esc(s.go(q))}" target="_blank" rel="noopener">${L[o.k] ? `<img src="https://image.tmdb.org/t/p/w92${esc(L[o.k])}" alt="">` : ''}<span><b>${i === 0 ? 'Watch on ' : ''}${esc(s.n)}</b><small>${o.via ? `Streams the ${esc(o.via)} broadcast${o.k === 'ytv' || o.k === 'fubo' ? ' live' : ''}` : 'Streaming'}${(o.k === 'disney' || o.k === 'espn') && o.via ? ' with an ESPN plan' : ''}</small></span></a>`;
   }).join('');
   const more = games.filter(x => x.sp === g.sp && x.id !== g.id).slice(0, 8);
   // Plain-language answers to the questions people search for this game.
-  const streamNote = g.on.map(o => o.via ? `${SVC[o.k].n} streams the ${o.via} broadcast${o.k === 'disney' && o.via ? ' (with an ESPN plan)' : ''}` : `It streams on ${SVC[o.k].n}`).join('. ');
+  const streamNote = g.on.map(o => o.via ? `${SVC[o.k].n} streams the ${o.via} broadcast${(o.k === 'disney' || o.k === 'espn') && o.via ? ' (with an ESPN plan)' : ''}` : `It streams on ${SVC[o.k].n}`).join('. ');
   const faq = [
     [`What channel is ${A.n} vs ${H.n} on?`, `${nets.length ? `The game is on ${list(nets)}, and you can stream it on ${list(svcs)}.` : `It's streaming on ${list(svcs)}.`}`],
     [`What time does ${A.n} vs ${H.n} start?`, g.live ? `It's live now${g.st ? ` (${g.st})` : ''}.` : `Kickoff is ${etClock} ET (${new Date(g.at).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })} PT) on ${new Date(g.at).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' })}.`],
@@ -102,7 +102,7 @@ export default async function handler(req, res) {
 <div class="teams">${tm(A)}<span class="at">at</span>${tm(H)}</div>
 <dl class="facts"><dt>${g.live ? 'Started' : 'Starts'}</dt><dd>${timeEl(g.at, 'dt')}</dd><dt>League</dt><dd>${esc(g.lg)}</dd>${g.venue ? `<dt>Venue</dt><dd>${esc(g.venue)}</dd>` : ''}${oneVia ? `<dt>Channel</dt><dd>${esc(oneVia)}</dd>` : ''}<dt>Streaming on</dt><dd>${esc(svcNames.join(', '))}</dd></dl>
 </div>
-<aside class="watch"><h2>Where to watch</h2>${opts}<p class="note">Continuing opens ${esc(s0.n)}${o0.k === 'disney' || o0.k === 'ytv' || o0.k === 'fubo' ? "'s home page" : ' with a search for this game'}; you may need to sign in first. Channels can change, so check the service before the game.</p></aside></div>
+<aside class="watch"><h2>Where to watch</h2>${opts}<p class="note">Continuing opens ${esc(s0.n)}${o0.k === 'disney' || o0.k === 'espn' || o0.k === 'ytv' || o0.k === 'fubo' ? "'s home page" : ' with a search for this game'}; you may need to sign in first. Channels can change, so check the service before the game.</p></aside></div>
 <section class="more"><details class="qa"><summary><h2 style="font-size:24px">${esc(A.n)} vs ${esc(H.n)}: quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></section>
 ${more.length ? `<section class="more"><h2 style="font-size:24px;margin-bottom:16px">More ${esc(sport.toLowerCase())} on streaming</h2><div class="grid">${more.map(x => card(x, L, { time: 'day' })).join('')}</div></section>` : ''}`;
 

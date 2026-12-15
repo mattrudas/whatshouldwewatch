@@ -51,6 +51,7 @@ const PROVIDERS = {
   apple: [350, /^apple tv\+?$/i],
   para: [531, /^paramount(\+| plus)/i],
   peacock: [386, /^peacock( premium)?$/i],
+  espn: [-1, /^espn( plus|\+)?$/i], // sports only
   ytv: [-1, /^youtube tv$/i], // sports only
   fubo: [257, /^fubo ?tv$|^fubo$/i], // sports only
 };
