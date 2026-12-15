@@ -161,7 +161,8 @@ function load(){clearTimeout(tmr);tmr=setTimeout(async()=>{const a=picked(),t=++
   history.replaceState(history.state,'',path)}catch(_){if(t===tok)location.href=path}finally{if(t===tok)sched.classList.remove('ld')}},250)}
 
 drawChips();apply()})();
-</script>`;
+</script>
+<script src="/carousel.js"></script>`;
 
   const ld = {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: title.split(' | ')[0], url: canon, description: desc,

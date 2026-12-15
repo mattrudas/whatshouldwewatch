@@ -1,4 +1,4 @@
-// Carousel scroll arrows: on hover (always shown, dimmed, in the gutter on screens wider than the column), every horizontal strip (.strip, .mstrip) shows Previous/Next buttons
+// Carousel scroll arrows: on hover (always shown, dimmed, in the gutter on screens wider than the column), every horizontal strip (.strip, .mstrip, the sports page's team rows .tms ul) shows Previous/Next buttons
 // (a smaller pair on the streaming-service chip row, .pwrap .chips)
 // styled like the hero's arrows. Mouse and trackpad only; touch keeps plain swiping.
 (() => {
@@ -14,6 +14,7 @@
   .sxb.p{left:calc(max(var(--gut),(100% - var(--max))/2) + 16px)}
   .sxb.n{right:calc(max(var(--gut),(100% - var(--max))/2) + 16px)}
   .more .sxb.p{left:16px}.more .sxb.n{right:16px}
+  .tms .sxb.p{left:16px}.tms .sxb.n{right:16px}
   .sx.sm .sxb{top:50%;z-index:3;width:28px;height:28px}
   .sx.sm .sxb svg{width:14px;height:14px}
   .sx.sm .sxb.p{left:4px}.sx.sm .sxb.n{right:4px}
@@ -29,7 +30,7 @@
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const SM = '.pwrap .chips', SEL = '.strip,.mstrip,' + SM;
+  const SM = '.pwrap .chips', SEL = '.strip,.mstrip,.tms ul,' + SM;
   const smooth = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => e.target.__sx && e.target.__sx())) : null;
 
