@@ -10,6 +10,7 @@ const fmt = (iso, opts) => new Date(iso).toLocaleString('en-US', { timeZone: 'Am
 export const timeEl = (iso, kind = 't') => {
   const txt = kind === 'd' ? fmt(iso, { weekday: 'long', month: 'short', day: 'numeric' })
     : kind === 'dt' ? `${fmt(iso, { weekday: 'short', month: 'short', day: 'numeric' })}, ${fmt(iso, { hour: 'numeric', minute: '2-digit' })} ET`
+    : kind === 'r' ? `${fmt(iso, { weekday: 'short' })} ${fmt(iso, { hour: 'numeric', minute: '2-digit' })} ET`
     : `${fmt(iso, { hour: 'numeric', minute: '2-digit' })} ET`;
   return `<time datetime="${esc(iso)}" data-k="${kind}">${esc(txt)}</time>`;
 };
@@ -19,10 +20,11 @@ export const svcPill = (o, L) => {
   return `<span class="sv">${L[o.k] ? `<img class="svi" src="${IMG}${esc(L[o.k])}" alt="">` : ''}${esc(s.n)}${o.via ? `<span class="via"> · ${esc(o.via)}</span>` : ''}</span>`;
 };
 
+// time: true = the time only (cards already under a day heading); 'day' = the day too ("Today 7:00 PM", "Wed 6:30 PM").
 export function card(g, L, { time = true } = {}) {
   const o = g.on[0], s = SVC[o.k], more = g.on.length - 1;
   return `<a class="gm${s.t !== '#fff' ? ' light' : ''}" style="--c:${s.c};--t:${s.t}" href="/game/${esc(g.slug)}" data-on="${esc(JSON.stringify(g.on.map(x => ({ k: x.k, via: x.via || '' }))))}">
-  <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live ? '<span class="gm-live">Live</span>' : time ? timeEl(g.at) : ''}</div>
+  <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live ? '<span class="gm-live">Live</span>' : time ? timeEl(g.at, time === 'day' ? 'r' : 't') : ''}</div>
   <div class="gm-teams">${[g.away, g.home].map(t => `<div class="gm-t">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : '<i></i>'}<b>${esc(t.n)}</b>${g.live && t.score ? `<span>${esc(t.score)}</span>` : ''}</div>`).join('')}</div>
   ${g.live && g.st ? `<div class="gm-st">${esc(g.st)}</div>` : ''}
   <div class="gm-sv">${svcPill(o, L).replace(/<\/span>$/, more ? ` +${more}</span>` : '</span>')}</div></a>`;
@@ -204,6 +206,8 @@ ${backBtn(body)}${body}
  if(!on)return;b.hidden=false;b.addEventListener('click',function(e){e.preventDefault();history.back()})})();
 document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateTime);if(isNaN(d))return;const k=el.dataset.k;
  const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+ if(k==='r'){const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),n=Math.round((day(d)-day(new Date()))/864e5),tt=t.replace(/ [A-Z]{2,4}$/,'');
+  el.textContent=(n===0?'Today':n===1?'Tomorrow':n>1&&n<7?d.toLocaleDateString('en-US',{weekday:'short'}):d.toLocaleDateString('en-US',{month:'short',day:'numeric'}))+' · '+tt;return}
  el.textContent=k==='d'?d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}):k==='dt'?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+t:t.replace(/ [A-Z]{2,4}$/,'')});
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
