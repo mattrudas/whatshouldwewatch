@@ -59,6 +59,26 @@
     toastT = setTimeout(() => { toast.classList.remove('on'); if (top) setTimeout(() => { if (!toast.classList.contains('on')) try { toast.hidePopover() } catch (e) {} }, 400) }, 2600);
   };
 
+  // ---- "Continue with Google" loading state: the button shows a soft spinner and "Opening Google…" until the
+  // redirect, and can't be pressed twice. Restored if Google can't be reached or the visitor comes back with Back.
+  const gst = document.createElement('style');
+  gst.textContent = `.gbusy{cursor:default!important;pointer-events:none}.gbusy>svg{display:none}
+.gbusy::before{content:'';width:18px;height:18px;flex:none;box-sizing:border-box;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 18%,transparent);border-top-color:currentColor;animation:gspin .9s linear infinite}
+.gbusy .gl{animation:gfade .3s ease both}
+@keyframes gspin{to{transform:rotate(360deg)}}@keyframes gfade{from{opacity:0}}@keyframes gpulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.gbusy::before{animation:gpulse 1.6s ease-in-out infinite}.gbusy .gl{animation:none}}`;
+  document.head.appendChild(gst);
+  const gBusy = (b, on) => {
+    if (!b) return;
+    const t = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()) || b.querySelector('.gl');
+    if (!b._gl && t) { b._gl = t.textContent; const sp = document.createElement('span'); sp.className = 'gl'; sp.textContent = b._gl; t.replaceWith(sp) }
+    const sp = b.querySelector('.gl');
+    b.classList.toggle('gbusy', on); b.disabled = on; on ? b.setAttribute('aria-busy', 'true') : b.removeAttribute('aria-busy');
+    if (sp) { sp.textContent = on ? 'Opening Google…' : b._gl; if (on) { sp.style.animation = 'none'; sp.offsetWidth; sp.style.animation = '' } }
+  };
+  // Coming back from Google with the Back button can restore the page as it was left; reset any busy button.
+  addEventListener('pageshow', () => document.querySelectorAll('.gbusy').forEach(b => gBusy(b, false)));
+
   // ---- "Sign in to save" prompt (every page): a variant of the sign-in dialog for actions that need an account,
   // like the watchlist and ratings. The action is kept through the Google redirect and finished on return.
   const PROMPTS = {
@@ -85,14 +105,14 @@ dialog.wsp[open]{animation:wspIn .44s cubic-bezier(.16,1,.3,1)}dialog.wsp[open]:
       document.body.appendChild(pdlg);
       pdlg.addEventListener('click', e => { if (e.target === pdlg || e.target.closest('[data-close]')) pdlg.close() });
       pdlg.querySelector('.g').addEventListener('click', async () => {
-        const note = pdlg.querySelector('.n'); note.textContent = 'Opening Google…';
+        const gb = pdlg.querySelector('.g'), note = pdlg.querySelector('.n'); note.textContent = ''; gBusy(gb, true);
         try { if (pdlg._pending) sessionStorage.setItem('wsww-pending', JSON.stringify(pdlg._pending)); sessionStorage.setItem('wsww-signin', '1') } catch (e) {}
         const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + location.search } });
-        if (error) note.textContent = 'Couldn’t reach Google. Please try again.';
+        if (error) { gBusy(gb, false); note.textContent = 'Couldn’t reach Google. Please try again.' }
       });
     }
     const [h, t] = PROMPTS[kind] || PROMPTS.watchlist;
-    pdlg.querySelector('h2').textContent = h; pdlg.querySelector('[data-t]').textContent = t; pdlg.querySelector('.n').textContent = '';
+    pdlg.querySelector('h2').textContent = h; pdlg.querySelector('[data-t]').textContent = t; pdlg.querySelector('.n').textContent = ''; gBusy(pdlg.querySelector('.g'), false);
     pdlg._pending = pending || null;
     pdlg.showModal();
   };
@@ -166,12 +186,13 @@ dialog.wsp[open]{animation:wspIn .44s cubic-bezier(.16,1,.3,1)}dialog.wsp[open]:
   // ---- The dialog (home page only) ----
   if (dlg) {
     const note = document.getElementById('signNote');
-    dlg.querySelector('[data-p="google"]').addEventListener('click', async () => {
-      note.textContent = 'Opening Google…';
+    const gb = dlg.querySelector('[data-p="google"]');
+    gb.addEventListener('click', async () => {
+      note.textContent = ''; gBusy(gb, true);
       try { sessionStorage.setItem('wsww-oauth', '1') } catch (e) {} // keep the current filters through the redirect
       try { sessionStorage.setItem('wsww-signin', '1') } catch (e) {} // say "Signed in" when they're back
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
-      if (error) note.textContent = 'Couldn’t reach Google. Please try again.';
+      if (error) { gBusy(gb, false); note.textContent = 'Couldn’t reach Google. Please try again.' }
     });
     sb.auth.onAuthStateChange((ev, s) => { session = s; label(s); if (s && dlg.open && !dlg.querySelector('.sgn-svc:not([hidden]),.sgn-done:not([hidden])')) dlg.close(); if (ev === 'SIGNED_IN') syncIn() });
   } else {
