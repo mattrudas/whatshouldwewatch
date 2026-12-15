@@ -6,17 +6,14 @@
 // place; on a service page they lead to that service's page (one service) or the hub (several).
 import { readFileSync } from 'node:fs';
 import { page, esc, json } from './_layout.js';
-import { BASE } from './_sports.js';
 import { NAMES, KEYS, thisMonday, archiveWeeks, range, isMonday, getWeek } from './_week.js';
-import { SVC } from './_sports.js';
 import holidayPage from './_holiday.js';
+import { BASE, list, clip, TMDB_IMG } from './_util.js';
 
-const IMG = 'https://image.tmdb.org/t/p/';
+const IMG = TMDB_IMG;
 let INTROS = {};
 try { INTROS = JSON.parse(readFileSync(new URL('../data/this-week.json', import.meta.url), 'utf8')) } catch (e) { /* no intros yet */ }
 
-const list = a => a.length <= 2 ? a.join(' and ') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
-const clip = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…';
 const label = x => x.kind === 'series' ? 'New series' : x.kind === 'season' ? `Season ${x.sn}` : 'Movie';
 const dayName = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' });
 const redirect = (res, to) => { res.statusCode = 308; res.setHeader('Location', to); res.end() };

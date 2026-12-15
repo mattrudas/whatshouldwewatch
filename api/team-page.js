@@ -1,11 +1,11 @@
 // /team/<league>/<team> -> "<Team> schedule <season>": every game this season, with the channel for each and
 // where to stream it, plus results so far. Rendered on the server so search engines see the whole season.
 // Every team in TEAM_LEAGUES (api/_teams.js) has a page; anything else is a 404.
-import { getGames, logos, SPORTS, SVC, BASE, endOf } from './_sports.js';
+import { getGames, logos, SPORTS, SVC, endOf } from './_sports.js';
 import { TEAM_LEAGUES, leagueTeams, teamSeason, localStream, OUT_OF_MARKET } from './_teams.js';
 import { page, svcPill, timeEl, esc } from './_layout.js';
+import { BASE, list, TMDB_IMG } from './_util.js';
 
-const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 const et = (iso, o) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', ...o });
 
 const CSS = `<style>
@@ -162,7 +162,7 @@ export default async function handler(req, res) {
     let [y, m] = todayK.split('-').map(Number); const [ly, lm] = ymd(left[left.length - 1].at).split('-').map(Number);
     while (y < ly || (y === ly && m <= lm)) { months.push([y, m]); m++; if (m > 12) { m = 1; y++ } }
   }
-  const IMG = 'https://image.tmdb.org/t/p/w92';
+  const IMG = TMDB_IMG + 'w92';
   const cell = g => {
     const o = shown(g)[0], more = shown(g).length - 1;
     const svc = o ? `<span class="cs">${L[o.k] ? `<img src="${IMG}${esc(L[o.k])}" alt="">` : ''}<span>${esc(SVC[o.k].n)}${more ? ` +${more}` : ''}</span></span>`

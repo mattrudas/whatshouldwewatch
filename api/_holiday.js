@@ -4,12 +4,11 @@
 // Data: the daily /api/catalog, the same lists the home page's Holiday row is built from, so the two agree.
 // A movie counts as holiday when genresOf() tags it Holiday (its title or overview names Christmas, Santa…).
 import { page, esc } from './_layout.js';
-import { BASE } from './_sports.js';
 import { NAMES, KEYS } from './_week.js';
+import { BASE, list, TMDB_IMG } from './_util.js';
 
-const IMG = 'https://image.tmdb.org/t/p/';
+const IMG = TMDB_IMG;
 const MAX = 60; // titles per page
-const list = a => a.length <= 2 ? a.join(' and ') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 const path = svc => svc ? `/${svc}/holiday-movies` : '/holiday-movies';
 
 const pill = (k, L) => `<span class="sv">${L[k] ? `<img src="${IMG}w92${esc(L[k])}" alt="">` : ''}${esc(NAMES[k])}</span>`;

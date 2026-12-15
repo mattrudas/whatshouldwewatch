@@ -3,12 +3,11 @@
 import { readFileSync } from 'node:fs';
 import { tmdb, SERVICES, nextEpisode } from './_shared.js';
 import home from './_home.js';
+import { BASE, list, clip } from './_util.js';
 
 const SHELL = readFileSync(new URL('../title-shell.html', import.meta.url), 'utf8');
-const BASE = 'https://www.whatshouldwewatch.tv';
 const NAMES = { netflix: 'Netflix', max: 'HBO Max', prime: 'Prime Video', disney: 'Disney+', hulu: 'Hulu', apple: 'Apple TV', para: 'Paramount+', peacock: 'Peacock', mgm: 'MGM+', theaters: 'theaters', rent: 'rent or buy' };
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const clip = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…';
 // JSON inside <script>: escape "<" so a title can't close the tag.
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 
@@ -144,7 +143,6 @@ export default async function handler(req, res) {
     const subs = [...((us && us.flatrate) || []), ...((us && us.ads) || [])];
     const on = Object.entries(SERVICES).filter(([, [pid, re]]) => subs.some(p => p.provider_id === pid || re.test(p.provider_name || ''))).map(([k]) => k);
     const canRent = !!(us && ((us.rent && us.rent.length) || (us.buy && us.buy.length)));
-    const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
     const names = on.map(k => NAMES[k]);
     const where = names.length ? `${t} is streaming on ${list(names)}.`
       : s === 'theaters' ? `${t} is in theaters now and isn't on a streaming service yet.`

@@ -8,7 +8,7 @@
 // Fubo (sports only) carries the broadcast networks, ESPN, FS1/FS2, NFL Network, CBS Sports Network and the
 // conference networks, but not TNT, TBS or truTV (gone since 2024), so it's never offered for those games.
 
-export const BASE = 'https://www.whatshouldwewatch.tv';
+import { BASE } from './_util.js';
 
 export const LEAGUES = [
   ['football/nfl', 'NFL', 'football'],

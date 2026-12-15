@@ -2,7 +2,7 @@
 // with the tracked US streaming services each recommendation is on.
 // GET /api/similar?q=Magnolia[&type=movie|tv]   or   /api/similar?id=movie/123 (exact title)
 
-import { SERVICES, genresOf, tmdb, providerIds } from './_shared.js';
+import { genresOf, tmdb, providerIds } from './_shared.js';
 
 const norm = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 

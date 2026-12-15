@@ -11,11 +11,11 @@
 // Keep tile(), rows() and awards() in step with tile(), render() and awH in index.html.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { BASE, TMDB_IMG } from './_util.js';
 
 let SHELL = '';
 try { SHELL = readFileSync(new URL('../index.html', import.meta.url), 'utf8') } catch (e) { SHELL = '' }
-const BASE = 'https://www.whatshouldwewatch.tv';
-const IMG = 'https://image.tmdb.org/t/p/';
+const IMG = TMDB_IMG;
 
 // Read a constant straight out of index.html's script (const NAME=<literal>), so the services, genres and
 // awards list have one source of truth.
