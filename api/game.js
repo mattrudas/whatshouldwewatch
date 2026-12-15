@@ -93,9 +93,11 @@ export default async function handler(req, res) {
     const img = T.logo ? `<img src="${esc(darkLogo(T.logo))}" alt="${esc(T.n)}" onerror="this.onerror=null;this.src='${esc(T.logo)}'">` : `<span>${esc(T.n)}</span>`;
     const inner = img; // logos and colours only: the page is about where to watch, not the score
     return h ? `<a class="gh-s" href="${esc(h)}" title="${esc(T.full)} schedule">${inner}</a>` : `<div class="gh-s">${inner}</div>`; };
+  // Team names in the title link to their schedule pages too (plain text where a league has none).
+  const tl = T => { const h = teamHref(g.lg, T.full); return h ? `<a class="tl" href="${esc(h)}">${esc(T.full)}</a>` : esc(T.full); };
   const hero = `<div class="ghero" style="--a:${esc(A.c || '#3a3a3a')};--h:${esc(H.c || '#3a3a3a')}">${heroSide(A, false)}${heroSide(H, true)}</div>`;
   const body = `${hero}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${g.sp}">${esc(sport)}</a></div>
-<section class="intro"><h1>How to watch ${esc(A.full)} vs ${esc(H.full)}</h1>
+<section class="intro"><h1>How to watch ${tl(A)} vs ${tl(H)}</h1>
 <p>${g.live ? '<span class="live">Live now</span> ' : ''}${esc(g.lg)} · ${g.live && g.st ? esc(g.st) : timeEl(g.at, 'dt')} · ${oneVia ? `${esc(oneVia)}, streaming on ` : 'on '}${esc(svcNames.join(', '))}</p></section>
 <div class="match"><div>
 <div class="teams">${tm(A)}<span class="at">at</span>${tm(H)}</div>
