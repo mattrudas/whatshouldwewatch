@@ -68,7 +68,7 @@ button,input{font:inherit;color:inherit}
       <button class="nsearch" id="openSearch" type="button" aria-haspopup="dialog" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
       </div>
       <div class="ntabs" role="group" aria-label="Browse by type"><button type="button" data-k="movie" aria-pressed="false">Movies</button><button type="button" data-k="tv" aria-pressed="false">TV</button><button type="button" data-k="sports" aria-pressed="false">Sports</button></div>
-      <div class="nright"><a class="nsign" href="#signin" id="openSign" aria-haspopup="dialog">Sign in</a></div>
+      <div class="nright"><button class="ncta" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="tmr-q">Can't decide?</span><span id="timerLabel" data-idle="Set a timer">Set a timer</span></button><a class="nsign" href="#signin" id="openSign" aria-haspopup="dialog">Sign in</a></div>
     </div>
   </nav>
   <div class="hstack">
@@ -521,8 +521,8 @@ header h2{font-size:24px;font-weight:500}
 .gchip span{opacity:.6;margin-left:5px}
 /* Phones: Type, Genre and Sport read as plain text with a dropdown, lined up on the left. */
 @media(max-width:760px){.bar-f{column-gap:24px;row-gap:12px}.gsel{margin-left:0;gap:6px}.dd-btn{background:none;border:0;border-radius:0;min-width:0;height:44px;padding:0 22px 0 0;font-weight:600}.dd-btn:hover{border-color:transparent;color:var(--ink)}.gsel.on .dd-btn{background:none;color:var(--ink)}.gbox>svg.chev,.gsel.on .gbox>svg.chev{right:0;color:var(--ink)}.gbox.open .dd-menu{right:auto;left:0;transform-origin:top left}}
-/* "Can't decide? Set a timer": sits after the filters (it used to be a header button). Plain text, like the filter labels. */
-.tmr{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px;border:0;background:none;color:rgba(255,255,255,.7);font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex:none}.tmr:hover{color:#fff}.tmr .tmr-q{margin-right:-4px}@media(min-width:761px) and (max-width:1200px){.tmr .tmr-q{display:none}}.tmr svg{width:18px;height:18px;flex:none}.bar-f.is-sp .tmr{display:none!important}/* Hidden on phones for now. */@media(max-width:760px){.tmr{display:none!important}}
+/* "Can't decide? Set a timer": in the top nav, beside Sign in (desktop and tablet only). Hidden while browsing sports. */
+#openTimer .tmr-q{margin-right:-4px}@media(max-width:1200px){#openTimer .tmr-q{display:none}}body:has(.bar-f.is-sp) #openTimer{display:none!important}/* Hidden on phones for now. */@media(max-width:760px){#openTimer{display:none!important}}
 </style>
 <div id="lvHead"></div>
 <header class="band">
@@ -531,8 +531,7 @@ header h2{font-size:24px;font-weight:500}
       <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
       <div class="gsel gkind"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option><option value="sports">Sports</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
       <div class="gsel"><span class="gl2" id="genreL">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
-    <button class="tmr" id="openTimer" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="tmr-q">Can't decide?</span><span id="timerLabel" data-idle="Set a timer">Set a timer</span></button>
-      <div class="gsel" id="sportG" style="display:none"><span class="gl2" id="sportL">Sport:</span><span class="gbox"><select id="sport"><option value="">All</option><option>Football</option><option>Basketball</option><option>Hockey</option><option>Baseball</option><option>Soccer</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="gsel" id="sportG" style="display:none"><span class="gl2" id="sportL">Sport:</span><span class="gbox"><select id="sport" multiple><option value="">All</option><option>Football</option><option>Basketball</option><option>Hockey</option><option>Baseball</option><option>Soccer</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
     </div>
   </div>
 </header>
@@ -726,13 +725,13 @@ const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 // Streaming services only. Theaters (D.theaters) stays in the data for search and awards, but isn't a filter or a row (Dec 2026).
 const order=['netflix','max','prime','disney','hulu','apple','para','peacock'];
 const SPORT_ONLY=['espn']; // extra filter chips shown only for Sports
-const st={on:new Set(order),genre:'',kind:'movie',sport:''};
+const st={on:new Set(order),genre:'',kind:'movie',sports:new Set()};
 // Filters carry over only within a visit: back/forward, a reload or a See-more list page, within 30 minutes. A fresh visit, or clicking Home from another page, starts from the default view.
 const NAVT=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type,OAUTH=(()=>{try{const v=sessionStorage.getItem('wsww-oauth');sessionStorage.removeItem('wsww-oauth');return !!v}catch(e){return false}})(),KEEP=NAVT==='back_forward'||NAVT==='reload'||OAUTH||/[?&]list=/.test(location.search);
 try{localStorage.removeItem('stv3')}catch(e){}
 // Lets auth.js read and set the service chips for signed-in users.
 window.WSHome={keep:KEEP,all:order.length,get:()=>[...st.on].filter(k=>order.includes(k)),set:l=>{const v=l.filter(k=>order.includes(k));if(v.length){st.on=new Set(v);render()}},onChange:null};
-const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(['Football','Basketball','Hockey','Baseball','Soccer'].includes(s.sport))st.sport=s.sport;if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k)||SPORT_ONLY.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
+const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;{const SPN=['Football','Basketball','Hockey','Baseball','Soccer'];st.sports=new Set((Array.isArray(s.sports)?s.sports:[s.sport]).filter(x=>SPN.includes(x)))}if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k)||SPORT_ONLY.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
 // Coming back to a page the browser kept in memory (or filters changed in another tab): pick up the latest filters.
 const resync=()=>{loadSt(true);const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
 addEventListener('pageshow',e=>{if(e.persisted)resync()});
@@ -819,21 +818,21 @@ function renderSports(){
  const out=document.getElementById('out');
  if(!SP){out.innerHTML='<p class="spmsg">Loading games…</p>';if(Date.now()-spAt>5000)loadSports();return}
  const every=st.on.size===order.length&&!SPORT_ONLY.some(k=>st.on.has(k));
- const sp=document.getElementById('sport');sp.value=st.sport;sp.closest('.gsel').classList.toggle('on',!!st.sport);
- const gs=SP.games.filter(g=>!st.sport||SPORT_OF[g.lg]===st.sport).map(g=>({...g,on:g.on.filter(o=>S[o.k]&&(every||st.on.has(o.k)))})).filter(g=>g.on.length);
+ const sp=document.getElementById('sport');[...sp.options].forEach(o=>o.selected=o.value?st.sports.has(o.value):!st.sports.size);sp.closest('.gsel').classList.toggle('on',!!st.sports.size);
+ const gs=SP.games.filter(g=>!st.sports.size||st.sports.has(SPORT_OF[g.lg])).map(g=>({...g,on:g.on.filter(o=>S[o.k]&&(every||st.on.has(o.k)))})).filter(g=>g.on.length);
  window.__spHero&&window.__spHero(gs);
  const today=new Date(),tmw=new Date(Date.now()+864e5),rows=[],by=new Map();
  const live=gs.filter(g=>g.live);if(live.length)rows.push(['Live now',live]);
  for(const g of gs.filter(g=>!g.live)){const d=new Date(g.at),key=dayKey(d);if(!by.has(key))by.set(key,{d,xs:[]});by.get(key).xs.push(g)}
  for(const [key,{d,xs}] of by)rows.push([key===dayKey(today)?'Later today':key===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),xs]);
- const spSlug=st.sport?'/'+st.sport.toLowerCase():'';
- out.innerHTML=rows.length?rows.map(([h,xs],ri)=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2>${ri===0&&SUB?`<a class="seeall" href="/sports${spSlug}">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:''}</div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sport?esc(st.sport.toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
+ const spA=[...st.sports].map(x=>x.toLowerCase()),spSlug=spA.length===1?'/'+spA[0]:spA.length?'?sports='+spA.join(','):'';
+ out.innerHTML=rows.length?rows.map(([h,xs],ri)=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2>${ri===0&&SUB?`<a class="seeall" href="/sports${spSlug}">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:''}</div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sports.size===1?esc([...st.sports][0].toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
  window.__teamRows&&window.__teamRows();
 }
 function render(){
  // ESPN is a sports-only filter: leaving Sports drops it (and falls back to every service if it was the only pick).
  if(st.kind!=='sports'&&SPORT_ONLY.some(k=>st.on.has(k))){SPORT_ONLY.forEach(k=>st.on.delete(k));if(!st.on.size)st.on=new Set(order)}
- try{sessionStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sport:st.sport,t:Date.now()}))}catch(e){}
+ try{sessionStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sports:[...st.sports],t:Date.now()}))}catch(e){}
  if(window.WSHome&&WSHome.onChange)WSHome.onChange([...st.on].filter(k=>order.includes(k)));
  drawChips();drawSrc();
  document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';document.querySelector('.bar-f').classList.toggle('is-sp',st.kind==='sports');chips.classList.toggle('nosp',st.kind==='sports'||st.kind==='tv');document.getElementById('sportG').style.display=st.kind==='sports'?'':'none';
@@ -1108,7 +1107,7 @@ function labelRest(){sres.querySelectorAll('h3.srest').forEach(n=>n.remove());if
  const first=[...sres.children].find(c=>!c.classList.contains('steams')&&!c.classList.contains('sgames'));
  if(first){const h=document.createElement('h3');h.className='srest';h.textContent='Movies & TV';first.before(h)}}
 window.__teamRows=()=>{getTeams().then(teams=>{if(st.kind!=='sports'||!teams||!teams.length)return;const out=document.getElementById('out');if(!out||out.querySelector('.tmrows'))return;
- const byLg=new Map();for(const t of teams){if(st.sport&&SPORT_OF[t.lg]!==st.sport)continue;if(!byLg.has(t.lg))byLg.set(t.lg,[]);byLg.get(t.lg).push(t)}
+ const byLg=new Map();for(const t of teams){if(st.sports.size&&!st.sports.has(SPORT_OF[t.lg]))continue;if(!byLg.has(t.lg))byLg.set(t.lg,[]);byLg.get(t.lg).push(t)}
  if(!byLg.size)return;const box=document.createElement('div');box.className='tmrows';
  box.innerHTML=[...byLg].map(([lg,ts])=>`<section class="row tmrow" aria-label="${esc(lg)} team streaming schedules"><div class="rh"><img class="lgl" src="https://a.espncdn.com/i/teamlogos/leagues/500-dark/${esc(lg.toLowerCase())}.png" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/500-dark/','/500/')}else this.remove()"><h2>${esc(lg)} team streaming schedules</h2></div><div class="tmlist">${ts.slice().sort((a,b)=>a.full.localeCompare(b.full)).map(t=>`<a href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}" title="${esc(t.full)} streaming schedule">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}<span>${esc(t.n)}</span></a>`).join('')}</div></section>`).join('');
  out.append(box)})};
@@ -1217,7 +1216,7 @@ document.querySelectorAll('dialog.md').forEach(d=>{d.addEventListener('click',e=
 // The timer's random pick follows the Type filter: movies, shows, both, or a game when Sports is on.
 window.WSWW_POOL=()=>{const sel=order.filter(k=>k!=='theaters'&&(st.on.size===order.length||st.on.has(k)));const out=[],seen=new Set();
  if(st.kind==='sports'){const every=st.on.size===order.length&&!SPORT_ONLY.some(k=>st.on.has(k));
-  (SP.games||[]).filter(g=>!st.sport||SPORT_OF[g.lg]===st.sport).forEach(g=>{const o=g.on.find(x=>S[x.k]&&(every||st.on.has(x.k)));if(!o||g.live===false&&new Date(g.at)<Date.now()-3*36e5)return;
+  (SP.games||[]).filter(g=>!st.sports.size||st.sports.has(SPORT_OF[g.lg])).forEach(g=>{const o=g.on.find(x=>S[x.k]&&(every||st.on.has(x.k)));if(!o||g.live===false&&new Date(g.at)<Date.now()-3*36e5)return;
    const d=new Date(g.at),when=g.live?'Live now':d.toLocaleDateString('en-US',{weekday:'short'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
    out.push({game:1,t:`${g.away.n} at ${g.home.n}`,k:o.k,n:S[o.k].n,c:S[o.k].c,tc:S[o.k].t,g:`${g.lg} · ${when}`,href:g.slug?'/game/'+encodeURIComponent(g.slug):'',logos:[g.away.logo,g.home.logo].filter(Boolean)})});
   return out}
@@ -1239,14 +1238,20 @@ function enhance(sel){const box=sel.closest('.gbox'),lab=box.parentElement.query
  box.prepend(btn);box.append(menu);
  const d={sel,box,btn,menu};DDS.push(d);
  const items=()=>[...menu.querySelectorAll('button')];
- const build=()=>{menu.innerHTML=[...sel.options].map(o=>`<li role="none"><button type="button" role="option" data-v="${esc(o.value)}" aria-selected="${o.value===sel.value}" tabindex="-1">${esc(o.text)}${CHECK}</button></li>`).join('')};
+ const multi=sel.multiple;if(multi)menu.setAttribute('aria-multiselectable','true');
+ // Multi-select (Sport): "All" (value "") is selected when nothing else is, and picking it clears the rest.
+ const isOn=o=>multi?(o.value?o.selected:![...sel.options].some(x=>x.value&&x.selected)):o.value===sel.value;
+ const build=()=>{menu.innerHTML=[...sel.options].map(o=>`<li role="none"><button type="button" role="option" data-v="${esc(o.value)}" aria-selected="${isOn(o)}" tabindex="-1">${esc(o.text)}${CHECK}</button></li>`).join('')};
  const open=()=>{closeDDs(d);build();box.classList.add('open');btn.setAttribute('aria-expanded','true');fit();const cur=items().find(b=>b.getAttribute('aria-selected')==='true')||items()[0];cur&&cur.focus({preventScroll:true});cur&&cur.scrollIntoView({block:'nearest'})};
  // Keep the menu on screen: it hangs from the button's right edge, which on phones pushes it off the left side.
  const fit=()=>{menu.style.left='';menu.style.right='';const pad=12,m=menu.getBoundingClientRect(),bx=box.getBoundingClientRect();
   if(m.left<pad){menu.style.right='auto';menu.style.left=(pad-bx.left)+'px'}
   else if(m.right>innerWidth-pad){menu.style.left='auto';menu.style.right=(bx.right-(innerWidth-pad))+'px'}};
  const close=(focus)=>{box.classList.remove('open');btn.setAttribute('aria-expanded','false');if(focus)btn.focus()};
- const pick=v=>{close(true);if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change'))}};
+ const pick=v=>{if(multi){const os=[...sel.options];if(!v)os.forEach(o=>o.selected=false);else{const o=os.find(x=>x.value===v);o.selected=!o.selected;const n=os.filter(x=>x.value&&x.selected).length;if(n===os.filter(x=>x.value).length)os.forEach(x=>x.selected=false)}
+  // Menu stays open so several can be picked; refresh the checks in place.
+  items().forEach(b=>b.setAttribute('aria-selected',isOn(os.find(o=>o.value===b.dataset.v))));sel.dispatchEvent(new Event('change'));return}
+  close(true);if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change'))}};
  btn.addEventListener('click',()=>box.classList.contains('open')?close():open());
  btn.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();open()}});
  menu.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.v)});
@@ -1255,7 +1260,7 @@ function enhance(sel){const box=sel.closest('.gbox'),lab=box.parentElement.query
   else if(e.key==='ArrowUp'){e.preventDefault();all[Math.max(0,i-1)].focus()}
   else if(e.key==='Home'){e.preventDefault();all[0].focus()}else if(e.key==='End'){e.preventDefault();all[all.length-1].focus()}
   else if(e.key==='Escape'){e.preventDefault();close(true)}else if(e.key==='Tab'){close()}});
- d.sync=()=>{const o=sel.options[sel.selectedIndex];btn.textContent=o?o.text:''};d.sync();return d}
+ d.sync=()=>{if(multi){const on=[...sel.options].filter(o=>o.value&&o.selected);btn.textContent=!on.length?'All':on.length===1?on[0].text:on.length+' sports';return}const o=sel.options[sel.selectedIndex];btn.textContent=o?o.text:''};d.sync();return d}
 document.addEventListener('click',e=>{if(!e.target.closest('.gbox'))closeDDs()});
 addEventListener('scroll',()=>closeDDs(),{passive:true});
 // Header tabs (Movies / TV / Sports) drive the hidden Type select. Clicking the active tab goes back to All.
@@ -1267,7 +1272,7 @@ window.__ddSync=()=>{DDS.forEach(d=>d.sync());syncTabs()};syncTabs();
 document.getElementById('kind').addEventListener('change',e=>{st.kind=e.target.value;
  // Shows and sports have no theaters: if In theaters was the only pick, fall back to every service.
  if((st.kind==='sports'||st.kind==='tv')&&[...st.on].every(k=>k==='theaters'))st.on=new Set(order);refine()});
-document.getElementById('sport').addEventListener('change',e=>{st.sport=e.target.value;refine()});
+document.getElementById('sport').addEventListener('change',e=>{st.sports=new Set([...e.target.selectedOptions].map(o=>o.value).filter(Boolean));refine()});
 const pw=document.getElementById('pwrap'),pc=document.getElementById('chips');
 const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e',pc.scrollLeft+pc.clientWidth>=pc.scrollWidth-2)};
 window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);new ResizeObserver(fades).observe(pc);
