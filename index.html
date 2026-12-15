@@ -720,13 +720,14 @@ const AW=[
 const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
 // Streaming services only. Theaters (D.theaters) stays in the data for search and awards, but isn't a filter or a row (Dec 2026).
 const order=['netflix','max','prime','disney','hulu','apple','para','peacock'];
+const SPORT_ONLY=['espn']; // extra filter chips shown only for Sports
 const st={on:new Set(order),genre:'',kind:'movie',sport:''};
 // Filters carry over only within a visit: back/forward, a reload or a See-more list page, within 30 minutes. A fresh visit, or clicking Home from another page, starts from the default view.
 const NAVT=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type,OAUTH=(()=>{try{const v=sessionStorage.getItem('wsww-oauth');sessionStorage.removeItem('wsww-oauth');return !!v}catch(e){return false}})(),KEEP=NAVT==='back_forward'||NAVT==='reload'||OAUTH||/[?&]list=/.test(location.search);
 try{localStorage.removeItem('stv3')}catch(e){}
 // Lets auth.js read and set the service chips for signed-in users.
-window.WSHome={keep:KEEP,all:order.length,get:()=>[...st.on],set:l=>{const v=l.filter(k=>order.includes(k));if(v.length){st.on=new Set(v);render()}},onChange:null};
-const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(['Football','Basketball','Hockey','Baseball','Soccer'].includes(s.sport))st.sport=s.sport;if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
+window.WSHome={keep:KEEP,all:order.length,get:()=>[...st.on].filter(k=>order.includes(k)),set:l=>{const v=l.filter(k=>order.includes(k));if(v.length){st.on=new Set(v);render()}},onChange:null};
+const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;if(['Football','Basketball','Hockey','Baseball','Soccer'].includes(s.sport))st.sport=s.sport;if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k)||SPORT_ONLY.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
 // Coming back to a page the browser kept in memory (or filters changed in another tab): pick up the latest filters.
 const resync=()=>{loadSt(true);const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
 addEventListener('pageshow',e=>{if(e.persisted)resync()});
@@ -753,9 +754,9 @@ const IMG='https://image.tmdb.org/t/p/';
 const X_ICON='<svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const TICKET='<svg class="lg tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>';
 let LOGO={};
-function drawChips(){requestAnimationFrame(()=>window.__fades&&window.__fades());const all=st.on.size===order.length,on=k=>!all&&st.on.has(k);
+function drawChips(){requestAnimationFrame(()=>window.__fades&&window.__fades());const all=st.on.size===order.length&&!SPORT_ONLY.some(k=>st.on.has(k)),on=k=>!all&&st.on.has(k);
  const pill=k=>`<button class="chip${k==='theaters'?' th-chip':''}" style="--c:${S[k].c};--t:${S[k].t};" aria-pressed="${on(k)}" data-s="${k}"${on(k)?` aria-label="${S[k].n}, selected. Remove filter"`:''}>${k==='theaters'?TICKET:LOGO[k]?`<img class="lg" src="${IMG}w92${LOGO[k]}" alt="">`:''}${S[k].n}${on(k)?X_ICON:''}</button>`;
- chips.innerHTML=`<button class="chip all" aria-pressed="${all}" data-s="*">All</button>`+order.map(pill).join('')}
+ chips.innerHTML=`<button class="chip all" aria-pressed="${all}" data-s="*">All</button>`+(st.kind==='sports'?order.concat(SPORT_ONLY):order).map(pill).join('')}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;
  if(k==='*'){st.on=new Set(order)}else if(st.on.size===order.length){st.on=new Set([k])}else{st.on.has(k)?st.on.delete(k):st.on.add(k);if(!st.on.size)st.on=new Set(order)}
  refine()});
@@ -812,7 +813,7 @@ function renderSports(){
  document.title='Live sports on every streaming service — Whatshouldwewatch.tv';
  const out=document.getElementById('out');
  if(!SP){out.innerHTML='<p class="spmsg">Loading games…</p>';if(Date.now()-spAt>5000)loadSports();return}
- const every=st.on.size===order.length;
+ const every=st.on.size===order.length&&!SPORT_ONLY.some(k=>st.on.has(k));
  const sp=document.getElementById('sport');sp.value=st.sport;sp.closest('.gsel').classList.toggle('on',!!st.sport);
  const gs=SP.games.filter(g=>!st.sport||SPORT_OF[g.lg]===st.sport).map(g=>({...g,on:g.on.filter(o=>S[o.k]&&(every||st.on.has(o.k)))})).filter(g=>g.on.length);
  window.__spHero&&window.__spHero(gs);
@@ -825,8 +826,10 @@ function renderSports(){
  window.__teamRows&&window.__teamRows();
 }
 function render(){
+ // ESPN is a sports-only filter: leaving Sports drops it (and falls back to every service if it was the only pick).
+ if(st.kind!=='sports'&&SPORT_ONLY.some(k=>st.on.has(k))){SPORT_ONLY.forEach(k=>st.on.delete(k));if(!st.on.size)st.on=new Set(order)}
  try{sessionStorage.setItem('stv3',JSON.stringify({on:[...st.on],genre:st.genre,kind:st.kind,sport:st.sport,t:Date.now()}))}catch(e){}
- if(window.WSHome&&WSHome.onChange)WSHome.onChange([...st.on]);
+ if(window.WSHome&&WSHome.onChange)WSHome.onChange([...st.on].filter(k=>order.includes(k)));
  drawChips();drawSrc();
  document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';document.querySelector('.bar-f').classList.toggle('is-sp',st.kind==='sports');chips.classList.toggle('nosp',st.kind==='sports'||st.kind==='tv');document.getElementById('sportG').style.display=st.kind==='sports'?'':'none';
  if(st.kind==='sports'){renderSports();return}
@@ -1208,7 +1211,7 @@ document.querySelectorAll('dialog.md').forEach(d=>{d.addEventListener('click',e=
 // ---- Pick list for the shared browse timer (timer.js) ----
 // The timer's random pick follows the Type filter: movies, shows, both, or a game when Sports is on.
 window.WSWW_POOL=()=>{const sel=order.filter(k=>k!=='theaters'&&(st.on.size===order.length||st.on.has(k)));const out=[],seen=new Set();
- if(st.kind==='sports'){const every=st.on.size===order.length;
+ if(st.kind==='sports'){const every=st.on.size===order.length&&!SPORT_ONLY.some(k=>st.on.has(k));
   (SP.games||[]).filter(g=>!st.sport||SPORT_OF[g.lg]===st.sport).forEach(g=>{const o=g.on.find(x=>S[x.k]&&(every||st.on.has(x.k)));if(!o||g.live===false&&new Date(g.at)<Date.now()-3*36e5)return;
    const d=new Date(g.at),when=g.live?'Live now':d.toLocaleDateString('en-US',{weekday:'short'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
    out.push({game:1,t:`${g.away.n} at ${g.home.n}`,k:o.k,n:S[o.k].n,c:S[o.k].c,tc:S[o.k].t,g:`${g.lg} · ${when}`,href:g.slug?'/game/'+encodeURIComponent(g.slug):'',logos:[g.away.logo,g.home.logo].filter(Boolean)})});
