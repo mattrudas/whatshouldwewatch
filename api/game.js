@@ -31,7 +31,9 @@ export default async function handler(req, res) {
   }
 
   const A = g.away, H = g.home, sport = SPORTS[g.sp];
-  const svcNames = g.on.map(o => SVC[o.k].n + (o.via ? ` (${o.via})` : ''));
+  // When every service carries the same channel (all ESPN, say), name the channel once instead of after each service.
+  const vias = [...new Set(g.on.map(o => o.via || ''))], oneVia = g.on.length > 1 && vias.length === 1 && vias[0] ? vias[0] : '';
+  const svcNames = g.on.map(o => SVC[o.k].n + (o.via && !oneVia ? ` (${o.via})` : ''));
   const etTime = new Date(g.at).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const etDay = new Date(g.at).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
   const etClock = new Date(g.at).toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
@@ -86,10 +88,10 @@ export default async function handler(req, res) {
     return h ? `<a class="team" href="${esc(h)}" style="color:inherit;text-decoration:none" title="${esc(T.full)} schedule">${inner}</a>` : `<div class="team">${inner}</div>`; };
   const body = `<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${g.sp}">${esc(sport)}</a></div>
 <section class="intro"><h1>How to watch ${esc(A.full)} vs ${esc(H.full)}</h1>
-<p>${g.live ? '<span class="live">Live now</span> ' : ''}${esc(g.lg)} · ${g.live && g.st ? esc(g.st) : timeEl(g.at, 'dt')} · on ${esc(svcNames.join(', '))}</p></section>
+<p>${g.live ? '<span class="live">Live now</span> ' : ''}${esc(g.lg)} · ${g.live && g.st ? esc(g.st) : timeEl(g.at, 'dt')} · ${oneVia ? `${esc(oneVia)}, streaming on ` : 'on '}${esc(svcNames.join(', '))}</p></section>
 <div class="match"><div>
 <div class="teams">${tm(A)}<span class="at">at</span>${tm(H)}</div>
-<dl class="facts"><dt>${g.live ? 'Started' : 'Starts'}</dt><dd>${timeEl(g.at, 'dt')}</dd><dt>League</dt><dd>${esc(g.lg)}</dd>${g.venue ? `<dt>Venue</dt><dd>${esc(g.venue)}</dd>` : ''}<dt>Streaming on</dt><dd>${esc(svcNames.join(', '))}</dd></dl>
+<dl class="facts"><dt>${g.live ? 'Started' : 'Starts'}</dt><dd>${timeEl(g.at, 'dt')}</dd><dt>League</dt><dd>${esc(g.lg)}</dd>${g.venue ? `<dt>Venue</dt><dd>${esc(g.venue)}</dd>` : ''}${oneVia ? `<dt>Channel</dt><dd>${esc(oneVia)}</dd>` : ''}<dt>Streaming on</dt><dd>${esc(svcNames.join(', '))}</dd></dl>
 </div>
 <aside class="watch"><h2>Where to watch</h2>${opts}<p class="note">Continuing opens ${esc(s0.n)}${o0.k === 'disney' || o0.k === 'ytv' || o0.k === 'fubo' ? "'s home page" : ' with a search for this game'}; you may need to sign in first. Channels can change, so check the service before the game.</p></aside></div>
 <section class="more"><details class="qa"><summary><h2 style="font-size:24px">${esc(A.n)} vs ${esc(H.n)}: quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl></details></section>
