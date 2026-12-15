@@ -202,13 +202,12 @@ dialog.wsp[open]{animation:wspIn .44s cubic-bezier(.16,1,.3,1)}dialog.wsp[open]:
     saved = have.join(',');
     // Open with their saved services on a fresh visit, or when nothing is filtered yet (e.g. just back from Google).
     savedList = have;
-    if (have.length) { ready = true; if (!home.keep || showingAll) home.set(have); else save(cur); return }
+    if (have.length) { ready = true; if (!home.keep || showingAll) home.set(have); return }
     // No services saved yet: ask once per account (Skip means we don't ask again on this device).
     const k = 'wsww-asked-' + uid;
     let asked = false; try { asked = !!localStorage.getItem(k); localStorage.setItem(k, '1') } catch (e) {}
     if (!asked) { askServices(showingAll ? [] : cur, true); return } // first time: end on the "You're all set" screen
     ready = true;
-    if (!showingAll) save(cur); // they've filtered this visit: store what's on screen
   }
 
 
@@ -223,7 +222,8 @@ dialog.wsp[open]{animation:wspIn .44s cubic-bezier(.16,1,.3,1)}dialog.wsp[open]:
       else { console.warn('Saving services failed:', error); if (notify) showToast('Couldn’t save your services. Please try again.', 'error') }
     }, 800);
   }
-  home.onChange = list => save(list, true); // the user changed the service pills
+  // Toggling the filter pills is just browsing: saved services change only from the profile menu's services step.
+  home.onChange = null;
   let justIn = false; try { justIn = !!sessionStorage.getItem('wsww-signin'); sessionStorage.removeItem('wsww-signin') } catch (e) {}
   if (session) syncIn().then(() => {
     if (justIn && !asking) showToast('Signed in as ' + firstName(session)); // first-timers get the services step instead
