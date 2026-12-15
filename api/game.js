@@ -91,8 +91,7 @@ export default async function handler(req, res) {
   const darkLogo = u => u && u.includes('/500/') ? u.replace('/500/', '/500-dark/') : u;
   const heroSide = (T, right) => { const h = teamHref(g.lg, T.full);
     const img = T.logo ? `<img src="${esc(darkLogo(T.logo))}" alt="${esc(T.n)}" onerror="this.onerror=null;this.src='${esc(T.logo)}'">` : `<span>${esc(T.n)}</span>`;
-    const sc = g.live && T.score ? `<span class="sc">${esc(T.score)}</span>` : '';
-    const inner = right ? `${sc}${img}` : `${img}${sc}`;
+    const inner = img; // logos and colours only: the page is about where to watch, not the score
     return h ? `<a class="gh-s" href="${esc(h)}" title="${esc(T.full)} schedule">${inner}</a>` : `<div class="gh-s">${inner}</div>`; };
   const hero = `<div class="ghero" style="--a:${esc(A.c || '#3a3a3a')};--h:${esc(H.c || '#3a3a3a')}">${heroSide(A, false)}${heroSide(H, true)}</div>`;
   const body = `${hero}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${g.sp}">${esc(sport)}</a></div>
