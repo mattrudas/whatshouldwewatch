@@ -45,7 +45,8 @@ const NETS = [
   ['para', /^(paramount\+|paramount plus|cbs)$/i],
   ['max', /^(hbo max|max|tnt|tbs|trutv|tru tv)$/i],
   ['apple', /^(apple tv\+?|apple tv|mls season pass)$/i],
-  ['disney', /^(disney\+|espn|espn\+|espn2|espnu|abc)$/i],
+  // ESPN's Unlimited plan (streamed in Disney+) carries every ESPN network plus ABC, SEC Network, ACC Network and NFL Network.
+  ['disney', /^(disney\+|espn|espn\+|espn2|espnu|espnews|espn deportes|abc|sec network|secn|acc network|accn|nfl net(work)?)$/i],
   ['hulu', /^hulu$/i],
   ['ytv', /^(youtube tv|abc|cbs|nbc|fox|espn|espn2|espnu|espnews|tnt|tbs|trutv|tru tv|fs1|fs2|nfl net(work)?|cbs sports net(work)?|cbssn|nba tv|golf( channel)?|big ten network|btn|sec network|secn|acc network|accn|usa( net(work)?)?|nbcsn)$/i],
   ['fubo', /^(fubo( ?tv)?|abc|cbs|nbc|fox|espn|espn2|espnu|espnews|fs1|fs2|nfl net(work)?|cbs sports net(work)?|cbssn|nba tv|big ten network|btn|sec network|secn|acc network|accn|nbcsn)$/i],
