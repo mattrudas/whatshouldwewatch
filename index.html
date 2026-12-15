@@ -351,9 +351,14 @@ dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
 .sr-i .th{width:52px;height:78px;border-radius:8px;position:relative;overflow:hidden;isolation:isolate}
 .sr-i b{display:block;font-size:15px}
 .sr-i small{color:var(--dim);font-size:13px}
-.tmlist{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.tmlist::-webkit-scrollbar{display:none}
-.tmlist a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 8px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:999px;color:inherit;text-decoration:none;font-size:15px;white-space:nowrap}
-.tmlist a:hover{background:rgba(255,255,255,.06)}.tmlist img{width:28px;height:28px;object-fit:contain}
+/* Team schedule rows (Sports tab): league heading with logo and a divider, then two rows of team blocks that scroll sideways, lined up with the heading. */
+.tmrow{margin-top:clamp(56px,6vw,80px)}.tmrow+.tmrow{margin-top:clamp(40px,5vw,56px)}
+.tmrow .rh{align-items:center;justify-content:flex-start;gap:12px;margin-bottom:24px;padding-top:clamp(32px,4vw,48px);background:linear-gradient(var(--line,rgba(255,255,255,.12)),var(--line,rgba(255,255,255,.12))) var(--gut) 0/calc(100% - 2*var(--gut)) 1px no-repeat}
+.tmrow .rh .lgl{width:40px;height:40px;object-fit:contain;flex:none}
+.tmlist{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin-inline:auto;padding:0 var(--gut) 8px;scrollbar-width:none}.tmlist::-webkit-scrollbar{display:none}
+.tmlist a{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line,rgba(255,255,255,.12));color:inherit;text-decoration:none;font-size:16px;font-weight:500;scroll-snap-align:start;transition:border-color .2s,background .2s}
+.tmlist a:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}.tmlist a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tmlist img{width:36px;height:36px;object-fit:contain;flex:none}
+@media(max-width:600px){.tmrow .rh .lgl{display:none}.tmrow .rh h2{font-size:20px}.tmlist{grid-auto-columns:minmax(168px,1fr)}.tmlist a{min-height:64px;padding:10px 14px;gap:12px}.tmlist img{width:32px;height:32px}}
 .sr-t .th{height:52px;display:grid;place-items:center;background:var(--hov)}.sr-t .th img{width:32px;height:32px;object-fit:contain}
 .sr-i .svp{font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:var(--c);color:var(--t);white-space:nowrap}
 .sex{display:flex;flex-wrap:wrap;gap:8px;padding:6px 12px 0;margin-bottom:24px;overflow:hidden}
@@ -1105,7 +1110,7 @@ function labelRest(){sres.querySelectorAll('h3.srest').forEach(n=>n.remove());if
 window.__teamRows=()=>{getTeams().then(teams=>{if(st.kind!=='sports'||!teams||!teams.length)return;const out=document.getElementById('out');if(!out||out.querySelector('.tmrows'))return;
  const byLg=new Map();for(const t of teams){if(st.sport&&SPORT_OF[t.lg]!==st.sport)continue;if(!byLg.has(t.lg))byLg.set(t.lg,[]);byLg.get(t.lg).push(t)}
  if(!byLg.size)return;const box=document.createElement('div');box.className='tmrows';
- box.innerHTML=[...byLg].map(([lg,ts])=>`<section class="row tmrow" aria-label="${esc(lg)} team streaming schedules"><div class="rh"><h2>${esc(lg)} team streaming schedules</h2></div><div class="tmlist">${ts.slice().sort((a,b)=>a.full.localeCompare(b.full)).map(t=>`<a href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}" title="${esc(t.full)} streaming schedule">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}<span>${esc(t.n)}</span></a>`).join('')}</div></section>`).join('');
+ box.innerHTML=[...byLg].map(([lg,ts])=>`<section class="row tmrow" aria-label="${esc(lg)} team streaming schedules"><div class="rh"><img class="lgl" src="https://a.espncdn.com/i/teamlogos/leagues/500-dark/${esc(lg.toLowerCase())}.png" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/500-dark/','/500/')}else this.remove()"><h2>${esc(lg)} team streaming schedules</h2></div><div class="tmlist">${ts.slice().sort((a,b)=>a.full.localeCompare(b.full)).map(t=>`<a href="/team/${encodeURIComponent(t.k)}/${encodeURIComponent(t.slug)}" title="${esc(t.full)} streaming schedule">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:''}<span>${esc(t.n)}</span></a>`).join('')}</div></section>`).join('');
  out.append(box)})};
 let tTok=0;
 function addTeams(raw){const tok=++tTok;const put=teams=>{if(tok!==tTok||sq.value.trim()!==raw)return;const hits=teamHits(raw,teams);if(!hits.length)return;
