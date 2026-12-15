@@ -9,6 +9,7 @@
 //   TMDB doesn't record the day a service adds them.
 // TMDB only knows which service carries a title today, so archive weeks reflect current availability.
 import { SERVICES, tmdb, providerIds } from './_shared.js';
+import { pool } from './_util.js';
 
 export const NAMES = { netflix: 'Netflix', max: 'HBO Max', prime: 'Prime Video', disney: 'Disney+', hulu: 'Hulu', apple: 'Apple TV', para: 'Paramount+', peacock: 'Peacock' };
 export const KEYS = Object.keys(SERVICES);
@@ -36,12 +37,6 @@ export function range(mon) {
   return m(a) === m(b) ? `${m(a)} ${a.getUTCDate()}–${b.getUTCDate()}` : `${m(a)} ${a.getUTCDate()}–${m(b)} ${b.getUTCDate()}`;
 }
 
-// Run async jobs with a cap on how many are in flight, to stay inside TMDB's rate limit.
-async function pool(jobs, limit) {
-  const out = new Array(jobs.length); let i = 0;
-  await Promise.all(Array.from({ length: limit }, async () => { while (i < jobs.length) { const n = i++; out[n] = await jobs[n]() } }));
-  return out;
-}
 const safe = (path, token) => tmdb(path, token).catch(() => null);
 
 const PER_SERVICE = 40; // shows checked per service (most popular first)

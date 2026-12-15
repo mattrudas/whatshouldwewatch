@@ -4,6 +4,7 @@
 // Cached at the edge for 24 hours, so the first visitor each day triggers a fresh pull.
 
 import { SERVICES, genresOf, tmdb, providerIds } from './_shared.js';
+import { pool } from './_util.js';
 
 function item(x, ty) {
   const date = x.release_date || x.first_air_date || '';
@@ -43,15 +44,6 @@ function extraJobs(ty, provider, token, kind) {
 }
 
 const PAGES = 25; // 20 per page -> up to 500 titles per service and type
-
-// Run async jobs with a cap on how many are in flight, to stay inside TMDB's rate limit.
-async function pool(jobs, limit) {
-  const out = new Array(jobs.length); let i = 0;
-  await Promise.all(Array.from({ length: limit }, async () => {
-    while (i < jobs.length) { const n = i++; out[n] = await jobs[n](); }
-  }));
-  return out;
-}
 
 async function page(path, token, tries = 3) {
   for (let t = 0; t < tries; t++) {

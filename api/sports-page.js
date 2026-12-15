@@ -3,11 +3,11 @@
 // Filters, same pattern as the home page: streaming service pills on the left, a multi-select Sport dropdown
 // on the right. One sport lives at /sports/<sport>; several at /sports?sports=a,b (canonical /sports).
 // ?frag=1 returns just the parts that change (JSON) so the Sport filter can swap them in without a reload.
-import { getGames, logos, nextStart, SPORTS, SVC, BASE } from './_sports.js';
+import { getGames, logos, nextStart, SPORTS, SVC } from './_sports.js';
 import { page, card, timeEl, esc, json } from './_layout.js';
 import { TEAM_LEAGUES, leagueTeams } from './_teams.js';
+import { BASE, list } from './_util.js';
 
-const list = arr => arr.length <= 2 ? arr.join(' and ') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`;
 const KEYS = Object.keys(SPORTS);
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 

@@ -1,10 +1,9 @@
 // /game/<slug> -> "How to watch Away vs Home": time, where it's streaming, venue, and SportsEvent structured data.
 // Games are only in the schedule until they finish; after that the page says so and asks not to be indexed.
-import { getGames, logos, SPORTS, SVC, BASE, endOf } from './_sports.js';
+import { getGames, logos, SPORTS, SVC, endOf } from './_sports.js';
 import { page, card, timeEl, esc } from './_layout.js';
 import { teamHref, TEAM_LEAGUES, leagueTeams } from './_teams.js';
-
-const list = xs => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+import { BASE, list } from './_util.js';
 
 export default async function handler(req, res) {
   const u = new URL(req.url, BASE);

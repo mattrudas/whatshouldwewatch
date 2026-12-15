@@ -1,9 +1,10 @@
 // Shared HTML for the server-rendered sports pages (/sports, /sports/<sport>, /game/<slug>).
-import { SVC, SPORTS } from './_sports.js';
+import { SVC } from './_sports.js';
+import { TMDB_IMG } from './_util.js';
 
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
-const IMG = 'https://image.tmdb.org/t/p/w92';
+const IMG = TMDB_IMG + 'w92';
 
 // Times are written in Eastern for search engines and no-JS readers, then switched to the reader's own time zone.
 const fmt = (iso, opts) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', ...opts });
@@ -29,8 +30,6 @@ export function card(g, L, { time = true } = {}) {
   ${g.live && g.st ? `<div class="gm-st">${esc(g.st)}</div>` : ''}
   <div class="gm-sv">${svcPill(o, L).replace(/<\/span>$/, more ? ` +${more}</span>` : '</span>')}</div></a>`;
 }
-
-export const sportTabs = cur => `<nav class="tabs" aria-label="Sports"><a class="chip" aria-current="${!cur ? 'page' : 'false'}" href="/sports">All sports</a>${Object.entries(SPORTS).map(([k, n]) => `<a class="chip" aria-current="${cur === k ? 'page' : 'false'}" href="/sports/${k}">${n}</a>`).join('')}</nav>`;
 
 // Back button, same as the title pages. Shown only when the visitor came from another page on this site
 // (it returns there, keeping the scroll spot); visitors from Google get the breadcrumbs instead.
