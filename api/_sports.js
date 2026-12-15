@@ -40,7 +40,8 @@ export const SVC = {
 const NETS = [
   ['prime', /^(prime video|amazon prime video|amazon)$/i],
   ['netflix', /^netflix$/i],
-  ['peacock', /^(peacock|nbc)$/i],
+  // NBCSN: every NBA game NBC Sports presents streams on Peacock, including the Monday games NBCSN simulcasts.
+  ['peacock', /^(peacock|nbc|nbcsn)$/i],
   ['para', /^(paramount\+|paramount plus|cbs)$/i],
   ['max', /^(hbo max|max|tnt|tbs|trutv|tru tv)$/i],
   ['apple', /^(apple tv\+?|apple tv|mls season pass)$/i],
