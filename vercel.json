@@ -58,6 +58,14 @@
     {
       "source": "/this-week/:service/:w",
       "destination": "/api/week-page?service=:service&w=:w"
+    },
+    {
+      "source": "/holiday-movies",
+      "destination": "/api/week-page?list=holiday"
+    },
+    {
+      "source": "/:service(netflix|max|prime|disney|hulu|apple|para|peacock)/holiday-movies",
+      "destination": "/api/week-page?list=holiday&service=:service"
     }
   ]
 }

@@ -9,6 +9,7 @@ import { page, esc, json } from './_layout.js';
 import { BASE } from './_sports.js';
 import { NAMES, KEYS, thisMonday, archiveWeeks, range, isMonday, getWeek } from './_week.js';
 import { SVC } from './_sports.js';
+import holidayPage from './_holiday.js';
 
 const IMG = 'https://image.tmdb.org/t/p/';
 let INTROS = {};
@@ -41,6 +42,7 @@ async function weekData(req, res, u) {
 export default async function handler(req, res) {
   const u = new URL(req.url, BASE);
   if (u.searchParams.has('data')) return weekData(req, res, u);
+  if (u.searchParams.get('list') === 'holiday') return holidayPage(req, res, u);
   const svc = (u.searchParams.get('service') || '').toLowerCase();
   const w = u.searchParams.get('w') || '';
   if (svc && !NAMES[svc]) return redirect(res, '/this-week');
