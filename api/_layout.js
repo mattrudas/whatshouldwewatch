@@ -16,7 +16,7 @@ export const timeEl = (iso, kind = 't') => {
 
 export const svcPill = (o, L) => {
   const s = SVC[o.k];
-  return `<span class="sv">${L[o.k] ? `<img class="svi" src="${IMG}${esc(L[o.k])}" alt="">` : ''}${esc(s.n)}${o.via ? ' · ' + esc(o.via) : ''}</span>`;
+  return `<span class="sv">${L[o.k] ? `<img class="svi" src="${IMG}${esc(L[o.k])}" alt="">` : ''}${esc(s.n)}${o.via ? `<span class="via"> · ${esc(o.via)}</span>` : ''}</span>`;
 };
 
 export function card(g, L, { time = true } = {}) {
@@ -25,7 +25,7 @@ export function card(g, L, { time = true } = {}) {
   <div class="gm-top"><span class="gm-lg">${esc(g.lg)}</span>${g.live ? '<span class="gm-live">Live</span>' : time ? timeEl(g.at) : ''}</div>
   <div class="gm-teams">${[g.away, g.home].map(t => `<div class="gm-t">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : '<i></i>'}<b>${esc(t.n)}</b>${g.live && t.score ? `<span>${esc(t.score)}</span>` : ''}</div>`).join('')}</div>
   ${g.live && g.st ? `<div class="gm-st">${esc(g.st)}</div>` : ''}
-  <div class="gm-sv">${svcPill(o, L).replace('</span>', more ? ` +${more}</span>` : '</span>')}</div></a>`;
+  <div class="gm-sv">${svcPill(o, L).replace(/<\/span>$/, more ? ` +${more}</span>` : '</span>')}</div></a>`;
 }
 
 export const sportTabs = cur => `<nav class="tabs" aria-label="Sports"><a class="chip" aria-current="${!cur ? 'page' : 'false'}" href="/sports">All sports</a>${Object.entries(SPORTS).map(([k, n]) => `<a class="chip" aria-current="${cur === k ? 'page' : 'false'}" href="/sports/${k}">${n}</a>`).join('')}</nav>`;
