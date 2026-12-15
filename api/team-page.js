@@ -21,7 +21,7 @@ const CSS = `<style>
 .tn-m img{width:40px;height:40px;object-fit:contain}.tn-m .va{color:var(--dim);font-size:18px}
 .tn-d{font-size:16px;color:var(--dim)}
 .tn-w{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tn-w .loc{color:var(--dim)}
-.tn-short{display:none}.tn-ch{display:none}
+.tn-short{display:none}.tn-ch{display:none}.tg-go{display:none}
 .tn-go{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--ink);text-decoration:none;font-size:15px}.tn-go svg{width:16px;height:16px}.tn-go:hover{text-decoration:underline}
 /* Phones: a compact card. The date takes the label's place (and style), and the whole card opens the game page,
    marked by a chevron centred on the right. The service pills stay tappable on top of it. */
@@ -84,6 +84,8 @@ const CSS = `<style>
  .tg-d{grid-row:1;grid-column:1;font-size:14px}.tg-r{grid-row:1;grid-column:2;font-size:14px}
  .tg-o{grid-row:2;grid-column:1/-1;gap:8px;font-size:16px}.tg-o img{width:28px;height:28px}.tg-o a,.tg-o .on{gap:8px}
  .tg-w{grid-row:3;grid-column:1/-1}.tg-w .sv{font-size:12px}.tg-w .loc{font-size:14px}
+ .tg{position:relative}.tg.has-go{padding-right:32px}.tg-go{display:flex;position:absolute;inset:0;align-items:center;justify-content:flex-end;color:var(--dim)}.tg-go svg{width:20px;height:20px}
+ .tg-o a,.tg-o .on{position:relative;z-index:1}.one-via .tn-ch{display:inline}.one-via .tg-w .via{display:none}
  .tsec h2{font-size:20px}}
 </style>`;
 
@@ -135,9 +137,12 @@ export default async function handler(req, res) {
     // The page's own team logo first, then vs/at and the opponent.
     return `${t.logo ? `<img src="${esc(t.logo)}" alt="${esc(t.n)}" loading="lazy">` : ''}<span class="va">${g.home ? 'vs' : 'at'}</span>${live.has(g.slug) ? `<a href="/game/${esc(g.slug)}">${name}</a>` : `<span class="on">${name}</span>`}`;
   };
-  const row = g => `<li class="tg" data-g="${esc(g.id)}"><div class="tg-d">${g.final || g.tba ? esc(et(g.at, { weekday: 'short', month: 'short', day: 'numeric' })) + (g.tba && !g.final ? ' · Time TBA' : '') : timeEl(g.at, 'dt')}${g.post ? ' · Playoffs' : ''}</div>
-<div class="tg-o">${opp(g)}</div><div class="tg-w">${where(g)}</div>
-<div class="tg-r">${g.final ? `<span class="${g.win === 'W' ? 'w' : g.win === 'L' ? 'l' : ''}">${esc(g.win)}</span> ${esc(g.my)}–${esc(g.their)}` : g.live ? `<span class="live">Live${g.detail ? ' · ' + esc(g.detail) : ''}</span>` : ''}</div></li>`;
+  // The channel every pill shares (NBA TV, ESPN…), if they all share one: phones show it once, after the date.
+  const viaOf = g => { const xs = g.on.length ? shown(g) : []; const v = [...new Set(xs.map(o => o.via || ''))]; return xs.length > 1 && v.length === 1 && v[0] ? v[0] : '' };
+  const row = g => { const rv = viaOf(g), go = live.has(g.slug) && !g.final;
+    return `<li class="tg${go ? ' has-go' : ''}${rv ? ' one-via' : ''}" data-g="${esc(g.id)}"><div class="tg-d">${g.final || g.tba ? esc(et(g.at, { weekday: 'short', month: 'short', day: 'numeric' })) + (g.tba && !g.final ? ' · Time TBA' : '') : timeEl(g.at, 'dt')}${g.post ? ' · Playoffs' : ''}${rv ? `<span class="tn-ch"> · ${esc(rv)}</span>` : ''}</div>
+<div class="tg-o">${opp(g)}</div><div class="tg-w">${where(g)}</div>${go ? `<a class="tg-go" href="/game/${esc(g.slug)}" aria-label="Game details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : ''}
+<div class="tg-r">${g.final ? `<span class="${g.win === 'W' ? 'w' : g.win === 'L' ? 'l' : ''}">${esc(g.win)}</span> ${esc(g.my)}–${esc(g.their)}` : g.live ? `<span class="live">Live${g.detail ? ' · ' + esc(g.detail) : ''}</span>` : ''}</div></li>`; };
 
   // Column headings (desktop; rows stack on phones).
   const head = res => `<li class="tg tg-h" aria-hidden="true"><div>Date</div><div>Opponent</div><div>Where to watch</div><div class="tg-r">${res ? 'Result' : ''}</div></li>`;
@@ -204,8 +209,7 @@ export default async function handler(req, res) {
 
   // Phones: when every pill for the next game names the same channel (NBA TV, ESPN…), say it once next to the date
   // and drop it from the pills, so the services fit on one line.
-  const vias = next && next.on.length ? [...new Set(shown(next).map(o => o.via || ''))] : [];
-  const oneVia = vias.length === 1 && vias[0] && shown(next).length > 1 ? vias[0] : '';
+  const oneVia = next ? viaOf(next) : '';
   const body = `${CSS}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${L0.sp}">${esc(sport)}</a></div>
 <section class="intro">${t.logo ? `<img class="tlogo" src="${esc(t.logo)}" alt="${esc(t.full)} logo">` : ''}<h1>${esc(t.full)} streaming &amp; TV schedule ${esc(yr)}</h1>
 <p>${done.length ? `${w}–${l} · ` : ''}${left.length ? `${left.length} games left, ${nat.length} on national TV. Every game with its channel and where to stream it.` : 'The season is over. Every result is below.'}</p>
