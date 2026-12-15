@@ -86,7 +86,16 @@ export default async function handler(req, res) {
   // Each team links to its season schedule page (when its league has team pages).
   const tm = T => { const h = teamHref(g.lg, T.full); const inner = `${T.logo ? `<img src="${esc(T.logo)}" alt="">` : ''}${esc(T.n)}${g.live && T.score ? `<span class="sc">${esc(T.score)}</span>` : ''}`;
     return h ? `<a class="team" href="${esc(h)}" style="color:inherit;text-decoration:none" title="${esc(T.full)} schedule">${inner}</a>` : `<div class="team">${inner}</div>`; };
-  const body = `<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${g.sp}">${esc(sport)}</a></div>
+  // Desktop only: a matchup banner in the two teams' colours (the plain team row stays on phones).
+  // ESPN's "-dark" logos are made for dark backgrounds; fall back to the usual logo if a team has none.
+  const darkLogo = u => u && u.includes('/500/') ? u.replace('/500/', '/500-dark/') : u;
+  const heroSide = (T, right) => { const h = teamHref(g.lg, T.full);
+    const img = T.logo ? `<img src="${esc(darkLogo(T.logo))}" alt="" onerror="this.onerror=null;this.src='${esc(T.logo)}'">` : '';
+    const sc = g.live && T.score ? `<span class="sc">${esc(T.score)}</span>` : '';
+    const inner = right ? `${sc}<span>${esc(T.n)}</span>${img}` : `${img}<span>${esc(T.n)}</span>${sc}`;
+    return h ? `<a class="gh-s" href="${esc(h)}" title="${esc(T.full)} schedule">${inner}</a>` : `<div class="gh-s">${inner}</div>`; };
+  const hero = `<div class="ghero" style="--a:${esc(A.c || '#3a3a3a')};--h:${esc(H.c || '#3a3a3a')}">${heroSide(A, false)}<span class="at">at</span>${heroSide(H, true)}</div>`;
+  const body = `${hero}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${g.sp}">${esc(sport)}</a></div>
 <section class="intro"><h1>How to watch ${esc(A.full)} vs ${esc(H.full)}</h1>
 <p>${g.live ? '<span class="live">Live now</span> ' : ''}${esc(g.lg)} · ${g.live && g.st ? esc(g.st) : timeEl(g.at, 'dt')} · ${oneVia ? `${esc(oneVia)}, streaming on ` : 'on '}${esc(svcNames.join(', '))}</p></section>
 <div class="match"><div>

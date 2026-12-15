@@ -153,6 +153,14 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .team img{width:clamp(48px,6vw,72px);height:clamp(48px,6vw,72px);border-radius:50%;background:#fff;padding:8px;object-fit:contain}
 .team .sc{font-variant-numeric:tabular-nums;margin-left:6px}
 .at{color:var(--dim);font-size:18px}
+/* Game page matchup banner: desktop only, the two team colours split on a diagonal, darkened for white text. */
+.ghero{display:none}
+@media(min-width:761px){.ghero{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:184px;margin:0 0 24px;border-radius:20px;overflow:hidden;
+ background:linear-gradient(105deg,color-mix(in srgb,var(--a) 60%,#121212) 0 50%,color-mix(in srgb,var(--h) 60%,#121212) 50% 100%)}
+ .ghero .gh-s{display:flex;align-items:center;justify-content:center;gap:20px;color:#fff;text-decoration:none;font:500 28px/1.1 "Hanken Grotesk",system-ui,sans-serif}
+ .ghero img{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+ .ghero .sc{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums}.ghero .at{color:rgba(255,255,255,.7)}
+ .ghero~.match .teams{display:none}}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:24px 0 0;font-size:15px}
 .facts dt{color:var(--dim)}.facts dd{margin:0}
 .watch{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
