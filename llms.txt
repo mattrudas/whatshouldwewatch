@@ -1,0 +1,17 @@
+# Whatshouldwewatch.tv
+
+> Where to watch movies, shows and live sports on streaming services in the US: today's top 10 on every service, a page per title saying where it streams, and a page per team and game with the TV channel and the streaming services that carry it.
+
+## Main pages
+- [Home: today's top 10 on every streaming service](https://www.whatshouldwewatch.tv/): Netflix, HBO Max, Prime Video, Disney+, Hulu, Apple TV, Paramount+ and Peacock, updated daily.
+- [New on streaming this week](https://www.whatshouldwewatch.tv/this-week): every new movie and season by service, with a page per service.
+- [Sports](https://www.whatshouldwewatch.tv/sports): this week's NFL, NBA, NHL, college and soccer games with the channel and where to stream each one.
+
+## Page types
+- Title pages (https://www.whatshouldwewatch.tv/title?id=movie/{tmdb id} or tv/{tmdb id}): which service streams a movie or show, plus trailer and similar titles.
+- Team pages (https://www.whatshouldwewatch.tv/team/{league}/{team}): a team's full season with the channel and streaming services for every game, and how to watch local games.
+- Game pages (https://www.whatshouldwewatch.tv/game/{slug}): time, channel and every streaming service carrying one game.
+
+## Notes
+- Listings are for the United States. Sports channels come from league schedules and can change late; the pages update automatically.
+- The site is independent: no service pays for placement.

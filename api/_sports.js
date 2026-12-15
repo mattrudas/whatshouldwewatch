@@ -21,6 +21,9 @@ export const LEAGUES = [
   ['soccer/eng.1', 'Premier League', 'soccer'],
   ['soccer/uefa.champions', 'Champions League', 'soccer'],
 ];
+// Typical game length, for structured data's endDate (an estimate; Google asks for one).
+const GAME_HOURS = { football: 3.5, basketball: 2.5, hockey: 2.5, baseball: 3, soccer: 2 };
+export const endOf = (iso, sp) => new Date(Date.parse(iso) + (GAME_HOURS[sp] || 3) * 36e5).toISOString();
 export const SPORTS = { football: 'Football', basketball: 'Basketball', hockey: 'Hockey', baseball: 'Baseball', soccer: 'Soccer' };
 
 export const SVC = {

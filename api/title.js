@@ -91,13 +91,17 @@ export default async function handler(req, res) {
   const trailer = pick('Trailer', true) || pick('Trailer') || pick('Teaser', true) || pick('Teaser') || null;
 
   const where = s === 'theaters' ? 'in theaters' : s === 'rent' ? 'to rent or buy' : NAMES[s] ? `on ${NAMES[s]}` : '';
-  const title = t ? `${t}${year ? ` (${year})` : ''}: where to watch${where ? ` ${where}` : ''} | Whatshouldwewatch.tv` : 'Whatshouldwewatch.tv';
+  // Searches like "nobody 2 netflix" want a yes or no, so a streaming title says it outright in the result.
+  const streaming = NAMES[s] && s !== 'theaters' && s !== 'rent';
+  const title = !t ? 'Whatshouldwewatch.tv'
+    : streaming ? `${t}${year ? ` (${year})` : ''} is streaming on ${NAMES[s]} | Whatshouldwewatch.tv`
+    : `${t}${year ? ` (${year})` : ''}: where to watch${where ? ` ${where}` : ''} | Whatshouldwewatch.tv`;
   // Shows still airing: the next episode, e.g. "S6 E4 · Tue, Dec 15".
   const nx = ty === 'tv' ? nextEpisode(d) : null;
   const nxDate = nx && new Date(nx.date + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
   const nxText = nx && `S${nx.s} E${nx.e} · ${nxDate}`;
   const soon = nx && (new Date(nx.date + 'T12:00:00Z') - Date.now()) < 14 * 864e5;
-  const desc = clip((soon ? `Next episode ${nxDate}. ` : '') + (overview ? `${where ? `Watch ${t} ${where}. ` : ''}${overview}` : `Where to watch ${t || 'it'}${where ? ` (${where})` : ''}, and what it's about.`), 160);
+  const desc = clip((soon ? `Next episode ${nxDate}. ` : '') + (overview ? `${streaming ? `${t} is streaming now on ${NAMES[s]}. ` : where ? `Watch ${t} ${where}. ` : ''}${overview}` : `Where to watch ${t || 'it'}${where ? ` (${where})` : ''}, and what it's about.`), 160);
   // One URL per title: links can carry rank, genre or service, but they all point Google at /title?id=…
   const canon = id ? `${BASE}/title?id=${id}` : `${BASE}/title?${new URLSearchParams(Object.fromEntries(Object.entries({ t, ty, s }).filter(([, v]) => v)))}`;
 

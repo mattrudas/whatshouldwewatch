@@ -1,7 +1,7 @@
 // /team/<league>/<team> -> "<Team> schedule <season>": every game this season, with the channel for each and
 // where to stream it, plus results so far. Rendered on the server so search engines see the whole season.
 // Every team in TEAM_LEAGUES (api/_teams.js) has a page; anything else is a 404.
-import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
+import { getGames, logos, SPORTS, SVC, BASE, endOf } from './_sports.js';
 import { TEAM_LEAGUES, leagueTeams, teamSeason, localStream, OUT_OF_MARKET } from './_teams.js';
 import { page, svcPill, timeEl, esc } from './_layout.js';
 
@@ -47,7 +47,7 @@ const CSS = `<style>
 .tloc{margin-top:20px;border:1px solid var(--line);border-radius:16px;font-size:15px;color:var(--dim)}.tloc b{color:var(--ink);font-weight:500}
 .tloc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px}.tloc>summary::-webkit-details-marker{display:none}
 .tloc>summary svg{width:18px;height:18px;flex:none;color:var(--dim);transition:transform .2s}.tloc[open]>summary svg{transform:rotate(180deg)}
-.tloc>.tb{overflow:hidden}.tloc .tb p{margin:0;max-width:none;padding:0 18px 16px}
+.tloc>.tb{overflow:hidden}.tloc .tb-u{color:var(--dim);font-size:13px}.tloc .tb p{margin:0;max-width:none;padding:0 18px 16px}
 .tloc.shut>summary svg{transform:none}
 .tg-r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tg-r .w{color:#4ade80}.tg-r .l{color:#f87171}
@@ -119,6 +119,12 @@ export default async function handler(req, res) {
   const locN = left.filter(g => !g.on.length && g.local.length).length, oom = OUT_OF_MARKET[key];
   const locWays = locals.map(n => { const d = localStream(n); return d ? `${n}, which streams on ${d} (or with a TV provider sign-in)` : `${n}, which you can stream with its own app or a TV provider sign-in` });
   const localTxt = locN && locWays.length ? `In the ${t.n}${/s$/i.test(t.n) ? "'" : "'s"} home area they're on ${list(locWays)}.${oom ? ` Outside the area, they stream on ${oom}.` : ''}` : '';
+  // The whole season in one sentence, counted by the first service each game is on (e.g. "12 on Disney+").
+  const cnt = {};
+  for (const g of nat) { const o = (g.on.filter(o => o.k !== 'ytv' && o.k !== 'fubo')[0]) || g.on[0]; const k = o.k === 'ytv' || o.k === 'fubo' ? 'tv:' + (o.via || 'cable TV') : o.k; cnt[k] = (cnt[k] || 0) + 1 }
+  const cntTxt = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} on ${k.startsWith('tv:') ? `${k.slice(3)} (YouTube TV or Fubo)` : k === 'espn' ? 'ESPN or Disney+ (with an ESPN plan)' : SVC[k].n}`);
+  const allTxt = cntTxt.length || locN ? `To stream all ${left.length} of the ${t.n}${/s$/i.test(t.n) ? "'" : "'s"} remaining games: ${list([...cntTxt, ...(locN ? [`${locN} on local TV${locals.length ? ` (${locals.join(', ')})` : ''}`] : [])])}.` : '';
+  const upd = et(new Date().toISOString(), { month: 'short', day: 'numeric' });
   const w = done.filter(g => g.win === 'W').length, l = done.filter(g => g.win === 'L').length;
   const yr = season || new Date().getFullYear();
 
@@ -198,10 +204,15 @@ export default async function handler(req, res) {
     '@graph': [
       { '@type': 'SportsTeam', name: t.full, sport, url: canon, ...(t.logo && { logo: t.logo }), memberOf: { '@type': 'SportsOrganization', name: L0.lg } },
       ...left.slice(0, 10).map(g => ({
-        '@type': 'SportsEvent', name: g.home ? `${g.opp.full || g.opp.n} at ${t.full}` : `${t.full} at ${g.opp.full || g.opp.n}`, startDate: g.at, sport,
-        eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: { '@type': 'Place', name: g.home ? `${t.full} home game` : `${g.opp.full || g.opp.n} home game` },
+        '@type': 'SportsEvent', name: g.home ? `${g.opp.full || g.opp.n} at ${t.full}` : `${t.full} at ${g.opp.full || g.opp.n}`, startDate: g.at, endDate: endOf(g.at, L0.sp), sport,
+        // This page is about watching, so each game is placed where it streams (its game page, or this schedule).
+        eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+        location: { '@type': 'VirtualLocation', url: live.has(g.slug) ? `${BASE}/game/${g.slug}` : canon },
+        description: `${g.home ? `${g.opp.full || g.opp.n} at ${t.full}` : `${t.full} at ${g.opp.full || g.opp.n}`}: on ${whereTxt(g)}.`,
+        ...([t.logo, g.opp.logo].some(Boolean) && { image: [t.logo, g.opp.logo].filter(Boolean) }),
         competitor: [{ '@type': 'SportsTeam', name: t.full }, { '@type': 'SportsTeam', name: g.opp.full || g.opp.n }],
+        performer: [{ '@type': 'SportsTeam', name: t.full }, { '@type': 'SportsTeam', name: g.opp.full || g.opp.n }],
+        organizer: { '@type': 'SportsOrganization', name: L0.lg },
       })),
       ...(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
     ],
@@ -217,7 +228,7 @@ ${next ? `<div class="tnext${live.has(next.slug) ? ' has-go' : ''}${oneVia ? ' o
 <div class="tn-m">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}<span class="va">${next.home ? 'vs' : '@'}</span>${next.opp.logo ? `<img src="${esc(next.opp.logo)}" alt="">` : ''}<b>${next.opp.full && next.opp.n && next.opp.full !== next.opp.n ? `<span class="tn-full">${esc(next.opp.full)}</span><span class="tn-short">${esc(next.opp.n)}</span>` : esc(next.opp.full || next.opp.n)}</b></div>
 <div class="tn-d">${next.tba ? esc(et(next.at, { weekday: 'long', month: 'short', day: 'numeric' })) + ' · Time TBA' : timeEl(next.at, 'dt')}${oneVia ? `<span class="tn-ch"> · ${esc(oneVia)}</span>` : ''}</div>
 <div class="tn-w">${where(next)}${live.has(next.slug) ? `<a class="tn-go" href="/game/${esc(next.slug)}" aria-label="Game details"><span class="tn-gt">Game details</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>` : ''}</div></div>` : ''}
-${localTxt ? `<details class="tloc" id="local"><summary><b>How to stream the ${locN} local game${locN === 1 ? '' : 's'}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tb"><p>${esc(localTxt)}</p></div></details>
+${allTxt ? `<details class="tloc" id="local"><summary><b>How to stream every ${esc(t.n)} game</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="tb"><p>${esc(allTxt)}</p>${localTxt ? `<p>${esc(localTxt)}</p>` : ''}<p class="tb-u">Schedule updated ${esc(upd)}.</p></div></details>
 <script>(()=>{const d=document.getElementById('local');if(!d)return;const b=d.querySelector('.tb'),RM=matchMedia('(prefers-reduced-motion: reduce)');let an=null;
 /* Gentle open/close: the body eases its height and fades, the arrow turns with it. */
 function set(open){if(an){an.cancel();an=null}
