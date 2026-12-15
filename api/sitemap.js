@@ -1,6 +1,7 @@
 import { getGames, SPORTS } from './_sports.js';
 import { KEYS, archiveWeeks, weekEnd } from './_week.js';
 import { TEAM_LEAGUES, leagueTeams } from './_teams.js';
+import { holidayMovies } from './_holiday.js';
 // /sitemap.xml -> the pages we most want indexed: home, the titles currently charting on each service,
 // sports and team pages, and new-this-week pages. Other title pages stay live and linked, just not pushed here,
 // so Google spends its crawling on the strongest pages.
@@ -23,6 +24,8 @@ export default async function handler(req, res) {
       if (seen.has(x.id)) continue; seen.add(x.id);
       urls.push([`${base}/title?id=${x.id}`, null]); // the same one-URL-per-title form as the page's canonical
     }
+    // Holiday movies: the hub and each service with at least 3 (thinner service pages are noindex).
+    if (j) urls.push([`${base}/holiday-movies`, day], ...KEYS.filter(k => holidayMovies(j, k).length >= 3).map(k => [`${base}/${k}/holiday-movies`, day]));
   } catch (e) { /* fall back to the fixed pages */ }
   // New this week: the hub, each service, and each service's recent past weeks.
   urls.push([`${base}/this-week`, day], ...KEYS.map(k => [`${base}/this-week/${k}`, day]), ...archiveWeeks().slice(0, 4).flatMap(w => KEYS.map(k => [`${base}/this-week/${k}/${w}`, weekEnd(w)])));

@@ -5,6 +5,7 @@
 ## Main pages
 - [Home: today's top 10 on every streaming service](https://www.whatshouldwewatch.tv/): Netflix, HBO Max, Prime Video, Disney+, Hulu, Apple TV, Paramount+ and Peacock, updated daily.
 - [New on streaming this week](https://www.whatshouldwewatch.tv/this-week): every new movie and season by service, with a page per service.
+- [Holiday movies on streaming](https://www.whatshouldwewatch.tv/holiday-movies): Christmas and holiday movies streaming now, ranked daily, with a page per service (for example /netflix/holiday-movies).
 - [Sports](https://www.whatshouldwewatch.tv/sports): this week's NFL, NBA, NHL, college and soccer games with the channel and where to stream each one.
 
 ## Page types
