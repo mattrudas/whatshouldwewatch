@@ -1,6 +1,6 @@
 // /game/<slug> -> "How to watch Away vs Home": time, where it's streaming, venue, and SportsEvent structured data.
 // Games are only in the schedule until they finish; after that the page says so and asks not to be indexed.
-import { getGames, logos, SPORTS, SVC, BASE } from './_sports.js';
+import { getGames, logos, SPORTS, SVC, BASE, endOf } from './_sports.js';
 import { page, card, timeEl, esc } from './_layout.js';
 import { teamHref, TEAM_LEAGUES, leagueTeams } from './_teams.js';
 
@@ -52,12 +52,15 @@ export default async function handler(req, res) {
     name: `${A.full} vs ${H.full}`,
     url: canon,
     startDate: g.at,
+    endDate: endOf(g.at, g.sp),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
     sport,
     awayTeam: { '@type': 'SportsTeam', name: A.full, ...(A.logo && { logo: A.logo }) },
     homeTeam: { '@type': 'SportsTeam', name: H.full, ...(H.logo && { logo: H.logo }) },
     competitor: [{ '@type': 'SportsTeam', name: A.full }, { '@type': 'SportsTeam', name: H.full }],
+    performer: [{ '@type': 'SportsTeam', name: A.full }, { '@type': 'SportsTeam', name: H.full }],
+    organizer: { '@type': 'SportsOrganization', name: g.lg },
     ...([A.logo, H.logo].some(Boolean) && { image: [A.logo, H.logo].filter(Boolean) }),
     location: g.venue ? { '@type': 'Place', name: g.venue.split(', ')[0], address: g.venue } : { '@type': 'VirtualLocation', url: canon },
     description: desc,
