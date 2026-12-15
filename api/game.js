@@ -70,11 +70,11 @@ export default async function handler(req, res) {
   const o0 = g.on[0], s0 = SVC[o0.k];
   const opts = g.on.map((o, i) => {
     const s = SVC[o.k];
-    return `<a class="opt${i === 0 ? ' go' : ''}" style="--c:${s.c};--t:${s.t}" href="${esc(s.go(q))}" target="_blank" rel="noopener">${L[o.k] ? `<img src="https://image.tmdb.org/t/p/w92${esc(L[o.k])}" alt="">` : ''}<span><b>${i === 0 ? 'Watch on ' : ''}${esc(s.n)}</b><small>${o.via ? `Streams the ${esc(o.via)} broadcast${o.k === 'ytv' || o.k === 'fubo' ? ' live' : ''}` : 'Streaming'}${o.k === 'disney' && /ESPN/.test(o.via) ? ' with an ESPN plan' : ''}</small></span></a>`;
+    return `<a class="opt${i === 0 ? ' go' : ''}" style="--c:${s.c};--t:${s.t}" href="${esc(s.go(q))}" target="_blank" rel="noopener">${L[o.k] ? `<img src="https://image.tmdb.org/t/p/w92${esc(L[o.k])}" alt="">` : ''}<span><b>${i === 0 ? 'Watch on ' : ''}${esc(s.n)}</b><small>${o.via ? `Streams the ${esc(o.via)} broadcast${o.k === 'ytv' || o.k === 'fubo' ? ' live' : ''}` : 'Streaming'}${o.k === 'disney' && o.via ? ' with an ESPN plan' : ''}</small></span></a>`;
   }).join('');
   const more = games.filter(x => x.sp === g.sp && x.id !== g.id).slice(0, 8);
   // Plain-language answers to the questions people search for this game.
-  const streamNote = g.on.map(o => o.via ? `${SVC[o.k].n} streams the ${o.via} broadcast${o.k === 'disney' && /ESPN/.test(o.via) ? ' (with an ESPN plan)' : ''}` : `It streams on ${SVC[o.k].n}`).join('. ');
+  const streamNote = g.on.map(o => o.via ? `${SVC[o.k].n} streams the ${o.via} broadcast${o.k === 'disney' && o.via ? ' (with an ESPN plan)' : ''}` : `It streams on ${SVC[o.k].n}`).join('. ');
   const faq = [
     [`What channel is ${A.n} vs ${H.n} on?`, `${nets.length ? `The game is on ${list(nets)}, and you can stream it on ${list(svcs)}.` : `It's streaming on ${list(svcs)}.`}`],
     [`What time does ${A.n} vs ${H.n} start?`, g.live ? `It's live now${g.st ? ` (${g.st})` : ''}.` : `Kickoff is ${etClock} ET (${new Date(g.at).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })} PT) on ${new Date(g.at).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' })}.`],
