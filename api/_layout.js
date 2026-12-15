@@ -17,7 +17,7 @@ export const timeEl = (iso, kind = 't') => {
 
 export const svcPill = (o, L) => {
   const s = SVC[o.k];
-  return `<span class="sv">${L[o.k] ? `<img class="svi" src="${IMG}${esc(L[o.k])}" alt="">` : ''}${esc(s.n)}${o.via ? `<span class="via"> · ${esc(o.via)}</span>` : ''}</span>`;
+  return `<span class="sv">${L[o.k] ? `<img class="svi" src="${IMG}${esc(L[o.k])}" alt="">` : ''}${esc(s.n)}${o.via && o.via !== s.n ? `<span class="via"> · ${esc(o.via)}</span>` : ''}</span>`;
 };
 
 // time: true = the time only (cards already under a day heading); 'day' = the day too ("Today 7:00 PM", "Wed 6:30 PM").

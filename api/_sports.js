@@ -32,6 +32,7 @@ export const SVC = {
   apple: { n: 'Apple TV', c: '#EDEDF0', t: '#000', go: q => 'https://tv.apple.com/search?term=' + q },
   para: { n: 'Paramount+', c: '#0064FF', t: '#fff', go: q => 'https://www.paramountplus.com/search/?q=' + q },
   peacock: { n: 'Peacock', c: '#000', t: '#fff', go: q => 'https://www.peacocktv.com/watch/search?q=' + q },
+  espn: { n: 'ESPN', c: '#CC0000', t: '#fff', go: () => 'https://www.espn.com/watch/' }, // sports only: the ESPN app (also inside Disney+)
   ytv: { n: 'YouTube TV', c: '#FF0033', t: '#fff', go: () => 'https://tv.youtube.com/' },
   fubo: { n: 'Fubo', c: '#FA4616', t: '#fff', go: () => 'https://www.fubo.tv/' },
 };
@@ -45,7 +46,9 @@ const NETS = [
   ['para', /^(paramount\+|paramount plus|cbs)$/i],
   ['max', /^(hbo max|max|tnt|tbs|trutv|tru tv)$/i],
   ['apple', /^(apple tv\+?|apple tv|mls season pass)$/i],
-  // ESPN's Unlimited plan (streamed in Disney+) carries every ESPN network plus ABC, SEC Network, ACC Network and NFL Network.
+  // ESPN's own app (Unlimited plan) carries every ESPN network plus ABC, SEC Network, ACC Network and NFL Network.
+  // Listed first for sports fans who pay for ESPN on its own; the same plan also streams inside Disney+.
+  ['espn', /^(espn|espn\+|espn2|espnu|espnews|espn deportes|abc|sec network|secn|acc network|accn|nfl net(work)?)$/i],
   ['disney', /^(disney\+|espn|espn\+|espn2|espnu|espnews|espn deportes|abc|sec network|secn|acc network|accn|nfl net(work)?)$/i],
   ['hulu', /^hulu$/i],
   ['ytv', /^(youtube tv|abc|cbs|nbc|fox|espn|espn2|espnu|espnews|tnt|tbs|trutv|tru tv|fs1|fs2|nfl net(work)?|cbs sports net(work)?|cbssn|nba tv|golf( channel)?|big ten network|btn|sec network|secn|acc network|accn|usa( net(work)?)?|nbcsn)$/i],
