@@ -64,7 +64,7 @@
   const gst = document.createElement('style');
   gst.textContent = `.gbusy{cursor:default!important;pointer-events:none}.gbusy>svg{display:none}
 .gbusy::before{content:'';width:18px;height:18px;flex:none;box-sizing:border-box;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 18%,transparent);border-top-color:currentColor;animation:gspin .9s linear infinite}
-.gbusy .gl{animation:gfade .3s ease both}
+.gbusy .gl{position:relative;top:-1px;line-height:1;animation:gfade .3s ease both} /* optical centre with the spinner: lowercase and descenders make the text read low */
 @keyframes gspin{to{transform:rotate(360deg)}}@keyframes gfade{from{opacity:0}}@keyframes gpulse{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.gbusy::before{animation:gpulse 1.6s ease-in-out infinite}.gbusy .gl{animation:none}}`;
   document.head.appendChild(gst);
