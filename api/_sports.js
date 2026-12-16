@@ -15,10 +15,10 @@ export const LEAGUES = [
   ['football/college-football', 'College Football', 'football'],
   ['basketball/nba', 'NBA', 'basketball'],
   ['basketball/wnba', 'WNBA', 'basketball'],
-  // College basketball: groups=50 asks ESPN for every Division I game (the default is a short featured list).
-  // Games streaming only on ESPN+ are skipped there: that's hundreds of small-school games a week that would bury the rest.
-  ['basketball/mens-college-basketball', "Men's College Basketball", 'basketball', { q: '&groups=50&limit=400', noEspnPlus: true }],
-  ['basketball/womens-college-basketball', "Women's College Basketball", 'basketball', { q: '&groups=50&limit=400', noEspnPlus: true }],
+  // College basketball: groups=50 asks ESPN for every Division I game (the default is a short featured list), then
+  // only games on national TV are kept, so the hundred-plus regional and streaming-only games a week don't bury the NBA.
+  ['basketball/mens-college-basketball', "Men's College Basketball", 'basketball', { q: '&groups=50&limit=400', nationalTv: true }],
+  ['basketball/womens-college-basketball', "Women's College Basketball", 'basketball', { q: '&groups=50&limit=400', nationalTv: true }],
   ['hockey/nhl', 'NHL', 'hockey'],
   ['baseball/mlb', 'MLB', 'baseball'],
   ['soccer/usa.1', 'MLS', 'soccer'],
@@ -107,6 +107,10 @@ export const team = c => ({
   score: c.score != null && c.score !== '' ? String(typeof c.score === 'object' ? c.score.displayValue ?? '' : c.score) : '',
 });
 
+// National TV networks: broadcast plus the big national cable channels (not ESPNU, CBS Sports Network,
+// conference networks or streaming-only games). Used to keep college basketball to the games most people look for.
+const NATIONAL_TV = /^(abc|cbs|nbc|fox|espn|espn2|fs1|tnt|tbs|trutv|tru tv)$/i;
+
 async function board(path, league, sport, day, opt = {}) {
   try {
     const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${day.replace(/-/g, '')}${opt.q || ''}`, { headers: { accept: 'application/json' } });
@@ -117,7 +121,8 @@ async function board(path, league, sport, day, opt = {}) {
       const comp = (e.competitions || [])[0];
       const state = e.status && e.status.type && e.status.type.state;
       if (!comp || state === 'post') continue;
-      const nets = networksOf(comp).filter(n => !(opt.noEspnPlus && /^espn\+$/i.test(n)));
+      const nets = networksOf(comp);
+      if (opt.nationalTv && !nets.some(n => NATIONAL_TV.test(n))) continue;
       const on = servicesOf(nets);
       if (!on.length) continue;
       const cs = comp.competitors || [];
