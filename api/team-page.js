@@ -122,7 +122,7 @@ export default async function handler(req, res) {
   // The whole season in one sentence, counted by the first service each game is on (e.g. "12 on Disney+").
   const cnt = {};
   for (const g of nat) { const o = (g.on.filter(o => o.k !== 'ytv' && o.k !== 'fubo')[0]) || g.on[0]; const k = o.k === 'ytv' || o.k === 'fubo' ? 'tv:' + (o.via || 'cable TV') : o.k; cnt[k] = (cnt[k] || 0) + 1 }
-  const cntTxt = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} on ${k.startsWith('tv:') ? `${k.slice(3)} (YouTube TV or Fubo)` : k === 'espn' ? 'ESPN or Disney+ (with an ESPN plan)' : SVC[k].n}`);
+  const cntTxt = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} on ${k.startsWith('tv:') ? `${k.slice(3)} (YouTube TV or Fubo)` : k === 'disney' ? 'Disney+ (with an ESPN plan)' : SVC[k].n}`);
   const allTxt = cntTxt.length || locN ? `To stream all ${left.length} of the ${t.n}${/s$/i.test(t.n) ? "'" : "'s"} remaining games: ${list([...cntTxt, ...(locN ? [`${locN} on local TV${locals.length ? ` (${locals.join(', ')})` : ''}`] : [])])}.` : '';
   const upd = et(new Date().toISOString(), { month: 'short', day: 'numeric' });
   const w = done.filter(g => g.win === 'W').length, l = done.filter(g => g.win === 'L').length;

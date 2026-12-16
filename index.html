@@ -724,7 +724,7 @@ const AW=[
 const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
 // Streaming services only. Theaters (D.theaters) stays in the data for search and awards, but isn't a filter or a row (Dec 2026).
 const order=['netflix','max','prime','disney','hulu','apple','para','peacock'];
-const SPORT_ONLY=['espn']; // extra filter chips shown only for Sports
+const SPORT_ONLY=[]; // extra filter chips shown only for Sports (ESPN removed Dec 2026)
 const st={on:new Set(order),genre:'',kind:'movie',sports:new Set()};
 // Filters carry over only within a visit: back/forward, a reload or a See-more list page, within 30 minutes. A fresh visit, or clicking Home from another page, starts from the default view.
 const NAVT=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type,OAUTH=(()=>{try{const v=sessionStorage.getItem('wsww-oauth');sessionStorage.removeItem('wsww-oauth');return !!v}catch(e){return false}})(),KEEP=NAVT==='back_forward'||NAVT==='reload'||OAUTH||/[?&]list=/.test(location.search);
