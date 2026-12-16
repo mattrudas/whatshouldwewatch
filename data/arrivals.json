@@ -1,0 +1,343 @@
+{
+ "_how": "Announced arrivals per week, keyed by the week's Monday (YYYY-MM-DD). One entry per title per service: svc (netflix, max, prime, disney, hulu, apple, para, peacock), day (YYYY-MM-DD it arrives), t (title), ty ('movie' or 'tv'), optional y (release year, helps match TMDB), optional sn (season number, for new seasons), optional id (TMDB id, skips the search). Filled in each Monday from the services' official lineups. Leave out live sports, daily news and talk shows.",
+ "2026-12-14": [
+  {
+   "svc": "netflix",
+   "day": "2026-12-14",
+   "t": "CoComelon Lane",
+   "ty": "tv",
+   "sn": 8
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-15",
+   "t": "The Champs",
+   "ty": "movie"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-15",
+   "t": "Scrambled"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-15",
+   "t": "Sunshine Girls"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-15",
+   "t": "Vida",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-16",
+   "t": "A Deadly Affair: The Pamela Smart Story"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-16",
+   "t": "The Cage",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-16",
+   "t": "The Faithful Gathering"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-16",
+   "t": "Give Me Some Sugah"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-17",
+   "t": "Hide and See!"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-17",
+   "t": "Quiztopia"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-17",
+   "t": "Secret Lives of Sister Wives"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-17",
+   "t": "Tuiskoms",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-17",
+   "t": "Unaccustomed Earth"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-18",
+   "t": "Another Disaster Holiday"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-18",
+   "t": "Beyond Society"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-18",
+   "t": "KISS: End of the Road"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-18",
+   "t": "Living the Dream"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-18",
+   "t": "Maestro in Blue",
+   "ty": "tv",
+   "sn": 4
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-18",
+   "t": "Raising the Cannons"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-18",
+   "t": "Ray Gunn"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-19",
+   "t": "Sorry for Your Loss",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-20",
+   "t": "The Åre Murders",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-15",
+   "t": "90 Day Florida",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-16",
+   "t": "Luther",
+   "ty": "tv"
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-18",
+   "t": "April X"
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-18",
+   "t": "Diners, Drive-Ins and Dives",
+   "ty": "tv"
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-18",
+   "t": "Kashpirovsky: Under the Spell"
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-20",
+   "t": "Love & Marriage: Huntsville",
+   "ty": "tv",
+   "sn": 12
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-20",
+   "t": "Teen Titans Go!",
+   "ty": "tv",
+   "sn": 9
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-15",
+   "t": "Upload",
+   "ty": "tv",
+   "sn": 4
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-17",
+   "t": "The Curse of Oak Island: Drilling Down",
+   "ty": "tv",
+   "sn": 13
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-17",
+   "t": "Jesus: His Life",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-17",
+   "t": "The Jesus Strand: A Search for DNA"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-17",
+   "t": "Mysteries Unearthed with Danny Trejo",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-18",
+   "t": "I Love Boosters"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-19",
+   "t": "Chibiverse",
+   "ty": "tv",
+   "sn": 5
+  },
+  {
+   "svc": "prime",
+   "day": "2026-12-14",
+   "t": "The Strangers: Chapter 3",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "prime",
+   "day": "2026-12-16",
+   "t": "Beast Games",
+   "ty": "tv",
+   "sn": 3
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-14",
+   "t": "Here Come the Irish",
+   "ty": "tv",
+   "sn": 3
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-14",
+   "t": "Monkey Man",
+   "ty": "movie",
+   "y": 2024
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-14",
+   "t": "Raoul Wallenberg: Missing in Action"
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-17",
+   "t": "Ted: The Animated Series",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-18",
+   "t": "Nimrods",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-18",
+   "t": "For Worse"
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-18",
+   "t": "Influenced"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-15",
+   "t": "Manny Halley's True to the Game: Quadir's Redemption"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-15",
+   "t": "Blippi",
+   "ty": "tv"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-15",
+   "t": "CoComelon's The Melon Patch",
+   "ty": "tv"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-15",
+   "t": "Little Baby Bum Universe",
+   "ty": "tv"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-15",
+   "t": "Meekah",
+   "ty": "tv"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-15",
+   "t": "Ms. Pat Settles It",
+   "ty": "tv"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-15",
+   "t": "Dangerous Game: The Legacy Murders"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-16",
+   "t": "Rock Paper Scissors",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-17",
+   "t": "Scandal",
+   "ty": "tv"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-18",
+   "t": "Frisco King",
+   "ty": "tv"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-18",
+   "t": "Coyote vs. Acme",
+   "ty": "movie",
+   "y": 2026
+  }
+ ]
+}
