@@ -15,6 +15,10 @@ export const LEAGUES = [
   ['football/college-football', 'College Football', 'football'],
   ['basketball/nba', 'NBA', 'basketball'],
   ['basketball/wnba', 'WNBA', 'basketball'],
+  // College basketball: groups=50 asks ESPN for every Division I game (the default is a short featured list).
+  // Games streaming only on ESPN+ are skipped there: that's hundreds of small-school games a week that would bury the rest.
+  ['basketball/mens-college-basketball', "Men's College Basketball", 'basketball', { q: '&groups=50&limit=400', noEspnPlus: true }],
+  ['basketball/womens-college-basketball', "Women's College Basketball", 'basketball', { q: '&groups=50&limit=400', noEspnPlus: true }],
   ['hockey/nhl', 'NHL', 'hockey'],
   ['baseball/mlb', 'MLB', 'baseball'],
   ['soccer/usa.1', 'MLS', 'soccer'],
@@ -103,9 +107,9 @@ export const team = c => ({
   score: c.score != null && c.score !== '' ? String(typeof c.score === 'object' ? c.score.displayValue ?? '' : c.score) : '',
 });
 
-async function board(path, league, sport, day) {
+async function board(path, league, sport, day, opt = {}) {
   try {
-    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${day.replace(/-/g, '')}`, { headers: { accept: 'application/json' } });
+    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${day.replace(/-/g, '')}${opt.q || ''}`, { headers: { accept: 'application/json' } });
     if (!r.ok) return [];
     const j = await r.json();
     const out = [];
@@ -113,7 +117,7 @@ async function board(path, league, sport, day) {
       const comp = (e.competitions || [])[0];
       const state = e.status && e.status.type && e.status.type.state;
       if (!comp || state === 'post') continue;
-      const nets = networksOf(comp);
+      const nets = networksOf(comp).filter(n => !(opt.noEspnPlus && /^espn\+$/i.test(n)));
       const on = servicesOf(nets);
       if (!on.length) continue;
       const cs = comp.competitors || [];
@@ -124,7 +128,7 @@ async function board(path, league, sport, day) {
       out.push({
         id: `${path}/${e.id}`, lg: league, sp: sport, at: e.date, live: state === 'in',
         st: (e.status.type.shortDetail || '').trim(),
-        slug: `${slugify(league)}-${slugify(A.full || A.n)}-vs-${slugify(H.full || H.n)}-${easternDay(new Date(e.date))}`,
+        slug: `${slugify(league.replace(/['’]/g, ''))}-${slugify(A.full || A.n)}-vs-${slugify(H.full || H.n)}-${easternDay(new Date(e.date))}`,
         venue: [v.fullName, v.address && [v.address.city, v.address.state].filter(Boolean).join(', ')].filter(Boolean).join(', '),
         away: A, home: H, on,
         tv: [...new Set(nets.map(n => VIA[n.toLowerCase()]).filter(Boolean))], // TV networks (NBC, ESPN…) for "what channel"
@@ -142,7 +146,7 @@ export async function getGames() {
   const now = Date.now();
   if (memo && now - memo.t < TTL) return memo.games;
   const days = Array.from({ length: DAYS }, (_, i) => easternDay(new Date(now + i * 864e5)));
-  const lists = await Promise.all(LEAGUES.flatMap(([p, l, s]) => days.map(d => board(p, l, s, d))));
+  const lists = await Promise.all(LEAGUES.flatMap(([p, l, s, o]) => days.map(d => board(p, l, s, d, o))));
   const seen = new Set(), games = [];
   for (const g of lists.flat()) if (!seen.has(g.id)) { seen.add(g.id); games.push(g) }
   games.sort((a, b) => (b.live - a.live) || (new Date(a.at) - new Date(b.at)));
