@@ -87,3 +87,29 @@ create policy "log own events" on public.library_events for insert with check (a
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.library to authenticated;
 grant select, insert on public.library_events to authenticated;
+
+-- New arrivals on each streaming service (filled by the daily catalog walk, read by the "New this week" pages).
+-- One row per title per service; first_seen is the day it was first seen there. Baseline rows are what each
+-- service already had when the walk started, so they're never shown as new. Public data: anyone can read it,
+-- only the server (service role key) writes it.
+create table if not exists public.arrivals (
+  svc text not null,
+  id text not null,                     -- 'movie/123' or 'tv/456' (TMDB)
+  ty text not null,
+  first_seen date not null,
+  baseline boolean not null default false,
+  t text not null,
+  y text,
+  poster text,
+  backdrop text,
+  ov text,
+  pop integer not null default 0,
+  votes integer not null default 0,
+  primary key (svc, id)
+);
+create index if not exists arrivals_day on public.arrivals (first_seen) where not baseline;
+
+alter table public.arrivals enable row level security;
+drop policy if exists "anyone can read arrivals" on public.arrivals;
+create policy "anyone can read arrivals" on public.arrivals for select using (true);
+grant select on public.arrivals to anon, authenticated;

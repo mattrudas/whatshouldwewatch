@@ -14,7 +14,7 @@ const IMG = TMDB_IMG;
 let INTROS = {};
 try { INTROS = JSON.parse(readFileSync(new URL('../data/this-week.json', import.meta.url), 'utf8')) } catch (e) { /* no intros yet */ }
 
-const label = x => x.kind === 'series' ? 'New series' : x.kind === 'season' ? `Season ${x.sn}` : 'Movie';
+const label = x => x.kind === 'series' ? 'New series' : x.kind === 'season' ? `Season ${x.sn}` : x.kind === 'added' ? 'Series' : 'Movie';
 const dayName = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' });
 const redirect = (res, to) => { res.statusCode = 308; res.setHeader('Location', to); res.end() };
 

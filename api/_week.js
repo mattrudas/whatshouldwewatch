@@ -10,6 +10,7 @@
 // TMDB only knows which service carries a title today, so archive weeks reflect current availability.
 import { SERVICES, tmdb, providerIds } from './_shared.js';
 import { pool } from './_util.js';
+import { handPicked, detected } from './_arrivals.js';
 
 export const NAMES = { netflix: 'Netflix', max: 'HBO Max', prime: 'Prime Video', disney: 'Disney+', hulu: 'Hulu', apple: 'Apple TV', para: 'Paramount+', peacock: 'Peacock' };
 export const KEYS = Object.keys(SERVICES);
@@ -90,6 +91,49 @@ export async function getWeek(mon, token) {
     };
   }), 12);
 
-  const items = checked.filter(Boolean).sort((a, b) => a.day.localeCompare(b.day) || b.pop - a.pop);
+  const byId = new Map(checked.filter(Boolean).map(x => [x.id, x]));
+  const add = (x, svc) => {
+    const have = byId.get(x.id);
+    if (have) { if (!have.on.includes(svc)) have.on.push(svc); if (x.day < have.day) have.day = x.day; return }
+    byId.set(x.id, { ...x, on: [svc] });
+  };
+
+  // 4. Hand-picked arrivals for this week (data/arrivals.json): announced lineups, matched to TMDB for art.
+  const hand = await pool(handPicked(mon).filter(h => KEYS.includes(h.svc) && h.t && h.day >= mon && h.day <= end).map(h => async () => {
+    // ty unknown: search movies and shows together and take the best match.
+    let ty = h.ty === 'tv' || h.ty === 'movie' ? h.ty : null;
+    let x = h.id && ty ? await safe(`/${ty}/${h.id}?language=en-US`, token) : null;
+    if (!x && ty) {
+      const yq = h.y ? (ty === 'movie' ? `&primary_release_year=${h.y}` : `&first_air_date_year=${h.y}`) : '';
+      const s = await safe(`/search/${ty}?query=${encodeURIComponent(h.t)}${yq}&include_adult=false&language=en-US`, token);
+      x = s && (s.results || [])[0];
+    } else if (!x) {
+      const s = await safe(`/search/multi?query=${encodeURIComponent(h.t)}&include_adult=false&language=en-US`, token);
+      // Unknown titles are new releases, so only accept a recent (or undated) match, never an older namesake.
+      const minY = String(Number(mon.slice(0, 4)) - 1);
+      x = s && (s.results || []).find(r => (r.media_type === 'movie' || r.media_type === 'tv') && (!(r.release_date || r.first_air_date) || (r.release_date || r.first_air_date).slice(0, 4) >= minY));
+      if (x) ty = x.media_type;
+    }
+    if (!x || !ty) return null;
+    const date = x.release_date || x.first_air_date || '';
+    return [{
+      id: `${ty}/${x.id}`, t: x.title || x.name || h.t, ty, y: date.slice(0, 4) || null,
+      kind: ty === 'movie' ? 'movie' : h.sn ? (h.sn === 1 ? 'series' : 'season') : 'added', sn: h.sn || null, day: h.day,
+      poster: x.poster_path || null, backdrop: x.backdrop_path || null, ov: x.overview || '', pop: Math.round(x.popularity || 0),
+    }, h.svc];
+  }), 6);
+  for (const h of hand) if (h) add(h[0], h[1]);
+
+  // 5. Detected arrivals (daily catalog walk): new to the service this week, including library additions.
+  // Obscure titles stay out: they need some ratings, or to be recent.
+  const recent = String(Number(mon.slice(0, 4)) - 1);
+  for (const d of await detected(mon, end)) {
+    if (d.votes < 20 && !(d.y && d.y >= recent)) continue;
+    if (!d.poster && !d.backdrop) continue;
+    add({ id: d.id, t: d.t, ty: d.ty, y: d.y, kind: d.ty === 'movie' ? 'movie' : 'added', sn: null, day: d.day, poster: d.poster, backdrop: d.backdrop, ov: d.ov || '', pop: d.pop || 0 }, d.svc);
+  }
+
+  const items = [...byId.values()].map(x => ({ ...x, on: KEYS.filter(k => x.on.includes(k)) }))
+    .sort((a, b) => a.day.localeCompare(b.day) || b.pop - a.pop);
   return { week: mon, end, updated: new Date().toISOString(), logos, items };
 }
