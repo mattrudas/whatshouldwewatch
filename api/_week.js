@@ -117,7 +117,7 @@ export async function getWeek(mon, token) {
     if (!x || !ty) return null;
     const date = x.release_date || x.first_air_date || '';
     return [{
-      id: `${ty}/${x.id}`, t: x.title || x.name || h.t, ty, y: date.slice(0, 4) || null,
+      id: `${ty}/${x.id}`, t: (x.title || x.name || '').toLowerCase() === h.t.toLowerCase() ? h.t : (x.title || x.name || h.t), ty, y: date.slice(0, 4) || null,
       kind: ty === 'movie' ? 'movie' : h.sn ? (h.sn === 1 ? 'series' : 'season') : 'added', sn: h.sn || null, day: h.day,
       poster: x.poster_path || null, backdrop: x.backdrop_path || null, ov: x.overview || '', pop: Math.round(x.popularity || 0),
     }, h.svc];
