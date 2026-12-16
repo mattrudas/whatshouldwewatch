@@ -174,7 +174,7 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .qa{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:36px}.qa>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0}.qa>summary::-webkit-details-marker{display:none}.qa>summary h2{margin:0}.qa>summary svg{width:20px;height:20px;flex:none;color:var(--dim);transition:transform .2s}.qa[open]>summary svg{transform:rotate(180deg)}.qa dl{margin:0;padding:0 0 20px;overflow:hidden}.qa dt{font-weight:500;margin:16px 0 0}.qa dt:first-child{margin-top:0}.qa dd{margin:4px 0 0;color:var(--dim);max-width:70ch}footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:24px var(--gut)}footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px}footer .flinks a{color:var(--dim);text-decoration:none}footer .flinks a:hover{color:var(--ink)}
 footer p{margin:0}
 /* New this week: highlight card, poster tiles, links to other services and weeks */
-.hl{position:relative;display:block;margin-top:clamp(24px,3vw,36px);border-radius:16px;overflow:hidden;aspect-ratio:21/9;min-height:300px;background:var(--panel);text-decoration:none;color:#fff}
+.hl{position:relative;display:block;margin-top:clamp(24px,3vw,36px);border-radius:16px;overflow:hidden;height:clamp(240px,24vw,360px);background:var(--panel);text-decoration:none;color:#fff}
 .hl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hl::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.35) 50%,transparent 80%)}
 .hl-tx{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:clamp(20px,3vw,36px);max-width:720px}
