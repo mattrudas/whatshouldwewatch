@@ -799,9 +799,11 @@ function refine(){const out=document.getElementById('out'),bar=document.querySel
 const descEl=document.querySelector('meta[name=description]'),HOME_DESC=descEl.content;const setDesc=d=>{descEl.content=d};
 // ---- Live sports: games on the tracked services today and the next two days, from /api/sports (ESPN schedules) ----
 let SP=null,spAt=0;
+// College basketball stays on game pages and /sports (for search) but not on the home page, where it crowded out the NBA (Dec 2026).
+const HOME_HIDE=["Men's College Basketball","Women's College Basketball"];
 // Sport filter: each league's sport.
 const SPORT_OF={'NFL':'Football','College Football':'Football','NBA':'Basketball','WNBA':'Basketball',"Men's College Basketball":'Basketball',"Women's College Basketball":'Basketball','NHL':'Hockey','MLB':'Baseball','MLS':'Soccer','Premier League':'Soccer','Champions League':'Soccer'};
-function loadSports(){spAt=Date.now();return fetch('/api/sports').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{SP=j&&j.games?j:{games:[]};if(st.kind==='sports')render()})}
+function loadSports(){spAt=Date.now();return fetch('/api/sports').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{SP=j&&j.games?{...j,games:j.games.filter(g=>!HOME_HIDE.includes(g.lg))}:{games:[]};if(st.kind==='sports')render()})}
 setInterval(()=>{if(st.kind==='sports'&&!document.hidden)loadSports()},60000);
 const dayKey=d=>d.toLocaleDateString('en-CA');
 function gameCard(g){const o=g.on[0],k=o.k,more=g.on.length-1,q=encodeURIComponent(g.away.n+' '+g.home.n);
