@@ -20,7 +20,7 @@
     check: ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   };
   // [status, menu label, menu label when on, icon, icon when on]
-  const ACTIONS = [['watchlist', 'Add to watchlist', 'Saved to watchlist', I.add, I.on], ['loved', 'Watched it, loved it', 'Watched it, loved it', I.up, I.up], ['disliked', 'Watched it, not for me', 'Watched it, not for me', I.down, I.down]];
+  const ACTIONS = [['watchlist', 'Add to watchlist', 'Saved to watchlist', I.add, I.on], ['loved', 'Loved it', 'Loved it', I.up, I.up], ['disliked', 'Not for me', 'Not for me', I.down, I.down]];
   const SAVED = { watchlist: 'Saved to watchlist', loved: 'Marked as watched: you loved it', disliked: 'Marked as watched: not for you' };
 
   const st = document.createElement('style');
