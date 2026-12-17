@@ -247,7 +247,9 @@ fetch('/api/similar?'+(tid?'id='+encodeURIComponent(tid):'q='+q+'&type='+ty)).th
 const qs=tid?new URLSearchParams({id:tid,full:'1'}):new URLSearchParams({title:t,type:ty,full:'1'});if(!tid&&y)qs.set('year',y);
 fetch('/api/tmdb?'+qs).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
  const ov=document.getElementById('ov');
- if(!d||!d.id){ov.innerHTML='<p class="muted">We couldn’t find more details for this title.</p>';return}
+ // If the details can't load (e.g. Googlebot, which robots.txt keeps out of /api/), keep what the server already
+ // rendered. Swapping it for a "couldn't find" message made Google report these pages as soft 404s.
+ if(!d||!d.id){if(/Loading…/.test(ov.textContent))ov.innerHTML='<p class="muted">We couldn’t find more details for this title.</p>';return}
  if(d.backdrop)img(document.getElementById('bg'),IMG+'w1280'+d.backdrop);
  if(d.poster){const pb=document.getElementById('poster');const i=new Image();i.alt=t+' poster';i.src=IMG+'w500'+d.poster;pb.appendChild(i)}
  const meta=[ty==='tv'?'Series':'Movie',d.year,ty==='movie'&&d.runtime?`${Math.floor(d.runtime/60)?Math.floor(d.runtime/60)+'h ':''}${d.runtime%60}m`:'',ty==='tv'&&d.seasons?`${d.seasons} season${d.seasons>1?'s':''}`:'',(d.genres||[]).slice(0,3).join(', '),d.rating?`TMDB ${d.rating}/10`:''].filter(Boolean);
