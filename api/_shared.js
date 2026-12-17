@@ -23,11 +23,15 @@ export const GENRE = {
   878: 'Sci-Fi & Fantasy', 14: 'Sci-Fi & Fantasy', 10765: 'Sci-Fi & Fantasy',
   53: 'Thriller', 9648: 'Thriller',
 };
-const HOLIDAY = /\b(christmas|xmas|santa|holiday|holidays|hanukkah|noel|north pole|mistletoe|grinch|elves|elf)\b/i;
+// Holiday: a holiday word in the title, or an unmistakable one in the overview. Overviews alone used to count
+// any "holiday" (British for vacation: Benidorm), "Santa" (Santa Monica: Private Practice, Three's Company) or
+// "elves" (Disenchantment), which filled the TV Holiday row with shows that have nothing to do with Christmas.
+const HOLIDAY_TITLE = /\b(christmas|xmas|santa|holiday|holidays|hanukkah|noel|north pole|mistletoe|grinch|elves|elf|yuletide|kwanzaa)\b/i;
+const HOLIDAY_OV = /\b(christmas|xmas|hanukkah|chanukah|kwanzaa|yuletide|mistletoe|north pole|grinch|santa claus|holiday season|the holidays)\b/i;
 
 export function genresOf(x) {
   const out = [];
-  if (HOLIDAY.test(`${x.title || x.name || ''} ${x.overview || ''}`)) out.push('Holiday');
+  if (HOLIDAY_TITLE.test(x.title || x.name || '') || HOLIDAY_OV.test(x.overview || '')) out.push('Holiday');
   const ids = x.genre_ids || (x.genres || []).map(g => g.id);
   for (const id of ids) { const g = GENRE[id]; if (g && !out.includes(g)) out.push(g) }
   // Talk shows and news are often also tagged reality on TMDB; keep them out of the Reality row.
