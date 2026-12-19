@@ -1,6 +1,6 @@
 // Daily catalog for the home page, built from TMDB.
 // GET /api/catalog -> the 500 most popular movies and shows on each service (US), movies now in theaters,
-// this week's trending titles, and every tracked service each title streams on.
+// this week's trending titles, today's rising titles, and every tracked service each title streams on.
 // Cached at the edge for 24 hours, so the first visitor each day triggers a fresh pull.
 
 import { SERVICES, genresOf, tmdb, providerIds } from './_shared.js';
@@ -74,7 +74,7 @@ export default async function handler(req, res) {
 
     // Extra lists: [service, type, kind] -> pages.
     const extraCombos = keys.flatMap(k => [[k, 'tv', 'reality'], [k, 'tv', 'korean'], [k, 'movie', 'korean']]);
-    const [lists, nowPlaying, trendM, trendT, trendDeep, extraPages] = await Promise.all([
+    const [lists, nowPlaying, trendM, trendT, trendDeep, extraPages, weekM, dayM, dayT] = await Promise.all([
       (async () => {
         const combos = keys.flatMap(k => ['movie', 'tv'].map(ty => [k, ty]));
         const jobs = combos.flatMap(([k, ty]) => discoverJobs(ty, ids[k], token));
@@ -92,6 +92,10 @@ export default async function handler(req, res) {
       // Deeper trending list (top 100 shows this week) for spotting new and trending reality.
       pool([1, 2, 3, 4, 5].map(n => () => page(`/trending/tv/week?language=en-US&page=${n}`, token)), 5),
       pool(extraCombos.flatMap(([k, ty, kind]) => extraJobs(ty, ids[k], token, kind)), 8),
+      // For "Trending today": today's top 60 against this week's top 100.
+      pool([1, 2, 3, 4, 5].map(n => () => page(`/trending/movie/week?language=en-US&page=${n}`, token)), 5),
+      pool([1, 2, 3].map(n => () => page(`/trending/movie/day?language=en-US&page=${n}`, token)), 3),
+      pool([1, 2, 3].map(n => () => page(`/trending/tv/day?language=en-US&page=${n}`, token)), 3),
     ]);
 
     // Reality shows with new episodes are flagged (nw) and ranked first in the Reality row; extra
@@ -137,8 +141,21 @@ export default async function handler(req, res) {
     const trend = (r, ty) => (r.results || []).map(x => `${ty}/${x.id}`).filter(id => streamingIds.has(id));
     const trending = { movie: trend(trendM, 'movie'), tv: trend(trendT, 'tv') };
 
+    // Trending today: titles climbing compared with the rest of the week. TMDB's daily list counts the last
+    // day's activity (views, ratings, watchlist adds) and the weekly list the last seven, so a title ranked
+    // much higher today than this week is gaining. Titles that sit at the top every day (no climb) are left
+    // out; a title missing from this week's top 100 counts as rank 100. Streaming titles only.
+    const ranks = pages => { const m = new Map(); pages.flatMap(p => (p && p.results) || []).forEach((x, i) => { if (!m.has(x.id)) m.set(x.id, i) }); return m };
+    const rise = (dayPages, weekPages, ty) => {
+      const d = ranks(dayPages), w = ranks(weekPages);
+      return [...d].map(([id, r]) => ({ id: `${ty}/${id}`, r, up: (w.has(id) ? w.get(id) : 100) - r }))
+        .filter(x => x.up >= 3 && x.r < 40 && streamingIds.has(x.id))
+        .sort((a, b) => b.up - a.up || a.r - b.r).slice(0, 20).map(x => x.id);
+    };
+    const rising = { movie: rise(dayM, weekM, 'movie'), tv: rise(dayT, trendDeep, 'tv') };
+
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
-    res.status(200).json({ updated: new Date().toISOString(), services, theaters, trending });
+    res.status(200).json({ updated: new Date().toISOString(), services, theaters, trending, rising });
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
     res.status(502).json({ error: 'Catalog refresh failed' });
