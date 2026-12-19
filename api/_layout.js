@@ -82,7 +82,7 @@ main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
 .backbtn[hidden]{display:none}.backbtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;margin-bottom:20px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}.backbtn:hover{background:rgba(255,255,255,.14)}.backbtn svg{width:18px;height:18px}
 .crumbs{font-size:14px;color:var(--dim);margin-bottom:18px}.crumbs a{text-decoration:none}.crumbs a:hover{color:var(--ink)}
 .intro h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.02em}.intro h1 a.tl{color:inherit;text-decoration:none;text-decoration-thickness:2px;text-underline-offset:.12em}.intro h1 a.tl:hover{text-decoration:underline}.intro h1 .hd{color:var(--dim);font-weight:inherit}
-.intro p{color:var(--dim);margin:12px 0 0;max-width:720px}
+.intro p{color:var(--dim);margin:12px 0 0}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 8px}
 .chip{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);color:var(--dim);text-decoration:none;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
 .chip:hover{color:var(--ink);border-color:var(--dim)}
