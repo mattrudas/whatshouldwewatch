@@ -71,9 +71,9 @@ function build(j, LOGO) {
   const svIco = k => LOGO[k] ? `<img class="svi" src="${IMG}w92${LOGO[k]}" alt="">` : '';
   // The poster goes in as the page's own art loader would add it, so nothing fades in twice.
   const art = (t, ty, wide) => { const x = ART[ty + '|' + t]; const p = x && (wide ? (x.backdrop || x.poster) : (x.poster || x.backdrop)); return p ? `<img class="art on" alt="" decoding="async" loading="lazy" src="${IMG}${wide ? 'w780' : 'w342'}${p}">` : '' };
-  const tile = ({ t, k, kd }, i, g) => {
+  const tile = ({ t, k, kd }, i, g, nr) => {
     const m = mv(t, k), a = art(t, kd, false);
-    return `<a data-art="poster"${a ? ' data-seen="1"' : ''} data-t="${esc(t)}" data-ty="${kd}" class="tile ${m.c}${S[k].t !== '#fff' ? ' light' : ''}${a ? ' has-art' : ''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};" href="${page(t, kd, k, i + 1, g)}">${a}<div class="n">${i + 1}</div><div><div class="ti">${esc(t)}</div><div class="sv">${svIco(k)}${S[k].n}</div></div></a>`;
+    return `<a data-art="poster"${a ? ' data-seen="1"' : ''} data-t="${esc(t)}" data-ty="${kd}" class="tile ${m.c}${S[k].t !== '#fff' ? ' light' : ''}${a ? ' has-art' : ''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};" href="${page(t, kd, k, nr ? 0 : i + 1, g)}">${a}${nr ? '' : `<div class="n">${i + 1}</div>`}<div><div class="ti">${esc(t)}</div><div class="sv">${svIco(k)}${S[k].n}</div></div></a>`;
   };
   const seeAll = (key, n) => n > 10 ? `<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">${key === 'top' ? 'See top 50' : 'See more'}${ARW}</a>` : '';
   const row = (aria, h, key, xs, g) => `<section class="row" aria-label="${esc(aria)}"><div class="rh"><h2>${esc(h)}</h2>${seeAll(key, xs.length)}</div><div class="strip">${xs.slice(0, 10).map((o, i) => tile(o, i, g)).join('')}</div></section>`;
@@ -98,10 +98,14 @@ function build(j, LOGO) {
     return `<div class="mv ${m.c.split(' ').filter(c => c !== 'mot').join(' ')}${im ? ' has-art' : ''}" data-art="backdrop"${im ? ' data-seen="1"' : ''} data-t="${esc(a.t)}" data-ty="movie">${im}<div class="mv-top"><span class="mv-gross aw-p">${TROPHY}${esc(a.aw)}</span></div><div class="mv-bot"><div><a class="t" href="${page(a.t, 'movie', a.k, 0, '')}">${esc(a.t)}</a><small>${esc(gOf(a.t).join(' · '))}</small></div>${cta}</div></div>`;
   }).join('')}</div></section>`;
 
+  // Trending today (same as riseH in index.html): first visit is Movies on every service.
+  const rs = ((j.rising && j.rising.movie) || []).map(id => seen.get(id)).filter(Boolean)
+    .map(x => { const k = order.find(k => (x.on || []).includes(k)); return k ? { t: x.t, k, kd: 'movie' } : null }).filter(Boolean);
+  const riseH = rs.length < 5 ? '' : `<section class="row" aria-label="Trending today"><div class="rh"><h2>Trending today</h2></div><div class="strip">${rs.slice(0, 10).map((o, i) => tile(o, i, '', 1)).join('')}</div></section>`;
   const hol = shown.find(([g]) => g === 'Holiday');
   const rowsOut = hol ? shown.filter(r => r !== hol) : shown;
   const topT = 'Top 10 movies across all services';
-  return row(topT, topT, 'top', XM, '')
+  return row(topT, topT, 'top', XM, '') + riseH
     + (hol ? row('Top 10 Holiday', 'Holiday', 'Holiday', hol[1], 'Holiday') : '')
     + rowsOut.map(([g, xs], ri) => (ri === 2 ? awH : '') + row(`Top 10 ${gLabel(g)}`, gLabel(g), g, xs, g)).join('')
     + (rowsOut.length < 3 ? awH : '');
