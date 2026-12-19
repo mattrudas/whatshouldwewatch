@@ -1,5 +1,5 @@
 {
- "_how": "Announced arrivals per week, keyed by the week's Monday (YYYY-MM-DD). One entry per title per service: svc (netflix, max, prime, disney, hulu, apple, para, peacock), day (YYYY-MM-DD it arrives), t (title), ty ('movie' or 'tv'), optional y (release year, helps match TMDB), optional sn (season number, for new seasons), optional id (TMDB id, skips the search). Filled in each Monday from the services' official lineups. Mark the week's two or three biggest arrivals with \"feature\": true (they lead the featured row on the New this week pages). Leave out live sports, daily news and talk shows.",
+ "_how": "Announced arrivals per week, keyed by the week's Monday (YYYY-MM-DD). One entry per title per service: svc (netflix, max, prime, disney, hulu, apple, para, peacock), day (YYYY-MM-DD it arrives), t (title), ty ('movie' or 'tv'), optional y (release year, helps match TMDB), optional sn (season number, for new seasons), optional id (TMDB id, skips the search). Filled in each Monday from the services' official lineups. Mark the biggest arrival on each service that has a real standout (a big movie, a hit show's new season) with \"feature\": true; these lead the featured rows on the New this week pages (the all-services page and each service's page). Judge by US interest, not worldwide popularity. Leave out live sports, daily news and talk shows.",
  "2026-12-14": [
   {
    "svc": "netflix",
@@ -108,7 +108,9 @@
   {
    "svc": "netflix",
    "day": "2026-12-18",
-   "t": "Ray Gunn"
+   "t": "Ray Gunn",
+   "feature": true,
+   "y": 2026
   },
   {
    "svc": "netflix",
@@ -342,6 +344,13 @@
    "ty": "movie",
    "y": 2026,
    "feature": true
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-15",
+   "t": "My Next Guest Needs No Introduction with David Letterman",
+   "ty": "tv",
+   "sn": 7
   }
  ]
 }
