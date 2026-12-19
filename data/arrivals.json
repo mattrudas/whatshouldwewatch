@@ -108,7 +108,9 @@
   {
    "svc": "netflix",
    "day": "2026-12-18",
-   "t": "Ray Gunn"
+   "t": "Ray Gunn",
+   "feature": true,
+   "y": 2026
   },
   {
    "svc": "netflix",
@@ -342,6 +344,13 @@
    "ty": "movie",
    "y": 2026,
    "feature": true
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-15",
+   "t": "My Next Guest Needs No Introduction with David Letterman",
+   "ty": "tv",
+   "sn": 7
   }
  ]
 }
