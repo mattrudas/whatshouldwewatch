@@ -40,7 +40,7 @@ export default async function handler(req, res) {
   const nets = (g.tv && g.tv.length ? g.tv : [...new Set(g.on.map(o => o.via).filter(Boolean))]).filter(n => n !== 'MLS Season Pass');
   const svcs = [...new Set(g.on.map(o => SVC[o.k].n))];
   const channel = [...nets, ...svcs.filter(s => !nets.includes(s))];
-  const title = `${A.n} vs ${H.n} (${etDay}): channel, time & how to stream | Whatshouldwewatch.tv`;
+  const title = `Where to watch ${A.n} vs ${H.n} (${etDay}): TV channel & streaming | Whatshouldwewatch.tv`;
   const desc = `${A.full} vs ${H.full} ${g.live ? 'is live now' : `starts ${etTime} ET`} on ${list(channel)}. Here's what channel it's on, what time it starts, and how to stream the ${g.lg} game${g.venue ? ` from ${g.venue.split(', ')[0]}` : ''}.`;
   const canon = `${BASE}/game/${g.slug}`;
   const q = encodeURIComponent(`${A.n} ${H.n}`);
