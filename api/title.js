@@ -93,8 +93,9 @@ export default async function handler(req, res) {
   // Searches like "nobody 2 netflix" want a yes or no, so a streaming title says it outright in the result.
   const streaming = NAMES[s] && s !== 'theaters' && s !== 'rent';
   const title = !t ? 'Whatshouldwewatch.tv'
-    : streaming ? `${t}${year ? ` (${year})` : ''} is streaming on ${NAMES[s]} | Whatshouldwewatch.tv`
-    : `${t}${year ? ` (${year})` : ''}: where to watch${where ? ` ${where}` : ''} | Whatshouldwewatch.tv`;
+    // Worded the way people search: "where to watch nobody 2", "nobody 2 netflix".
+    : streaming ? `Where to watch ${t}${year ? ` (${year})` : ''}: streaming on ${NAMES[s]} | Whatshouldwewatch.tv`
+    : `Where to watch ${t}${year ? ` (${year})` : ''}${where ? `: ${where}` : ''} | Whatshouldwewatch.tv`;
   // Shows still airing: the next episode, e.g. "S6 E4 · Tue, Dec 15".
   const nx = ty === 'tv' ? nextEpisode(d) : null;
   const nxDate = nx && new Date(nx.date + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });

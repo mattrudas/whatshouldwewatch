@@ -188,7 +188,20 @@ export default async function handler(req, res) {
     return `<section class="tsec"><h2>${esc(name)}</h2><div class="cal" role="grid" aria-label="${esc(name)}">${WD.map(([a, b]) => `<div class="wd"><span class="wl">${a}</span><span class="ws">${b}</span></div>`).join('')}${cells.join('')}</div>${inMonth.length ? `<ul class="tl cal-list">${inMonth.map(row).join('')}</ul>` : ''}</section>`;
   };
 
-  const title = `${t.n} streaming schedule ${yr}: TV channel for every ${t.full} game | Whatshouldwewatch.tv`;
+  // Lead with the next game, worded like the everyday search ("lakers game tonight channel"); the full
+  // schedule stays in the title for "lakers streaming schedule". Off-season: the schedule title alone.
+  const etDate = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const nextWhen = next && next.at ? (() => {
+    const d = etDate(next.at), today = etDate(new Date().toISOString()), tmrw = etDate(new Date(Date.now() + 864e5).toISOString());
+    const short = new Date(next.at).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+    const hour = Number(new Date(next.at).toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }));
+    if (d === today) return `${hour >= 17 ? 'tonight' : 'today'} (${short})`;
+    if (d === tmrw) return `tomorrow (${short})`;
+    return `${new Date(next.at).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' })}, ${short}`;
+  })() : '';
+  const title = nextWhen
+    ? `${t.n} game ${nextWhen}: TV channel & streaming · ${yr} schedule | Whatshouldwewatch.tv`
+    : `${t.n} streaming schedule ${yr}: TV channel for every ${t.full} game | Whatshouldwewatch.tv`;
   const desc = left.length
     ? `The ${t.n} streaming and TV schedule: all ${left.length} remaining ${t.full} games, with the channel for each and where to stream it${svcRank.length ? ` (${list(svcRank.slice(0, 4).map(([k]) => SVC[k].n))})` : ''}. Next up: ${next.home ? 'vs' : 'at'} ${next.opp.n}, ${et(next.at, { month: 'short', day: 'numeric' })}.`
     : `The ${t.full} ${yr} season: every result, and where each game was on.`;
