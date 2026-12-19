@@ -70,9 +70,11 @@ export default async function handler(req, res) {
   const auto = items.length ? `${list(top.slice(0, 3).map(x => x.t))} ${top.length > 1 ? 'lead' : 'leads'} ${past ? 'the' : 'this'} week's new arrivals on ${svc ? NAMES[svc] : 'the streaming services'}${items.length > 3 ? `, along with ${items.length - 3} more` : ''}.` : '';
   const intro = own || auto;
 
-  // The biggest arrival, with its backdrop.
-  const hl = top.find(x => x.backdrop) || null;
-  const hlHtml = hl ? `<a class="hl" href="/title?id=${esc(hl.id)}" data-on="${esc(hl.on.join(','))}"><img src="${IMG}w1280${esc(hl.backdrop)}" alt="" fetchpriority="high"><div class="hl-tx"><span class="hl-k">${esc(label(hl))} · ${esc(dayName(hl.day))}</span><h2>${esc(hl.t)}</h2>${hl.ov ? `<p>${esc(clip(hl.ov, 140))}</p>` : ''}${pill(first(hl), L)}</div></a>` : '';
+  // The week's three biggest arrivals as a featured row. New movies and seasons come before older shows a service
+  // added (library additions), so the row leads with what's actually new. Wide 16:9 backdrops, the art's own
+  // shape, so nothing important gets cropped.
+  const feat = [...top].filter(x => x.backdrop).sort((a, b) => (a.kind === 'added') - (b.kind === 'added') || b.pop - a.pop).slice(0, 3);
+  const hlHtml = feat.length ? `<div class="feat">${feat.map((x, i) => `<a class="fc" href="/title?id=${esc(x.id)}" data-on="${esc(x.on.join(','))}"><div class="fi"><img src="${IMG}w780${esc(x.backdrop)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${pill(first(x), L)}</div><b>${esc(x.t)}</b><small>${esc(label(x))} · ${esc(dayName(x.day))}</small></a>`).join('')}</div>` : '';
 
   const days = new Map();
   for (const x of items) { if (!days.has(x.day)) days.set(x.day, []); days.get(x.day).push(x) }

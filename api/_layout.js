@@ -181,8 +181,17 @@ footer p{margin:0}
 .hl-k{font-size:14px;color:rgba(255,255,255,.75)}
 .hl h2{font-size:clamp(26px,3vw,40px);letter-spacing:-.02em;margin:6px 0 0}
 .hl p{margin:8px 0 14px;color:rgba(255,255,255,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hl .sv,.mt .sv{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;white-space:nowrap}
-.hl .sv img,.mt .sv img{width:18px;height:18px;border-radius:50%;flex:none}
+.hl .sv,.mt .sv,.fc .sv{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(10,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif;white-space:nowrap}
+.hl .sv img,.mt .sv img,.fc .sv img{width:18px;height:18px;border-radius:50%;flex:none}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(24px,3vw,36px)}
+.fc{display:block;text-decoration:none;color:inherit}
+.fc .fi{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.fc:hover .fi{transform:translateY(-3px)}
+.fc .fi img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.fc .sv{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
+.fc b{display:block;font-weight:500;font-size:18px;margin-top:10px;line-height:1.3}
+.fc small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+@media(max-width:700px){.feat{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.feat::-webkit-scrollbar{display:none}.fc{scroll-snap-align:start}}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45%,170px),1fr));gap:20px 16px}
 .mt{text-decoration:none;color:inherit;display:block}
 .mt .ph{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
