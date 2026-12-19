@@ -19,6 +19,10 @@ const dayName = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { ti
 const redirect = (res, to) => { res.statusCode = 308; res.setHeader('Location', to); res.end() };
 
 const pill = (k, L) => `<span class="sv">${L[k] ? `<img src="${IMG}w92${esc(L[k])}" alt="">` : ''}${esc(NAMES[k])}</span>`;
+// The home page hero's titles (the FEAT list in index.html, refreshed every Monday): the week's big names.
+let HERO = new Set();
+try { const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8'); const m = h.match(/const FEAT=\[([\s\S]*?)\n\];/); if (m) HERO = new Set([...m[1].matchAll(/\{t:'((?:[^'\\]|\\.)+)'/g)].map(x => x[1].replace(/\\'/g, "'").toLowerCase())) } catch (e) { /* none */ }
+
 const tile = (x, k, L) => `<a class="mt" href="/title?id=${esc(x.id)}" data-on="${esc(x.on.join(','))}"><div class="ph">${x.poster ? `<img class="pst" src="${IMG}w342${esc(x.poster)}" alt="" loading="lazy">` : ''}${pill(k, L)}</div><b>${esc(x.t)}</b><small>${esc(label(x))}</small></a>`;
 
 // ?data=1 -> the week's data as JSON (one function for both, to stay inside Vercel's free-plan function limit).
@@ -73,7 +77,12 @@ export default async function handler(req, res) {
   // The week's three biggest arrivals as a featured row. New movies and seasons come before older shows a service
   // added (library additions), so the row leads with what's actually new. Wide 16:9 backdrops, the art's own
   // shape, so nothing important gets cropped.
-  const feat = [...top].filter(x => x.backdrop).sort((a, b) => (a.kind === 'added') - (b.kind === 'added') || b.pop - a.pop).slice(0, 3);
+  // Order: titles marked "feature" in data/arrivals.json, then this week's home-page hero picks (the curated big
+  // names), then new movies, new series, new seasons and finally library additions, each by popularity.
+  // Popularity alone put kids' seasons and small imports ahead of the week's big releases.
+  const RANK = { movie: 0, series: 1, season: 2, added: 3 };
+  const score = x => [x.feat ? 0 : 1, HERO.has(x.t.toLowerCase()) ? 0 : 1, RANK[x.kind] ?? 3];
+  const feat = [...top].filter(x => x.backdrop).sort((a, b) => { const A = score(a), B = score(b); return A[0] - B[0] || A[1] - B[1] || A[2] - B[2] || b.pop - a.pop }).slice(0, 3);
   const hlHtml = feat.length ? `<div class="feat">${feat.map((x, i) => `<a class="fc" href="/title?id=${esc(x.id)}" data-on="${esc(x.on.join(','))}"><div class="fi"><img src="${IMG}w780${esc(x.backdrop)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${pill(first(x), L)}</div><b>${esc(x.t)}</b><small>${esc(label(x))} · ${esc(dayName(x.day))}</small></a>`).join('')}</div>` : '';
 
   const days = new Map();
