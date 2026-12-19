@@ -531,7 +531,7 @@ header h2{font-size:24px;font-weight:500}
       <div class="pwrap" id="pwrap"><div class="chips" id="chips" role="group" aria-label="Streaming service"></div></div>
       <div class="gsel gkind"><span class="gl2" id="kindL">Type:</span><span class="gbox"><select id="kind"><option value="all">All</option><option value="movie">Movies</option><option value="tv">Shows</option><option value="sports">Sports</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
       <div class="gsel"><span class="gl2" id="genreL">Genre:</span><span class="gbox"><select id="genre"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
-      <div class="gsel" id="sportG" style="display:none"><span class="gl2" id="sportL">Sport:</span><span class="gbox"><select id="sport" multiple><option value="">All</option><option>Football</option><option>Basketball</option><option>Hockey</option><option>Baseball</option><option>Soccer</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
+      <div class="gsel" id="sportG" style="display:none"><span class="gl2" id="sportL">Sport:</span><span class="gbox"><select id="sport" multiple><option value="">All</option><option>NFL</option><option>College Football</option><option>Basketball</option><option>Hockey</option><option>Baseball</option><option>Soccer</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
     </div>
   </div>
 </header>
@@ -589,7 +589,7 @@ footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0}footer .
       <h2>Why we made whatshouldwewatch</h2>
       <p>Too many services, not enough time. Whatshouldwewatch puts everything you can stream in one place.</p>
     </div>
-    <nav class="flinks" aria-label="Site"><a href="/this-week">New this week</a><a href="/holiday-movies">Holiday movies</a><a href="/sports">Sports on TV</a><a href="/sports/football">Football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a><a href="/privacy">Privacy</a></nav>
+    <nav class="flinks" aria-label="Site"><a href="/this-week">New this week</a><a href="/holiday-movies">Holiday movies</a><a href="/sports">Sports on TV</a><a href="/sports/football">NFL</a><a href="/sports/college-football">College football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a><a href="/privacy">Privacy</a></nav>
     <p class="tmdb">Posters, backdrops and service logos: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
   </div>
 </footer>
@@ -731,7 +731,7 @@ const NAVT=(performance.getEntriesByType&&performance.getEntriesByType('navigati
 try{localStorage.removeItem('stv3')}catch(e){}
 // Lets auth.js read and set the service chips for signed-in users.
 window.WSHome={keep:KEEP,all:order.length,get:()=>[...st.on].filter(k=>order.includes(k)),set:l=>{const v=l.filter(k=>order.includes(k));if(v.length){st.on=new Set(v);render()}},onChange:null};
-const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;{const SPN=['Football','Basketball','Hockey','Baseball','Soccer'];st.sports=new Set((Array.isArray(s.sports)?s.sports:[s.sport]).filter(x=>SPN.includes(x)))}if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k)||SPORT_ONLY.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
+const loadSt=(force)=>{try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){st.genre=GN.includes(s.genre)?s.genre:'';if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;{const SPN=['NFL','College Football','Basketball','Hockey','Baseball','Soccer'];st.sports=new Set((Array.isArray(s.sports)?s.sports:[s.sport]).filter(x=>SPN.includes(x)))}if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k)||SPORT_ONLY.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
 // Coming back to a page the browser kept in memory (or filters changed in another tab): pick up the latest filters.
 const resync=()=>{loadSt(true);const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
 addEventListener('pageshow',e=>{if(e.persisted)resync()});
@@ -802,7 +802,7 @@ let SP=null,spAt=0;
 // College basketball stays on game pages and /sports (for search) but not on the home page, where it crowded out the NBA (Dec 2026).
 const HOME_HIDE=["Men's College Basketball","Women's College Basketball"];
 // Sport filter: each league's sport.
-const SPORT_OF={'NFL':'Football','College Football':'Football','NBA':'Basketball','WNBA':'Basketball',"Men's College Basketball":'Basketball',"Women's College Basketball":'Basketball','NHL':'Hockey','MLB':'Baseball','MLS':'Soccer','Premier League':'Soccer','Champions League':'Soccer'};
+const SPORT_OF={'NFL':'NFL','College Football':'College Football','NBA':'Basketball','WNBA':'Basketball',"Men's College Basketball":'Basketball',"Women's College Basketball":'Basketball','NHL':'Hockey','MLB':'Baseball','MLS':'Soccer','Premier League':'Soccer','Champions League':'Soccer'};
 function loadSports(){spAt=Date.now();return fetch('/api/sports').then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{SP=j&&j.games?{...j,games:j.games.filter(g=>!HOME_HIDE.includes(g.lg))}:{games:[]};if(st.kind==='sports')render()})}
 setInterval(()=>{if(st.kind==='sports'&&!document.hidden)loadSports()},60000);
 const dayKey=d=>d.toLocaleDateString('en-CA');
@@ -827,7 +827,7 @@ function renderSports(){
  const live=gs.filter(g=>g.live);if(live.length)rows.push(['Live now',live]);
  for(const g of gs.filter(g=>!g.live)){const d=new Date(g.at),key=dayKey(d);if(!by.has(key))by.set(key,{d,xs:[]});by.get(key).xs.push(g)}
  for(const [key,{d,xs}] of by)rows.push([key===dayKey(today)?'Later today':key===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),xs]);
- const spA=[...st.sports].map(x=>x.toLowerCase()),spSlug=spA.length===1?'/'+spA[0]:spA.length?'?sports='+spA.join(','):'';
+ const SPK={'NFL':'football','College Football':'college-football'},spA=[...st.sports].map(x=>SPK[x]||x.toLowerCase()),spSlug=spA.length===1?'/'+spA[0]:spA.length?'?sports='+spA.join(','):'';
  out.innerHTML=rows.length?rows.map(([h,xs],ri)=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2>${ri===0&&SUB?`<a class="seeall" href="/sports${spSlug}">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:''}</div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sports.size===1?esc([...st.sports][0].toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
  window.__teamRows&&window.__teamRows();
 }

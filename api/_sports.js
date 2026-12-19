@@ -12,7 +12,7 @@ import { BASE } from './_util.js';
 
 export const LEAGUES = [
   ['football/nfl', 'NFL', 'football'],
-  ['football/college-football', 'College Football', 'football'],
+  ['football/college-football', 'College Football', 'college-football'],
   ['basketball/nba', 'NBA', 'basketball'],
   ['basketball/wnba', 'WNBA', 'basketball'],
   // College basketball: groups=50 asks ESPN for every Division I game (the default is a short featured list), then
@@ -26,9 +26,10 @@ export const LEAGUES = [
   ['soccer/uefa.champions', 'Champions League', 'soccer'],
 ];
 // Typical game length, for structured data's endDate (an estimate; Google asks for one).
-const GAME_HOURS = { football: 3.5, basketball: 2.5, hockey: 2.5, baseball: 3, soccer: 2 };
+const GAME_HOURS = { football: 3.5, 'college-football': 3.5, basketball: 2.5, hockey: 2.5, baseball: 3, soccer: 2 };
 export const endOf = (iso, sp) => new Date(Date.parse(iso) + (GAME_HOURS[sp] || 3) * 36e5).toISOString();
-export const SPORTS = { football: 'Football', basketball: 'Basketball', hockey: 'Hockey', baseball: 'Baseball', soccer: 'Soccer' };
+// 'football' is the NFL (its /sports/football page keeps its address); college football has its own key (Dec 2026).
+export const SPORTS = { football: 'NFL', 'college-football': 'College Football', basketball: 'Basketball', hockey: 'Hockey', baseball: 'Baseball', soccer: 'Soccer' };
 
 export const SVC = {
   netflix: { n: 'Netflix', c: '#E50914', t: '#fff', go: q => 'https://www.netflix.com/search?q=' + q },
