@@ -105,8 +105,10 @@ function build(j, LOGO) {
   const hol = shown.find(([g]) => g === 'Holiday');
   const rowsOut = hol ? shown.filter(r => r !== hol) : shown;
   const topT = 'Top 10 movies across all services';
-  return row(topT, topT, 'top', XM, '') + riseH
-    + (hol ? row('Top 10 Holiday', 'Holiday', 'Holiday', hol[1], 'Holiday') : '')
+  const holH = hol ? row('Top 10 Holiday', 'Holiday', 'Holiday', hol[1], 'Holiday') : '';
+  // December: Holiday, then Trending today. From January, Trending today is second (same as index.html).
+  const holFirst = new Date().getMonth() === 11;
+  return row(topT, topT, 'top', XM, '') + (holFirst ? holH + riseH : riseH + holH)
     + rowsOut.map(([g, xs], ri) => (ri === 2 ? awH : '') + row(`Top 10 ${gLabel(g)}`, gLabel(g), g, xs, g)).join('')
     + (rowsOut.length < 3 ? awH : '');
 }
