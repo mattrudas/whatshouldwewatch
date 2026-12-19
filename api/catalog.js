@@ -141,15 +141,16 @@ export default async function handler(req, res) {
     const trend = (r, ty) => (r.results || []).map(x => `${ty}/${x.id}`).filter(id => streamingIds.has(id));
     const trending = { movie: trend(trendM, 'movie'), tv: trend(trendT, 'tv') };
 
-    // Trending today: titles climbing compared with the rest of the week. TMDB's daily list counts the last
-    // day's activity (views, ratings, watchlist adds) and the weekly list the last seven, so a title ranked
-    // much higher today than this week is gaining. Titles that sit at the top every day (no climb) are left
-    // out; a title missing from this week's top 100 counts as rank 100. Streaming titles only.
+    // Trending today: what's getting attention today, climbers first. TMDB's daily list counts the last day's
+    // activity (views, ratings, watchlist adds) and the weekly list the last seven, so a title ranked higher today
+    // than this week is gaining; a title missing from this week's top 100 counts as rank 100. Climbers lead, by
+    // how far they climbed; the rest of today's list follows in order. Streaming titles only, and the week's top
+    // 10 (already the home page's Top 10) is left out.
     const ranks = pages => { const m = new Map(); pages.flatMap(p => (p && p.results) || []).forEach((x, i) => { if (!m.has(x.id)) m.set(x.id, i) }); return m };
     const rise = (dayPages, weekPages, ty) => {
-      const d = ranks(dayPages), w = ranks(weekPages);
-      return [...d].map(([id, r]) => ({ id: `${ty}/${id}`, r, up: (w.has(id) ? w.get(id) : 100) - r }))
-        .filter(x => x.up >= 3 && x.r < 40 && streamingIds.has(x.id))
+      const d = ranks(dayPages), w = ranks(weekPages), top = new Set(trending[ty].slice(0, 10));
+      return [...d].map(([id, r]) => ({ id: `${ty}/${id}`, r, up: Math.max(0, (w.has(id) ? w.get(id) : 100) - r) }))
+        .filter(x => streamingIds.has(x.id) && !top.has(x.id))
         .sort((a, b) => b.up - a.up || a.r - b.r).slice(0, 20).map(x => x.id);
     };
     const rising = { movie: rise(dayM, weekM, 'movie'), tv: rise(dayT, trendDeep, 'tv') };
