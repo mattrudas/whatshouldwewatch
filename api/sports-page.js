@@ -21,7 +21,9 @@ export default async function handler(req, res) {
   const frag = u.searchParams.has('frag');
 
   const [all, L] = await Promise.all([getGames(), logos()]);
-  const games = sel.length ? all.filter(g => sel.includes(g.sp)) : all;
+  // A week of games, except the college football page, which lists the whole bowl / playoff run it loads (3 weeks).
+  const week = Date.now() + 7 * 864e5;
+  const games = (sel.length ? all.filter(g => sel.includes(g.sp)) : all).filter(g => g.live || new Date(g.at) < week || (sel.length === 1 && sel[0] === 'college-football'));
   const sport = sel.length === 1 ? sel[0] : '';
   const names = sel.map(k => SPORTS[k]);
   const name = names.length ? list(names) : '';
