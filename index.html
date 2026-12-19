@@ -892,9 +892,6 @@ const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(k
  const hol=st.genre?null:shown.find(([g])=>g==='Holiday');
  // Trending today: titles climbing today compared with the rest of the week (api/catalog.js), on the selected
  // services. Not a chart, so no rank numbers. Hidden when a genre is picked, like the Top 10, or with too few titles.
- // In December, Holiday keeps its spot right under the Top 10 and Trending today comes after it; from January
- // Trending today is second. Keep in step with api/_home.js.
- const HOLFIRST=new Date().getMonth()===11;
  const rk=kd=>RISE[kd].map(t=>{const k=order.find(k=>st.on.has(k)&&(ON[t]||[]).includes(k));return k?{t,k,kd}:null}).filter(Boolean);
  const rs=kinds.length>1?(()=>{const a=rk('movie'),b=rk('tv'),o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])o.push(a[i]);if(b[i])o.push(b[i])}return o})():rk(kinds[0]);
  const riseH=st.genre||rs.length<5?'':`<section class="row" aria-label="Trending today"><div class="rh"><h2>Trending today</h2></div><div class="strip">${rs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,'',1])).join('')}</div></section>`;
@@ -907,7 +904,7 @@ const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(k
  delete OUT.dataset.ssr;
  // Posters already on screen stay put through a re-render instead of fading in again.
  const had=new Map([...OUT.querySelectorAll('[data-art]>img.art.on')].map(i=>[i.parentElement.dataset.art+'|'+i.parentElement.dataset.ty+'|'+i.parentElement.dataset.t,i.src]));
- OUT.innerHTML=(st.genre?'':rowH('',topT,top))+(HOLFIRST?holH+riseH:riseH+holH)+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(gLabel(g))}"><div class="rh"><h2>${esc(gLabel(g))}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
+ OUT.innerHTML=(st.genre?'':rowH('',topT,top))+riseH+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(gLabel(g))}"><div class="rh"><h2>${esc(gLabel(g))}</h2>${seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
  if(had.size)OUT.querySelectorAll('[data-art]').forEach(el=>{const src=had.get(el.dataset.art+'|'+el.dataset.ty+'|'+el.dataset.t);if(!src)return;const img=new Image();img.className='art on';img.alt='';img.decoding='async';img.src=src;el.prepend(img);el.classList.add('has-art');el.dataset.seen='1';SHOWN.add(src)});
  attachArt();
 }
