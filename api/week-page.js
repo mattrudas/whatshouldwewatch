@@ -70,19 +70,20 @@ export default async function handler(req, res) {
     : `Every new show and movie on ${svc ? NAMES[svc] : 'the streaming services'} ${past ? `the week of ${range(mon)}` : 'this week'}, day by day.`;
   const canon = `${BASE}/this-week${svc ? '/' + svc : ''}${w ? '/' + w : ''}`;
 
-  const own = (INTROS[mon] || {})[svc || 'all'];
-  const auto = items.length ? `${list(top.slice(0, 3).map(x => x.t))} ${top.length > 1 ? 'lead' : 'leads'} ${past ? 'the' : 'this'} week's new arrivals on ${svc ? NAMES[svc] : 'the streaming services'}${items.length > 3 ? `, along with ${items.length - 3} more` : ''}.` : '';
-  const intro = own || auto;
-
-  // The week's three biggest arrivals as a featured row. New movies and seasons come before older shows a service
-  // added (library additions), so the row leads with what's actually new. Wide 16:9 backdrops, the art's own
-  // shape, so nothing important gets cropped.
   // Order: titles marked "feature" in data/arrivals.json, then this week's home-page hero picks (the curated big
   // names), then new movies, new series, new seasons and finally library additions, each by popularity.
   // Popularity alone put kids' seasons and small imports ahead of the week's big releases.
   const RANK = { movie: 0, series: 1, season: 2, added: 3 };
   const score = x => [x.feat ? 0 : 1, HERO.has(x.t.toLowerCase()) ? 0 : 1, RANK[x.kind] ?? 3];
   const feat = [...top].filter(x => x.backdrop).sort((a, b) => { const A = score(a), B = score(b); return A[0] - B[0] || A[1] - B[1] || A[2] - B[2] || b.pop - a.pop }).slice(0, 3);
+  const own = (INTROS[mon] || {})[svc || 'all'];
+  const lead = feat.length ? feat : top.slice(0, 3);
+  const auto = items.length ? `${list(lead.map(x => x.t))} ${lead.length > 1 ? 'lead' : 'leads'} ${past ? 'the' : 'this'} week's new arrivals on ${svc ? NAMES[svc] : 'the streaming services'}${items.length > lead.length ? `, along with ${items.length - lead.length} more` : ''}.` : '';
+  const intro = own || auto;
+
+  // The week's three biggest arrivals as a featured row. New movies and seasons come before older shows a service
+  // added (library additions), so the row leads with what's actually new. Wide 16:9 backdrops, the art's own
+  // shape, so nothing important gets cropped.
   const hlHtml = feat.length ? `<div class="feat">${feat.map((x, i) => `<a class="fc" href="/title?id=${esc(x.id)}" data-on="${esc(x.on.join(','))}"><div class="fi"><img src="${IMG}w780${esc(x.backdrop)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${pill(first(x), L)}<div class="ft"><b>${esc(x.t)}</b><small>${esc(label(x))} · ${esc(dayName(x.day))}</small></div></div></a>`).join('')}</div>` : '';
 
   const days = new Map();
