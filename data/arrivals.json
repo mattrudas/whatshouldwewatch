@@ -1,5 +1,5 @@
 {
- "_how": "Announced arrivals per week, keyed by the week's Monday (YYYY-MM-DD). One entry per title per service: svc (netflix, max, prime, disney, hulu, apple, para, peacock), day (YYYY-MM-DD it arrives), t (title), ty ('movie' or 'tv'), optional y (release year, helps match TMDB), optional sn (season number, for new seasons), optional id (TMDB id, skips the search). Filled in each Monday from the services' official lineups. Leave out live sports, daily news and talk shows.",
+ "_how": "Announced arrivals per week, keyed by the week's Monday (YYYY-MM-DD). One entry per title per service: svc (netflix, max, prime, disney, hulu, apple, para, peacock), day (YYYY-MM-DD it arrives), t (title), ty ('movie' or 'tv'), optional y (release year, helps match TMDB), optional sn (season number, for new seasons), optional id (TMDB id, skips the search). Filled in each Monday from the services' official lineups. Mark the week's two or three biggest arrivals with \"feature\": true (they lead the featured row on the New this week pages). Leave out live sports, daily news and talk shows.",
  "2026-12-14": [
   {
    "svc": "netflix",
@@ -171,7 +171,8 @@
    "day": "2026-12-15",
    "t": "Upload",
    "ty": "tv",
-   "sn": 4
+   "sn": 4,
+   "feature": true
   },
   {
    "svc": "hulu",
@@ -331,7 +332,16 @@
    "day": "2026-12-18",
    "t": "Coyote vs. Acme",
    "ty": "movie",
-   "y": 2026
+   "y": 2026,
+   "feature": true
+  },
+  {
+   "svc": "prime",
+   "day": "2026-12-16",
+   "t": "Scream 7",
+   "ty": "movie",
+   "y": 2026,
+   "feature": true
   }
  ]
 }

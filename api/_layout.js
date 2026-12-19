@@ -187,7 +187,7 @@ footer p{margin:0}
 .fc{display:block;text-decoration:none;color:inherit}
 .fc .fi{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
 .fc:hover .fi{transform:translateY(-3px)}
-.fc .fi img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.fc .fi>img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
 .fc .sv{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
 .fc b{display:block;font-weight:500;font-size:18px;margin-top:10px;line-height:1.3}
 .fc small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
