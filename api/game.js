@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     [`How can I stream ${A.n} vs ${H.n} without cable?`, `${streamNote}.`],
     ...(g.venue ? [[`Where is ${A.n} vs ${H.n} being played?`, `${g.venue}.`]] : []),
   ];
-  if (g.sp !== 'football') faq[1][1] = faq[1][1].replace('Kickoff is', 'It starts at');
+  if (g.sp !== 'football' && g.sp !== 'college-football') faq[1][1] = faq[1][1].replace('Kickoff is', 'It starts at');
 
   // Each team links to its season schedule page (when its league has team pages).
   const tm = T => { const h = teamHref(g.lg, T.full); const inner = `${T.logo ? `<img src="${esc(T.logo)}" alt="">` : ''}${esc(T.n)}${g.live && T.score ? `<span class="sc">${esc(T.score)}</span>` : ''}`;
