@@ -149,11 +149,33 @@ export default async function handler(req, res) {
     const ranks = pages => { const m = new Map(); pages.flatMap(p => (p && p.results) || []).forEach((x, i) => { if (!m.has(x.id)) m.set(x.id, i) }); return m };
     const rise = (dayPages, weekPages, ty) => {
       const d = ranks(dayPages), w = ranks(weekPages), top = new Set(trending[ty].slice(0, 10));
-      return [...d].map(([id, r]) => ({ id: `${ty}/${id}`, r, up: Math.max(0, (w.has(id) ? w.get(id) : 100) - r) }))
+      return [...d].map(([id, r]) => ({ id: `${ty}/${id}`, tid: id, ty, r, out: !w.has(id), up: Math.max(0, (w.has(id) ? w.get(id) : 100) - r) }))
         .filter(x => streamingIds.has(x.id) && !top.has(x.id))
-        .sort((a, b) => b.up - a.up || a.r - b.r).slice(0, 20).map(x => x.id);
+        .sort((a, b) => b.up - a.up || a.r - b.r).slice(0, 20);
     };
-    const rising = { movie: rise(dayM, weekM, 'movie'), tv: rise(dayT, trendDeep, 'tv') };
+    const riseM = rise(dayM, weekM, 'movie'), riseT = rise(dayT, trendDeep, 'tv');
+
+    // Why each one is trending, shown on its card: a release in the last week or so when there is one
+    // (new episode, new season, new series, new to streaming), otherwise how far it climbed. Blank if neither.
+    const since = day(-7), since21 = day(-21), today = day(0);
+    const why = {};
+    await pool([...riseM, ...riseT].map(x => async () => {
+      let l = '';
+      if (x.ty === 'tv') {
+        const d = await page(`/tv/${x.tid}`, token, 2);
+        const e = d && d.last_episode_to_air;
+        if (e && e.air_date >= since && e.air_date <= today) l = e.episode_number !== 1 ? 'New episode' : e.season_number > 1 ? 'New season' : 'New series';
+      } else {
+        const d = await page(`/movie/${x.tid}/release_dates`, token, 2);
+        const us = ((d && d.results) || []).find(r => r.iso_3166_1 === 'US');
+        const dig = ((us && us.release_dates) || []).filter(r => r.type === 4).map(r => (r.release_date || '').slice(0, 10));
+        if (dig.some(t => t >= since21 && t <= today)) l = 'New to streaming';
+      }
+      if (!l && x.out) l = 'Rising fast';
+      else if (!l && x.up >= 5) l = `Up ${x.up} today`;
+      if (l) why[x.id] = l;
+    }), 8);
+    const rising = { movie: riseM.map(x => x.id), tv: riseT.map(x => x.id), why };
 
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
     res.status(200).json({ updated: new Date().toISOString(), services, theaters, trending, rising });
