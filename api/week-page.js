@@ -83,7 +83,7 @@ export default async function handler(req, res) {
   const RANK = { movie: 0, series: 1, season: 2, added: 3 };
   const score = x => [x.feat ? 0 : 1, HERO.has(x.t.toLowerCase()) ? 0 : 1, RANK[x.kind] ?? 3];
   const feat = [...top].filter(x => x.backdrop).sort((a, b) => { const A = score(a), B = score(b); return A[0] - B[0] || A[1] - B[1] || A[2] - B[2] || b.pop - a.pop }).slice(0, 3);
-  const hlHtml = feat.length ? `<div class="feat">${feat.map((x, i) => `<a class="fc" href="/title?id=${esc(x.id)}" data-on="${esc(x.on.join(','))}"><div class="fi"><img src="${IMG}w780${esc(x.backdrop)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${pill(first(x), L)}</div><b>${esc(x.t)}</b><small>${esc(label(x))} · ${esc(dayName(x.day))}</small></a>`).join('')}</div>` : '';
+  const hlHtml = feat.length ? `<div class="feat">${feat.map((x, i) => `<a class="fc" href="/title?id=${esc(x.id)}" data-on="${esc(x.on.join(','))}"><div class="fi"><img src="${IMG}w780${esc(x.backdrop)}" alt=""${i ? ' loading="lazy"' : ' fetchpriority="high"'}>${pill(first(x), L)}<div class="ft"><b>${esc(x.t)}</b><small>${esc(label(x))} · ${esc(dayName(x.day))}</small></div></div></a>`).join('')}</div>` : '';
 
   const days = new Map();
   for (const x of items) { if (!days.has(x.day)) days.set(x.day, []); days.get(x.day).push(x) }
