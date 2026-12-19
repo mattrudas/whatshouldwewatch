@@ -12,7 +12,8 @@ import { BASE } from './_util.js';
 
 export const LEAGUES = [
   ['football/nfl', 'NFL', 'football'],
-  ['football/college-football', 'College Football', 'college-football'],
+  // Bowl season and the playoff are scheduled weeks out and searched early, so college football looks 3 weeks ahead.
+  ['football/college-football', 'College Football', 'college-football', { days: 21 }],
   ['basketball/nba', 'NBA', 'basketball'],
   ['basketball/wnba', 'WNBA', 'basketball'],
   // College basketball: groups=50 asks ESPN for every Division I game (the default is a short featured list), then
@@ -149,8 +150,8 @@ let memo = null;
 export async function getGames() {
   const now = Date.now();
   if (memo && now - memo.t < TTL) return memo.games;
-  const days = Array.from({ length: DAYS }, (_, i) => easternDay(new Date(now + i * 864e5)));
-  const lists = await Promise.all(LEAGUES.flatMap(([p, l, s, o]) => days.map(d => board(p, l, s, d, o))));
+  const span = n => Array.from({ length: n }, (_, i) => easternDay(new Date(now + i * 864e5)));
+  const lists = await Promise.all(LEAGUES.flatMap(([p, l, s, o]) => span((o && o.days) || DAYS).map(d => board(p, l, s, d, o))));
   const seen = new Set(), games = [];
   for (const g of lists.flat()) if (!seen.has(g.id)) { seen.add(g.id); games.push(g) }
   games.sort((a, b) => (b.live - a.live) || (new Date(a.at) - new Date(b.at)));
