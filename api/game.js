@@ -40,7 +40,11 @@ export default async function handler(req, res) {
   const nets = (g.tv && g.tv.length ? g.tv : [...new Set(g.on.map(o => o.via).filter(Boolean))]).filter(n => n !== 'MLS Season Pass');
   const svcs = [...new Set(g.on.map(o => SVC[o.k].n))];
   const channel = [...nets, ...svcs.filter(s => !nets.includes(s))];
-  const title = `Where to watch ${A.n} vs ${H.n} (${etDay}): TV channel & streaming | Whatshouldwewatch.tv`;
+  // Lead with the answer (the channel) so the result stands out next to Google's own sports box (Dec 2026, low CTR at position ~9).
+  const ch = channel.length > 2 ? `${channel[0]}, ${channel[1]} & more` : channel.join(' & ');
+  const title = ch
+    ? `${A.n} vs ${H.n} on ${ch} (${etDay}): where to watch | Whatshouldwewatch.tv`
+    : `Where to watch ${A.n} vs ${H.n} (${etDay}): TV channel & streaming | Whatshouldwewatch.tv`;
   const desc = `${A.full} vs ${H.full} ${g.live ? 'is live now' : `starts ${etTime} ET`} on ${list(channel)}. Here's what channel it's on, what time it starts, and how to stream the ${g.lg} game${g.venue ? ` from ${g.venue.split(', ')[0]}` : ''}.`;
   const canon = `${BASE}/game/${g.slug}`;
   const q = encodeURIComponent(`${A.n} ${H.n}`);
