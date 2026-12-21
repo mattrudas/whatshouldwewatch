@@ -893,7 +893,7 @@ const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(k
   document.getElementById('lvHead').innerHTML=`<div class="lv lv-h"><a class="lvback" href="./" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>${ttl}</h1><p>${xs.length?`${xs.length} titles · ${st.on.size===order.length?'every service':sel.map(k=>S[k].n).join(', ')}`:'Nothing matches these filters right now.'}</p></div>`;
   document.getElementById('out').innerHTML=`<section class="lv"><div class="lgrid">${xs.map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,isTop?'':LV])).join('')}</div></section>`;
   attachArt();return}
- document.title='What should I watch tonight? Top 10s on every streaming service';setDesc(HOME_DESC);document.getElementById('lvHead').innerHTML='';
+ document.title="What to Watch Tonight: Today's Top 10 on Netflix, Max, Prime & More";setDesc(HOME_DESC);document.getElementById('lvHead').innerHTML='';
  // Holiday sits right after the Top 10 while it's in season.
  const hol=st.genre?null:shown.find(([g])=>g==='Holiday');
  // Trending today: titles climbing today compared with the rest of the week (api/catalog.js), on the selected
