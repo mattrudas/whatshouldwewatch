@@ -352,5 +352,414 @@
    "ty": "tv",
    "sn": 7
   }
+ ],
+ "2026-12-21": [
+  {
+   "svc": "netflix",
+   "day": "2026-12-21",
+   "t": "Outdoor Boys"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-21",
+   "t": "SAS: Rogue Heroes",
+   "ty": "tv",
+   "y": 2022
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-21",
+   "t": "Untold: One Giant Upset",
+   "ty": "movie"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-22",
+   "t": "Amandaland",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-22",
+   "t": "Bujjigadu: Made in Chennai",
+   "ty": "movie",
+   "y": 2008
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-22",
+   "t": "Love with a Case",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-22",
+   "t": "March of the Jaguars",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-22",
+   "t": "One Last Shot",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-22",
+   "t": "Oz Pearlman: Magic of the Mind"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-23",
+   "t": "Pond Busters in the World \"Ike-No-Mizu\" Operation",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-23",
+   "t": "Revenge",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-23",
+   "t": "The Further Mis-Adventures of Cliff Booth",
+   "ty": "movie",
+   "y": 2026,
+   "feature": true
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-24",
+   "t": "Adhure Hum Adhure Tum"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-24",
+   "t": "Dad, I Want To Talk"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-24",
+   "t": "Emily in Paris",
+   "ty": "tv",
+   "sn": 6
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-24",
+   "t": "Emily in Paris: A Series Retrospective"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-24",
+   "t": "Gabriel Iglesias: Lone Star Fluffy"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-24",
+   "t": "GROTESQQQUE"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-24",
+   "t": "The Good Mother",
+   "ty": "movie",
+   "y": 2023
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-25",
+   "t": "Blue Exorcist",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-25",
+   "t": "Coulda Been Daddy"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-25",
+   "t": "Coulda Been Love"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-25",
+   "t": "Hard Truths",
+   "ty": "movie",
+   "y": 2024
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-25",
+   "t": "Mission: Cross 2",
+   "ty": "movie"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-25",
+   "t": "Tantara",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-25",
+   "t": "The Tetsuwan Dash",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-26",
+   "t": "K-Foodie vs J-Foodie"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-26",
+   "t": "The Trust",
+   "y": 2026
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-27",
+   "t": "Chelot",
+   "ty": "movie"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-27",
+   "t": "I Am Love",
+   "ty": "movie",
+   "y": 2009
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-21",
+   "t": "Alien: Romulus",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-22",
+   "t": "House Hunters",
+   "ty": "tv",
+   "sn": 265
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-22",
+   "t": "Onslaught",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-24",
+   "t": "Strip the Cosmos",
+   "ty": "tv",
+   "sn": 5
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-25",
+   "t": "Harry Potter and the Philosopher's Stone",
+   "ty": "tv",
+   "y": 2026,
+   "sn": 1,
+   "id": 224377,
+   "feature": true
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-26",
+   "t": "Cook Like an Italian with Gabe Bertaccini",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "prime",
+   "day": "2026-12-21",
+   "t": "Passenger",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "prime",
+   "day": "2026-12-21",
+   "t": "I Can Only Imagine 2",
+   "ty": "movie"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-21",
+   "t": "Beach Boys",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-21",
+   "t": "Emergency Room 24 Hours",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-21",
+   "t": "Galileo",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-21",
+   "t": "Hirugao: Love Affairs in the Afternoon",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-21",
+   "t": "Long Vacation",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-21",
+   "t": "The Confidence Man",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-21",
+   "t": "Yamato Nadeshiko",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-23",
+   "t": "Disney Twisted-Wonderland: The Animation",
+   "ty": "tv"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-23",
+   "t": "Disney Twisted-Wonderland: The Animation",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-26",
+   "t": "Animal Oddballs",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-26",
+   "t": "Animal Oddballs",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-21",
+   "t": "Good Witch",
+   "ty": "tv",
+   "y": 2015
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-23",
+   "t": "CSI: Miami",
+   "ty": "tv"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-24",
+   "t": "Alaska State Troopers",
+   "ty": "tv"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-24",
+   "t": "Big Easy Motors",
+   "ty": "tv"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-24",
+   "t": "The Clash of Nations: Joe Louis vs. Max Schmeling"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-24",
+   "t": "Voodoo Secrets"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-25",
+   "t": "Space Cadet",
+   "ty": "movie",
+   "y": 2025
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-26",
+   "t": "Forbidden Fruits",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-27",
+   "t": "The Rivals of Amziah King",
+   "ty": "movie"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-27",
+   "t": "The Woman in the Yard",
+   "ty": "movie",
+   "y": 2025
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-22",
+   "t": "The Catcher Was a Spy",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-24",
+   "t": "Heart of the Beast",
+   "ty": "movie",
+   "y": 2026,
+   "feature": true
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-21",
+   "t": "Kung Fu Panda 4",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-22",
+   "t": "Sing 2",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-24",
+   "t": "Downton Abbey: A New Era",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-25",
+   "t": "Spa Weekend",
+   "ty": "movie",
+   "y": 2026
+  }
  ]
 }
