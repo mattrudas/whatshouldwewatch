@@ -154,6 +154,9 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .mv-gross.aw-p svg{width:15px;height:15px;flex:none}
 .mv-top .aw-svc{font-size:15px;padding:5px 14px 5px 5px}
 .mv-top .aw-svc img,.mv-top .aw-svc i{width:26px;height:26px}
+.mv-top .aw-svc{flex:none;white-space:nowrap}.mv-top .aw-svc svg{width:22px;height:22px;margin-left:4px}
+/* Phones: the service shows as its logo alone, so the award tag keeps its room. */
+@media(max-width:600px){.mv-top .aw-svc .nm{display:none}.mv-top .aw-svc{padding:5px}}
 .awards{margin-top:clamp(48px,6vw,80px);padding:clamp(40px,5vw,64px) 0 clamp(44px,5.5vw,68px);background:radial-gradient(90% 140% at 12% 0,rgba(242,183,5,.16),rgba(242,183,5,0) 55%),linear-gradient(180deg,#17140c,#0e0d0a);color:#fff}
 .awards .ah{max-width:calc(var(--max) + 2*var(--gut));margin:0 auto 16px;padding:0 var(--gut);display:flex;align-items:center;gap:12px}
 .awards .ah svg{width:28px;height:28px;color:#F2B705;flex:none}
@@ -882,7 +885,7 @@ const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(k
  const awH=st.genre||st.kind==='tv'||!aws.length?'':`<section class="cine awards2" aria-labelledby="awh"><div class="cine-h"><div><h2 id="awh">Awards season</h2><p>This year's prize winners and frontrunners, and where you can watch them.</p></div></div><div class="strip">${aws.map(a=>{const B=S[a.k],m=mv(a.t,a.k==='rent'?'theaters':a.k);
   const badge=a.k==='theaters'?TK:a.k==='rent'?'':LOGO[a.k]?`<img src="${IMG}w92${LOGO[a.k]}" alt="">`:'<i></i>';
   const cta=a.k==='theaters'?`<a class="tix" href="https://www.fandango.com/search?q=${encodeURIComponent(a.t)}&mode=all" target="_blank" rel="noopener">${TK}Get tickets</a>`:`<a class="tix" href="${page(a.t,'movie',a.k,0,'')}"${tgt}>${a.k==='rent'?'Rent or buy':'Watch on '+esc(B.n)}</a>`;
-  return `<div class="mv ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="backdrop" data-t="${esc(a.t)}" data-ty="movie"><div class="mv-top"><span class="mv-gross aw-p">${TROPHY}${esc(a.aw)}</span></div><div class="mv-bot"><div><a class="t" href="${page(a.t,'movie',a.k,0,'')}"${tgt}>${esc(a.t)}</a><small>${esc(gOf(a.t).join(' · '))}</small></div>${cta}</div></div>`}).join('')}</div></section>`;
+  return `<div class="mv ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="backdrop" data-t="${esc(a.t)}" data-ty="movie"><div class="mv-top"><span class="mv-gross aw-p">${TROPHY}${esc(a.aw)}</span>${a.k==='rent'?'':`<span class="aw-svc">${badge}<span class="nm">${esc(B.n)}</span></span>`}</div><div class="mv-bot"><div><a class="t" href="${page(a.t,'movie',a.k,0,'')}"${tgt}>${esc(a.t)}</a><small>${esc(gOf(a.t).join(' · '))}</small></div>${cta}</div></div>`}).join('')}</div></section>`;
  let LV=new URLSearchParams(location.search).get('list');
  // A genre picked on the Top 50 page (or remembered from last time) turns it into that genre's list.
  if(LV==='top'&&st.genre){LV=st.genre;history.replaceState(history.state,'','?list='+encodeURIComponent(LV))}
