@@ -725,11 +725,10 @@ const motSvg=(g,ink,op)=>`<svg xmlns='http://www.w3.org/2000/svg' width='48' hei
 const mv=(t,k,sm)=>{const g=gOf(t)[0]||'Drama',h=[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return{c:`mot m${GN.indexOf(g)}${S[k].t!=='#fff'?'d':''}`,s:`--ms:${sm?24+h%10:40+h%28}px;--mp:${h%48}px ${(h>>5)%48}px`}};
 
 const BO={'The Hunger Games: Sunrise on the Reaping':'$21.8M','Focker In-Law':'$9.1M','Violent Night 2':'$7.5M','Hexed':'$7.2M','Spider-Man: Brand New Day':'$5M','Ebenezer':'$4.2M','I Play Rocky':'$3.2M','Behemoth!':'$2.7M','The Cat in the Hat':'$1.6M','Hershey':'$1.2M'};
+// Streaming titles only: anything still in theaters or rent/buy-only stays off this row.
 const AW=[
- {t:'The Odyssey',k:'rent',aw:'9 Golden Globe nominations'},
  {t:'The Invite',k:'max',aw:'7 Golden Globe nominations'},
  {t:'La Bola Negra',k:'netflix',aw:'7 Golden Globe nominations'},
- {t:'Wild Horse Nine',k:'theaters',aw:'5 Golden Globe nominations'},
  {t:'Possible Love',k:'netflix',aw:'4 Golden Globe nominations'},
  {t:'Project Hail Mary',k:'prime',aw:'4 Golden Globe nominations'}
 ];
