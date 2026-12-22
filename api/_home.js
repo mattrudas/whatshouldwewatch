@@ -98,7 +98,7 @@ function build(j, LOGO) {
     const B = S[a.k], m = mv(a.t, a.k === 'rent' ? 'theaters' : a.k);
     const cta = a.k === 'theaters' ? `<a class="tix" href="https://www.fandango.com/search?q=${encodeURIComponent(a.t)}&mode=all" target="_blank" rel="noopener">${TK}Get tickets</a>` : `<a class="tix" href="${page(a.t, 'movie', a.k, 0, '')}">${a.k === 'rent' ? 'Rent or buy' : 'Watch on ' + esc(B.n)}</a>`;
     const im = art(a.t, 'movie', true);
-    return `<div class="mv ${m.c.split(' ').filter(c => c !== 'mot').join(' ')}${im ? ' has-art' : ''}" data-art="backdrop"${im ? ' data-seen="1"' : ''} data-t="${esc(a.t)}" data-ty="movie">${im}<div class="mv-top"><span class="mv-gross aw-p">${TROPHY}${esc(a.aw)}</span></div><div class="mv-bot"><div><a class="t" href="${page(a.t, 'movie', a.k, 0, '')}">${esc(a.t)}</a><small>${esc(gOf(a.t).join(' · '))}</small></div>${cta}</div></div>`;
+    return `<div class="mv ${m.c.split(' ').filter(c => c !== 'mot').join(' ')}${im ? ' has-art' : ''}" data-art="backdrop"${im ? ' data-seen="1"' : ''} data-t="${esc(a.t)}" data-ty="movie">${im}<div class="mv-top"><span class="mv-gross aw-p">${TROPHY}${esc(a.aw)}</span>${a.k === 'rent' ? '' : `<span class="aw-svc">${a.k === 'theaters' ? TK : LOGO[a.k] ? `<img src="${IMG}w92${LOGO[a.k]}" alt="">` : '<i></i>'}<span class="nm">${esc(B.n)}</span></span>`}</div><div class="mv-bot"><div><a class="t" href="${page(a.t, 'movie', a.k, 0, '')}">${esc(a.t)}</a><small>${esc(gOf(a.t).join(' · '))}</small></div>${cta}</div></div>`;
   }).join('')}</div></section>`;
 
   // Trending today (same as riseH in index.html): first visit is Movies on every service.
