@@ -56,6 +56,8 @@ a{color:inherit}
 .meta span+span::before{content:'';display:inline-block;width:2px;height:2px;border-radius:1px;background:currentColor;vertical-align:middle;margin-right:14px;opacity:.7}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .mrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+/* Wide screens: the buttons sit in their own column, bottom-aligned with the left text (meta line, or the tagline when there is one). */
+@media(min-width:1000px){.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px}.hd>*{grid-column:1}.hd .mrow{display:contents}.hd .meta{grid-column:1;grid-row:3}.hd .tag{grid-column:1;grid-row:4}.hd .acts{grid-column:2;grid-row:3/span 2;align-self:end}}
 .tag{font-size:17px;color:rgba(255,255,255,.92);margin:18px 0 0;max-width:640px}
 
 main{padding:clamp(28px,4vw,48px) var(--gut) clamp(40px,5vw,64px)}
@@ -145,7 +147,7 @@ footer p{margin:0}
   <div class="top">
     <div class="wrap"><a class="backbtn" id="back" href="/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a>
       <div class="poster" id="poster"></div>
-      <div>
+      <div class="hd">
         <div class="pillrow"><span class="pill" id="pill"></span><span class="rank" id="rank"></span></div>
         <h1 id="t"></h1>
         <div class="mrow"><div class="meta" id="meta"></div><div class="acts"><div class="lib" id="trl" hidden></div><div class="lib" id="lib" hidden></div></div></div>
