@@ -930,9 +930,13 @@ const COMBOS={
  'Sci-Fi & Fantasy':[['Sci-fi action','Action'],['Sci-fi thrillers','Thriller'],['Family fantasy','Family & Animation']],
  'Thriller':[['Crime thrillers','Crime'],['Action thrillers','Action'],['Sci-fi thrillers','Sci-Fi & Fantasy']]
 };
+// Each title shows once per genre page: rows fill top to bottom and skip anything already shown above
+// (the top 10 first), so every row surfaces something new. A row with fewer than MIN new titles is left out.
 function genreRows(g,xs,sel){const MIN=window.__GMIN||6,yr=String(new Date().getFullYear()),out=[];
- const add=(title,list,kFor)=>{if(list.length<MIN||list.length>=xs.length)return;
-  out.push(`<section class="row" aria-label="${esc(title)}"><div class="rh"><h2>${esc(title)}</h2></div><div class="strip">${list.slice(0,10).map((o,i)=>tile([o.t,kFor||o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`)};
+ const key=o=>o.t+'|'+o.kd,seen=new Set(xs.slice(0,10).map(key));
+ const add=(title,list,kFor)=>{const fresh=list.filter(o=>!seen.has(key(o)));if(fresh.length<MIN)return;
+  const row=fresh.slice(0,10);row.forEach(o=>seen.add(key(o)));
+  out.push(`<section class="row" aria-label="${esc(title)}"><div class="rh"><h2>${esc(title)}</h2></div><div class="strip">${row.map((o,i)=>tile([o.t,kFor||o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`)};
  add('New this year',xs.filter(o=>YEAR[o.t]===yr));
  // Service rows: up to 3, Netflix, HBO Max and Prime Video first, then whichever other services the visitor picked.
  const PRI=['netflix','max','prime'];let svcN=0;
