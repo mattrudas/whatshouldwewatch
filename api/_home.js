@@ -13,6 +13,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { BASE, TMDB_IMG } from './_util.js';
 
+// Phosphor icons (regular) for the Trending today tags: Up → caret-double-up, Rising fast → trend-up, New… → sparkle.
+const WHYI=w=>{const d=/^Up /.test(w)?'M213.66,194.34a8,8,0,0,1-11.32,11.32L128,131.31,53.66,205.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0Zm-160-68.68L128,51.31l74.34,74.35a8,8,0,0,0,11.32-11.32l-80-80a8,8,0,0,0-11.32,0l-80,80a8,8,0,0,0,11.32,11.32Z':w==='Rising fast'?'M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z':/^New/.test(w)?'M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z':'';return d?`<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`:''};
+
 let SHELL = '';
 try { SHELL = readFileSync(new URL('../index.html', import.meta.url), 'utf8') } catch (e) { SHELL = '' }
 const IMG = TMDB_IMG;
@@ -73,7 +76,7 @@ function build(j, LOGO) {
   const art = (t, ty, wide) => { const x = ART[ty + '|' + t]; const p = x && (wide ? (x.backdrop || x.poster) : (x.poster || x.backdrop)); return p ? `<img class="art on" alt="" decoding="async" loading="lazy" src="${IMG}${wide ? 'w780' : 'w342'}${p}">` : '' };
   const tile = ({ t, k, kd, why }, i, g, nr) => {
     const m = mv(t, k), a = art(t, kd, false);
-    return `<a data-art="poster"${a ? ' data-seen="1"' : ''} data-t="${esc(t)}" data-ty="${kd}" class="tile ${m.c}${S[k].t !== '#fff' ? ' light' : ''}${a ? ' has-art' : ''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};" href="${page(t, kd, k, nr ? 0 : i + 1, g)}">${a}${nr ? (why ? `<div class="why">${esc(why)}</div>` : '') : `<div class="n">${i + 1}</div>`}<div><div class="ti">${esc(t)}</div><div class="sv">${svIco(k)}${S[k].n}</div></div></a>`;
+    return `<a data-art="poster"${a ? ' data-seen="1"' : ''} data-t="${esc(t)}" data-ty="${kd}" class="tile ${m.c}${S[k].t !== '#fff' ? ' light' : ''}${a ? ' has-art' : ''}" style="${m.s};--c:${S[k].c};--t:${S[k].t};" href="${page(t, kd, k, nr ? 0 : i + 1, g)}">${a}${nr ? (why ? `<div class="why">${WHYI(why)}${esc(why)}</div>` : '') : `<div class="n">${i + 1}</div>`}<div><div class="ti">${esc(t)}</div><div class="sv">${svIco(k)}${S[k].n}</div></div></a>`;
   };
   const seeAll = (key, n) => n > 10 ? `<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">${key === 'top' ? 'See top 50' : 'See more'}${ARW}</a>` : '';
   const row = (aria, h, key, xs, g) => `<section class="row" aria-label="${esc(aria)}"><div class="rh"><h2>${esc(h)}</h2>${seeAll(key, xs.length)}</div><div class="strip">${xs.slice(0, 10).map((o, i) => tile(o, i, g)).join('')}</div></section>`;
