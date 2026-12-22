@@ -64,15 +64,15 @@
   const gst = document.createElement('style');
   gst.textContent = `.gbusy{cursor:default!important;pointer-events:none}.gbusy>svg{display:none}
 .gbusy::before{content:'';width:18px;height:18px;flex:none;box-sizing:border-box;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 18%,transparent);border-top-color:currentColor;animation:gspin .9s linear infinite}
-.gbusy .gl{position:relative;top:-1px;line-height:1;animation:gfade .3s ease both} /* optical centre with the spinner: lowercase and descenders make the text read low */
+.gbusy .gbl{position:relative;top:-1px;line-height:1;animation:gfade .3s ease both} /* optical centre with the spinner: lowercase and descenders make the text read low */
 @keyframes gspin{to{transform:rotate(360deg)}}@keyframes gfade{from{opacity:0}}@keyframes gpulse{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){.gbusy::before{animation:gpulse 1.6s ease-in-out infinite}.gbusy .gl{animation:none}}`;
+@media(prefers-reduced-motion:reduce){.gbusy::before{animation:gpulse 1.6s ease-in-out infinite}.gbusy .gbl{animation:none}}`;
   document.head.appendChild(gst);
   const gBusy = (b, on) => {
     if (!b) return;
-    const t = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()) || b.querySelector('.gl');
-    if (!b._gl && t) { b._gl = t.textContent; const sp = document.createElement('span'); sp.className = 'gl'; sp.textContent = b._gl; t.replaceWith(sp) }
-    const sp = b.querySelector('.gl');
+    const t = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()) || b.querySelector('.gbl');
+    if (!b._gl && t) { b._gl = t.textContent; const sp = document.createElement('span'); sp.className = 'gbl'; sp.textContent = b._gl; t.replaceWith(sp) }
+    const sp = b.querySelector('.gbl');
     b.classList.toggle('gbusy', on); b.disabled = on; on ? b.setAttribute('aria-busy', 'true') : b.removeAttribute('aria-busy');
     if (sp) { sp.textContent = on ? 'Opening Google…' : b._gl; if (on) { sp.style.animation = 'none'; sp.offsetWidth; sp.style.animation = '' } }
   };
