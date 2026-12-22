@@ -307,8 +307,8 @@ dialog.md[open]{animation:mdIn .44s cubic-bezier(.16,1,.3,1)}
 dialog.md[open]::backdrop{animation:mdFade .44s ease}
 dialog.md.out{animation:mdOut .28s cubic-bezier(.4,0,.2,1) forwards}
 dialog.md.out::backdrop{animation:mdFadeOut .28s ease forwards}
-@keyframes mdIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
-@keyframes mdOut{to{opacity:0;transform:translateY(8px) scale(.985)}}
+@keyframes mdIn{from{opacity:0;transform:scale(.985)}}
+@keyframes mdOut{to{opacity:0;transform:scale(.985)}}
 @keyframes mdFade{from{opacity:0}}
 @keyframes mdFadeOut{to{opacity:0}}
 .sgn{transition:opacity .22s ease,transform .3s cubic-bezier(.16,1,.3,1)}
@@ -318,7 +318,7 @@ dialog.md.out::backdrop{animation:mdFadeOut .28s ease forwards}
 .md-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--hov);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .md-x svg{width:18px;height:18px}
 dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
-#searchDlg{margin:clamp(16px,12vh,120px) auto auto;max-height:calc(100vh - clamp(16px,12vh,120px) - 24px)}
+#searchDlg{margin:auto;max-height:calc(100vh - 48px)}
 #searchDlg .sres{overscroll-behavior:contain}
 .sgn{padding:36px 32px 32px;text-align:center}
 .sgn h2{font:500 24px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 6px}
@@ -1339,6 +1339,7 @@ if(SUB)fetch('/api/catalog').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.servic
 fetch('/api/tmdb?providers=4').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){LOGO=j;render();document.querySelectorAll('.slide .watch[data-k]').forEach(a=>{const l=LOGO[a.dataset.k];if(l&&!a.querySelector('img')){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='wlogo';a.prepend(im)}});document.querySelectorAll('.slide .pill[data-k]').forEach(p=>{const l=LOGO[p.dataset.k],i=p.querySelector('i');if(l&&i){const im=new Image();im.alt='';im.src=IMG+'w92'+l;im.className='plogo';i.replaceWith(im)}})}}).catch(()=>{});
 }
 </script>
+<script src="/modal-fx.js"></script>
 <script src="/timer.js"></script>
 <script src="/carousel.js"></script>
 <script src="/coach.js"></script>

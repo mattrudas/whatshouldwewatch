@@ -73,7 +73,9 @@ h2{font-size:20px;margin-bottom:12px}
 .trm-x:hover{background:rgba(255,255,255,.08)}.trm-x:active{opacity:.6}
 .trm iframe{flex:1;width:100%;border:0;background:#000}
 @media(max-width:600px){.trm-scrim{padding:12px}}
-@keyframes trm-fade{from{opacity:0}}@keyframes trm-rise{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes trm-fade{from{opacity:0}}@keyframes trm-rise{from{opacity:0;transform:scale(.985)}}
+.trm-scrim.out{animation:trm-out .24s ease forwards}.trm-scrim.out .trm{animation:trm-sink .24s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes trm-out{to{opacity:0}}@keyframes trm-sink{to{opacity:0;transform:scale(.985)}}
 @media (prefers-reduced-motion:reduce){.trm-scrim,.trm{animation:none}}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:20px 0 0;font-size:15px}
 .facts dt{color:var(--dim)}
@@ -267,6 +269,7 @@ fetch('/api/tmdb?'+qs).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
 });
 }
 </script>
+<script src="/modal-fx.js"></script>
 <script src="/timer.js"></script>
 <script src="/carousel.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};(function(){var S=[['netflix.','Netflix'],['hbomax.','HBO Max'],['amazon.','Prime Video'],['disneyplus.','Disney+'],['hulu.','Hulu'],['tv.apple.','Apple TV'],['paramountplus.','Paramount+'],['peacocktv.','Peacock'],['mgmplus.','MGM+'],['tv.youtube.','YouTube TV'],['fubo.','Fubo'],['sling.','Sling'],['fandango.','Fandango'],['justwatch.','JustWatch']];function pg(){var p=location.pathname;if(p==='/'||p==='/index.html')return new URLSearchParams(location.search).get('type')==='sports'?'home-sports':'home';return p.split('/')[1]||'home'}function on(e){if(e.type==='auxclick'&&e.button!==1)return;var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h;try{h=new URL(a.href,location.href).hostname}catch(_){return}if(h===location.hostname)return;for(var i=0;i<S.length;i++)if(h.indexOf(S[i][0])>-1){window.va('event',{name:'Watch click',data:{service:S[i][1],page:pg()}});return}}document.addEventListener('click',on,true);document.addEventListener('auxclick',on,true)})();</script>
@@ -279,7 +282,7 @@ fetch('/api/tmdb?'+qs).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
 // Trailer button (next to Watchlist): plays in a near full-screen modal over a dark scrim (same pattern as the portfolio's prototype modal).
 // The YouTube player (privacy-enhanced domain) only loads when it opens, and is removed when it closes.
 (function(){var last,prev;
- function close(){var m=document.getElementById('trm');if(!m)return;m.remove();document.body.style.overflow=prev||'';removeEventListener('keydown',onKey);if(last)last.focus()}
+ function close(){var m=document.getElementById('trm');if(!m||m.classList.contains('out'))return;var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(calm)m.remove();else{m.classList.add('out');setTimeout(function(){m.remove()},240)}document.body.style.overflow=prev||'';removeEventListener('keydown',onKey);if(last)last.focus()}
  function onKey(e){if(e.key==='Escape')close()}
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-yt]');if(!b)return;
   last=b;prev=document.body.style.overflow;document.body.style.overflow='hidden';
