@@ -81,11 +81,13 @@ filters, sign-in and the watchlist on top.
 | --- | --- |
 | `TMDB_TOKEN` | TMDB API Read Access Token (the long `eyJ…` one) |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Sign-in. Without them, sign-in stays switched off. |
+| `GSC_SERVICE_ACCOUNT` | Optional. A Google service account's JSON key, for the daily sitemap resubmit to Search Console. See `api/_gsc.js`. |
+| `GSC_SITE` | Optional. The Search Console property, if it isn't `https://www.whatshouldwewatch.tv/` (e.g. `sc-domain:whatshouldwewatch.tv`). |
 
 ## Scheduled jobs (vercel.json)
 
 - `/api/catalog` daily at 12:07 UTC: refreshes the service charts.
-- `/api/indexnow` daily at 13:37 UTC: warms the New this week data and tells Bing about changed pages.
+- `/api/indexnow` daily at 13:37 UTC: warms the New this week data and tells Bing about changed pages, and resubmits the sitemap to Google Search Console (when `GSC_SERVICE_ACCOUNT` is set).
 
 ## Working on it
 
