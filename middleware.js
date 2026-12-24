@@ -1,6 +1,6 @@
 // "/" is served by api/_home.js (through api/title.js), which fills in today's chart rows on the server.
 // Needed because Vercel serves the static index.html before vercel.json rewrites are checked.
-// List views (/?list=…) are left alone: the page builds those itself.
+// The Top 50 and genre views (/?list=…) are left alone: the page builds those itself.
 export const config = { matcher: '/' };
 
 export default function middleware(req) {
