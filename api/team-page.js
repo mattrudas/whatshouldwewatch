@@ -199,8 +199,10 @@ export default async function handler(req, res) {
     if (d === tmrw) return `tomorrow (${short})`;
     return `${new Date(next.at).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short' })}, ${short}`;
   })() : '';
+  // Name the next game's channel in the title too (TV network first, then the services), like the game pages do.
+  const nextCh = next && next.on.length ? (c => c.length > 2 ? `${c[0]}, ${c[1]} & more` : c.join(' & '))([...new Set([...next.tv, ...shown(next).map(o => SVC[o.k].n)])]) : '';
   const title = nextWhen
-    ? `${t.n} game ${nextWhen}: TV channel & streaming · ${yr} schedule | Whatshouldwewatch.tv`
+    ? `${t.n} game ${nextWhen}${nextCh ? ` on ${nextCh}` : ''}: TV channel & streaming · ${yr} schedule | Whatshouldwewatch.tv`
     : `${t.n} streaming schedule ${yr}: TV channel for every ${t.full} game | Whatshouldwewatch.tv`;
   const desc = left.length
     ? `The ${t.n} streaming and TV schedule: all ${left.length} remaining ${t.full} games, with the channel for each and where to stream it${svcRank.length ? ` (${list(svcRank.slice(0, 4).map(([k]) => SVC[k].n))})` : ''}. Next up: ${next.home ? 'vs' : 'at'} ${next.opp.n}, ${et(next.at, { month: 'short', day: 'numeric' })}.`
