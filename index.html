@@ -743,7 +743,10 @@ try{localStorage.removeItem('stv3')}catch(e){}
 // Lets auth.js read and set the service chips for signed-in users.
 window.WSHome={keep:KEEP,all:order.length,get:()=>[...st.on].filter(k=>order.includes(k)),set:l=>{const v=l.filter(k=>order.includes(k));if(v.length){st.on=new Set(v);render()}},onChange:null};
 // The genre always comes from the address (/?list=Comedy), so "See more" on a genre row and the Genre dropdown open the same page.
-const urlGenre=()=>{const l=new URLSearchParams(location.search).get('list');return GN.includes(l)?l:''};
+// The Top 50 list carries its genre separately: /?list=top&genre=Comedy.
+const urlTop=()=>new URLSearchParams(location.search).get('list')==='top';
+const urlGenre=()=>{const l=new URLSearchParams(location.search).get(urlTop()?'genre':'list');return GN.includes(l)?l:''};
+const listUrl=(g,top)=>top?'?list=top'+(g?'&genre='+encodeURIComponent(g):''):g?'?list='+encodeURIComponent(g):'./';
 const loadSt=(force)=>{st.genre=urlGenre();try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;{const SPN=['NFL','College Football','Basketball','Hockey','Baseball','Soccer'];st.sports=new Set((Array.isArray(s.sports)?s.sports:[s.sport]).filter(x=>SPN.includes(x)))}if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k)||SPORT_ONLY.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
 // Coming back to a page the browser kept in memory (or filters changed in another tab): pick up the latest filters.
 const resync=()=>{loadSt(true);const g=document.getElementById('genre'),k=document.getElementById('kind');if(g)g.value=st.genre;if(k)k.value=st.kind;render()};
@@ -876,8 +879,10 @@ function render(){
  document.getElementById('kind').value=st.kind;document.getElementById('kind').closest('.gsel').classList.toggle('on',st.kind!=='all');document.getElementById('genre').closest('.gsel').classList.toggle('on',!!st.genre);
  const stack=st.on.size===order.length?'':`<span class="hlogos" aria-hidden="true">${sel.map(k=>k==='theaters'?`<span class="hl tk">${TK}</span>`:LOGO[k]?`<img class="hl" src="${IMG}w92${LOGO[k]}" alt="">`:`<span class="hl" style="background:${S[k].c};color:${S[k].t}">${esc(S[k].n[0])}</span>`).join('')}</span>`;
  const topLbl=st.on.size===order.length?esc(topT):sel.length===1?`${esc(topT)}${stack}`:`Top 10 across${stack}`;
- // The cross-service Top 10 opens the Top 50 list, so its link says so; genre rows can be shorter, so they keep "See more".
-const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(key)}" data-list="${esc(key)}">${key==='top'?'See top 50':'See more'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:'';
+ // Top 10 rows open their Top 50 list (or "See all 32" when a genre has fewer); genre rows on the home page open the genre.
+const seeAll=(key,n)=>n>10?`<a class="seeall" href="${key==='top'?listUrl(st.genre,1):listUrl(key)}" data-list>${key!=='top'?'See more':n>=50||!st.genre?'See top 50':`See all ${n}`}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:'';
+ // "Thriller movies", "Thriller shows", "Korean cinema"
+ const gName=st.genre==='Korean'?gLabel(st.genre):st.genre+(st.kind==='movie'?' movies':st.kind==='tv'?' shows':'');
  const rowH=(g,lbl,xs)=>`<section class="row" aria-label="${esc(lbl)}"><div class="rh"><h2>${g===''&&lbl===topT?topLbl:esc(lbl)}</h2>${seeAll(g===''&&lbl===topT?'top':g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`;
  const gs=document.getElementById('genre');
  gs.innerHTML=`<option value="">All</option>`+GN.map(x=>`<option value="${esc(x)}"${x===st.genre?' selected':''}>${esc(gLabel(x))}</option>`).join('');
@@ -889,15 +894,15 @@ const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(k
   const badge=a.k==='theaters'?TK:a.k==='rent'?'':LOGO[a.k]?`<img src="${IMG}w92${LOGO[a.k]}" alt="">`:'<i></i>';
   const cta=a.k==='theaters'?`<a class="tix" href="https://www.fandango.com/search?q=${encodeURIComponent(a.t)}&mode=all" target="_blank" rel="noopener">${TK}Get tickets</a>`:`<a class="tix" href="${page(a.t,'movie',a.k,0,'')}"${tgt}>${a.k==='rent'?'Rent or buy':'Watch on '+esc(B.n)}</a>`;
   return `<div class="mv ${m.c.split(' ').filter(c=>c!=='mot').join(' ')}" data-art="backdrop" data-t="${esc(a.t)}" data-ty="movie"><div class="mv-top"><span class="mv-gross aw-p">${TROPHY}${esc(a.aw)}</span>${a.k==='rent'?'':`<span class="aw-svc">${badge}<span class="nm">${esc(B.n)}</span></span>`}</div><div class="mv-bot"><div><a class="t" href="${page(a.t,'movie',a.k,0,'')}"${tgt}>${esc(a.t)}</a><small>${esc(gOf(a.t).join(' · '))}</small></div>${cta}</div></div>`}).join('')}</div></section>`;
- // Only the Top 50 is a list page (?list=top); a genre address shows this same home page filtered to that genre.
- const isTop=new URLSearchParams(location.search).get('list')==='top';
+ // Only the Top 50 is a list page (?list=top; with a genre: ?list=top&genre=Comedy); a genre address shows this same home page filtered to that genre.
+ const isTop=urlTop();
  document.body.classList.toggle('listmode',isTop);
- if(isTop){const xs=top.slice(0,50);
-  const ttl=st.on.size===order.length?topT.replace('Top 10','Top 50'):`Top 50 across${stack}`;
-  document.title=topT.replace('Top 10','Top 50')+' — Whatshouldwewatch.tv';
-  setDesc('The 50 most popular movies and shows across every streaming service right now, and where to watch each one.');
-  document.getElementById('lvHead').innerHTML=`<div class="lv lv-h"><a class="lvback" href="./" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>${ttl}</h1><p>${xs.length?`${xs.length} titles · ${st.on.size===order.length?'every service':sel.map(k=>S[k].n).join(', ')}`:'Nothing matches these filters right now.'}</p></div>`;
-  document.getElementById('out').innerHTML=`<section class="lv"><div class="lgrid">${xs.map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,''])).join('')}</div></section>`;
+ if(isTop){const gx=st.genre?(rows.find(([x])=>x===st.genre)||[0,[]])[1]:top,xs=gx.slice(0,50),gT=st.genre&&`Top ${xs.length||50} ${gName}`;
+  const ttl=st.genre?esc(gT)+stack:st.on.size===order.length?topT.replace('Top 10','Top 50'):`Top 50 across${stack}`;
+  document.title=(gT||topT.replace('Top 10','Top 50'))+' — Whatshouldwewatch.tv';
+  setDesc(st.genre?`The most popular ${st.genre==='Korean'?gName:gName.toLowerCase()} streaming right now, ranked, and which service each one is on.`:'The 50 most popular movies and shows across every streaming service right now, and where to watch each one.');
+  document.getElementById('lvHead').innerHTML=`<div class="lv lv-h"><a class="lvback" href="${listUrl(st.genre)}" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>${ttl}</h1><p>${xs.length?`${xs.length} titles · ${st.on.size===order.length?'every service':sel.map(k=>S[k].n).join(', ')}`:'Nothing matches these filters right now.'}</p></div>`;
+  document.getElementById('out').innerHTML=`<section class="lv"><div class="lgrid">${xs.map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,st.genre])).join('')}</div></section>`;
   attachArt();return}
  if(st.genre){const what=st.genre==='Korean'?gLabel(st.genre):st.genre+(st.kind==='movie'?' movies':st.kind==='tv'?' shows':' movies and shows');
   document.title=`${what} to stream right now — Whatshouldwewatch.tv`;setDesc(`The most popular ${st.genre==='Korean'?what:what.toLowerCase()} streaming right now, and which service each one is on.`)}
@@ -919,7 +924,7 @@ const seeAll=(key,n)=>n>10?`<a class="seeall" href="?list=${encodeURIComponent(k
  delete OUT.dataset.ssr;
  // Posters already on screen stay put through a re-render instead of fading in again.
  const had=new Map([...OUT.querySelectorAll('[data-art]>img.art.on')].map(i=>[i.parentElement.dataset.art+'|'+i.parentElement.dataset.ty+'|'+i.parentElement.dataset.t,i.src]));
- OUT.innerHTML=(st.genre?'':rowH('',topT,top))+riseH+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(gLabel(g))}"><div class="rh"><h2>${esc(gLabel(g))}</h2>${st.genre?'':seeAll(g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
+ OUT.innerHTML=(st.genre?'':rowH('',topT,top))+riseH+holH+cineH+(shown.length||!st.genre&&top.length?'':`<p style="color:var(--dim);padding:24px var(--gut);max-width:calc(var(--max) + 2*var(--gut));margin:0 auto">Nothing on the selected services matches these filters this week.</p>`)+rowsOut.map(([g,xs],ri)=>(ri===2?awH:'')+`<section class="row" aria-label="Top 10 ${esc(gLabel(g))}"><div class="rh"><h2>${esc(st.genre&&xs.length>=10?'Top 10 '+gName:gLabel(g))}</h2>${seeAll(st.genre?'top':g,xs.length)}</div><div class="strip">${xs.slice(0,10).map((o,i)=>tile([o.t,o.k,o.kd==='movie'?'Movie':'Series',i,g])).join('')}</div></section>`).join('')+(rowsOut.length<3?awH:'')+(st.genre&&shown.length?genreRows(st.genre,shown[0][1],sel):'');
  if(had.size)OUT.querySelectorAll('[data-art]').forEach(el=>{const src=had.get(el.dataset.art+'|'+el.dataset.ty+'|'+el.dataset.t);if(!src)return;const img=new Image();img.className='art on';img.alt='';img.decoding='async';img.src=src;el.prepend(img);el.classList.add('has-art');el.dataset.seen='1';SHOWN.add(src)});
  attachArt();
 }
@@ -1303,16 +1308,19 @@ document.getElementById('sport').addEventListener('change',e=>{st.sports=new Set
 const pw=document.getElementById('pwrap'),pc=document.getElementById('chips');
 const fades=()=>{pw.classList.toggle('l',pc.scrollLeft>2);pw.classList.toggle('e',pc.scrollLeft+pc.clientWidth>=pc.scrollWidth-2)};
 window.__fades=fades;pc.addEventListener('scroll',fades,{passive:true});addEventListener('resize',fades);new ResizeObserver(fades).observe(pc);
-document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;const u=st.genre?'?list='+encodeURIComponent(st.genre):'./';
- if(new URLSearchParams(location.search).has('list'))history.replaceState(history.state,'',u);else{history.replaceState({...(history.state||{}),y:scrollY},'');history.pushState({fromHome:true},'',u)}
+document.getElementById('genre').addEventListener('change',e=>{st.genre=e.target.value;const u=listUrl(st.genre,urlTop());
+ if(new URLSearchParams(location.search).has('list'))history.replaceState(history.state,'',u);else{history.replaceState({...(history.state||{}),y:scrollY},'');history.pushState({},'',u)}
  refine()});
 // "See more" and "See top 50": same page, different view; Back returns to the spot they left.
 // A genre opens at the filter bar, where picking it in the Genre dropdown also lands.
 const vt=fn=>document.startViewTransition&&!calm.matches?document.startViewTransition(fn):fn();
 const listNav=e=>{const a=e.target.closest('[data-list],[data-home]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
- if(a.dataset.home!==undefined){if(history.state&&history.state.fromHome)history.back();else{history.pushState({},'','./');st.genre='';vt(()=>{render();scrollTo(0,0)})}return}
- history.replaceState({...(history.state||{}),y:scrollY},'');history.pushState({fromHome:true},'','?list='+encodeURIComponent(a.dataset.list));
- st.genre=urlGenre();vt(()=>{render();scrollTo({top:st.genre?barTop():0})});};
+ // Back goes to where the list was opened, unless the genre was changed on it: then to that genre's page (or home).
+ const back=a.dataset.home!==undefined,hs=history.state||{};
+ if(back&&hs.fromSite&&hs.g===st.genre){history.back();return}
+ if(back&&hs.fromSite)history.replaceState({},'',a.getAttribute('href'));
+ else{if(!back)history.replaceState({...hs,y:scrollY},'');const from=st.genre;history.pushState(back?{}:{fromSite:true,g:from},'',a.getAttribute('href'))}
+ st.genre=urlGenre();vt(()=>{render();scrollTo({top:st.genre&&!urlTop()?barTop():0})});};
 document.getElementById('out').addEventListener('click',listNav);document.getElementById('lvHead').addEventListener('click',listNav);
 addEventListener('popstate',e=>{const y=e.state&&e.state.y;st.genre=urlGenre();vt(()=>{render();scrollTo(0,typeof y==='number'?y:0)})});
 attachArt(slidesEl);
