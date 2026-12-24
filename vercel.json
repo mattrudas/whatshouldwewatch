@@ -27,6 +27,10 @@
     },
     "api/indexnow.js": {
       "maxDuration": 300
+    },
+    "api/social.js": {
+      "includeFiles": "fonts/**",
+      "maxDuration": 30
     }
   },
   "rewrites": [
