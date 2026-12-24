@@ -1,0 +1,157 @@
+// /api/social: Instagram carousel slides drawn from the live schedule, so a week's posts make themselves.
+//   /api/social?set=nba           -> a preview page: every slide, plus a ready-to-paste caption
+//   /api/social?set=nba&slide=N   -> slide N as a 1080x1350 image (4:5, the tallest ratio Instagram's API accepts)
+// Layout follows the Figma mockups (Email-Marketing-v2 > Sketches > "WSWW · Instagram carousels"): a cover listing
+// the week's games, one slide per game on the site's diagonal team-colour split, then a closing slide.
+// Instagram carousels hold at most 10 slides, so a set is the cover, up to 8 games and the closing slide.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ImageResponse } from '@vercel/og';
+import { getGames, logos, SVC } from './_sports.js';
+import { TMDB_IMG } from './_util.js';
+import { esc } from './_layout.js';
+
+const W = 1080, H = 1350;
+const SETS = {
+  nba: { lg: 'NBA', name: 'NBA', sport: 'basketball', glow: ['#c9082a', '#17408b'], tags: '#NBA #Basketball #WhatToWatch #Streaming' },
+};
+// Networks most people get, first: a broadcast game outranks a cable one, which outranks NBA TV.
+const NET_RANK = { ABC: 0, NBC: 0, CBS: 0, FOX: 0, ESPN: 1, TNT: 1, 'Prime Video': 1, Peacock: 1, ESPN2: 2, 'NBA TV': 3 };
+// Team colours that would hide the team's own logo (a blue logo on a blue half), swapped for one that shows it.
+const COLOR_FIX = { '76ers': '#ed174c', Spurs: '#6c7378', Nets: '#3a3a3a' };
+
+const font = w => readFileSync(join(process.cwd(), 'fonts', `hanken-grotesk-latin-${w}-normal.woff`));
+let FONTS;
+const fonts = () => FONTS || (FONTS = [400, 500, 600].map(w => ({ name: 'Hanken Grotesk', data: font(w), weight: w, style: 'normal' })));
+
+// The cat mark, flat: black head with a white outline and a white face (matches the site's logo at rest).
+const CAT = 'data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 12 476 476"><path d="M443.026 23.9387C458.317 17.5483 475.037 29.3193 474.177 45.8703L464.697 228.347C464.75 230.02 464.781 231.7 464.781 233.387V321.379C464.78 407.386 395.058 477.108 309.051 477.109H187.303C101.296 477.109 31.5726 407.386 31.5725 321.379V233.387C31.5725 231.697 31.6021 230.013 31.6555 228.335L22.177 45.8703C21.3172 29.3193 38.0376 17.5481 53.3293 23.9387L182.082 77.7453C183.815 77.6882 185.555 77.6574 187.302 77.6574H309.051C310.798 77.6574 312.538 77.6892 314.272 77.7463L443.026 23.9387Z" fill="#000" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><path d="M65.5098 295.283C65.5098 234.133 115.081 184.562 176.231 184.562H320.168C381.318 184.562 430.89 234.133 430.89 295.283V322.963C430.89 384.113 381.318 433.684 320.168 433.684H176.231C115.081 433.684 65.5098 384.113 65.5098 322.963V295.283Z" fill="#fff"/></svg>`).toString('base64');
+
+// Tiny element builder for satori (no JSX here). Every box is a flex box, which satori requires.
+const h = (style, ...kids) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children: kids.flat().filter(k => k != null && k !== false && k !== '') } });
+const t = (style, text) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children: text } });
+const img = (src, style) => src ? { type: 'img', props: { src, style } } : h({ ...style });
+
+// Images are fetched here and inlined, so one slow or missing logo leaves a gap instead of failing the slide.
+async function dataUri(url) {
+  if (!url) return '';
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return '';
+    return `data:${r.headers.get('content-type') || 'image/png'};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}`;
+  } catch (e) { return '' }
+}
+
+const ET = o => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...o });
+const dayName = iso => ET({ weekday: 'short' }).format(new Date(iso));
+const clock = iso => ET({ hour: 'numeric', minute: '2-digit' }).format(new Date(iso)).replace(':00', '');
+const longDate = iso => ET({ weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
+const md = iso => ET({ month: 'short', day: 'numeric' }).format(new Date(iso));
+const holiday = iso => ({ '12-24': 'Christmas Eve', '12-25': 'Christmas Day', '12-31': "New Year's Eve", '01-01': "New Year's Day" })[new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', month: '2-digit', day: '2-digit' }).format(new Date(iso))];
+const dayLabel = iso => holiday(iso) || ET({ weekday: 'long' }).format(new Date(iso));
+
+// The set's games: the week's best-placed (broadcast first), up to 8, then shown in order of tip-off.
+async function load(key) {
+  const set = SETS[key];
+  const [games, L] = await Promise.all([getGames(), logos()]);
+  const rank = g => Math.min(...(g.tv || []).map(n => NET_RANK[n] ?? 4), 4);
+  const pick = games.filter(g => g.lg === set.lg && !g.live).sort((a, b) => rank(a) - rank(b) || new Date(a.at) - new Date(b.at)).slice(0, 8)
+    .sort((a, b) => new Date(a.at) - new Date(b.at));
+  return { set, games: pick, L };
+}
+
+const channel = g => (g.tv && g.tv.length ? g.tv : [...new Set(g.on.map(o => o.via).filter(Boolean))]).join(' & ') || SVC[g.on[0].k].n;
+const color = T => COLOR_FIX[T.n] || T.c || '#2a2a2a';
+const weekLabel = games => { const a = md(games[0].at), b = md(games[games.length - 1].at); return a === b ? a : a.split(' ')[0] === b.split(' ')[0] ? `${a}–${b.split(' ')[1]}` : `${a} – ${b}`; };
+
+function topBar(cat, counter) {
+  return h({ position: 'absolute', top: 64, left: 72, right: 72, alignItems: 'center', justifyContent: 'space-between' },
+    h({ alignItems: 'center', gap: 18 }, img(cat, { width: 64, height: 64 }), t({ fontSize: 30, fontWeight: 600, color: '#f5f5f5' }, 'whatshouldwewatch.tv')),
+    counter && t({ fontSize: 26, fontWeight: 600, color: '#f5f5f5', background: 'rgba(0,0,0,0.45)', padding: '10px 20px', borderRadius: 999 }, counter));
+}
+function pill(k, logo) {
+  return h({ alignItems: 'center', gap: 14, padding: '8px 26px 8px 8px', borderRadius: 999, background: 'rgba(255,255,255,0.14)', border: '1.5px solid rgba(255,255,255,0.18)' },
+    img(logo, { width: 40, height: 40, borderRadius: 20 }), t({ fontSize: 30, fontWeight: 600, color: '#f5f5f5' }, SVC[k].n));
+}
+
+function cover(set, games, imgs, cat) {
+  const [a, b] = set.glow;
+  return h({ width: W, height: H, background: '#141414', position: 'relative', fontFamily: 'Hanken Grotesk' },
+    h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: `radial-gradient(circle at 15% 10%, ${a}bb 0%, ${a}00 55%), radial-gradient(circle at 90% 95%, ${b}aa 0%, ${b}00 55%)` }),
+    topBar(cat, null),
+    h({ position: 'absolute', top: 180, left: 72, width: 936, flexDirection: 'column', gap: 20 },
+      t({ fontSize: 34, fontWeight: 600, color: 'rgba(245,245,245,0.75)' }, weekLabel(games)),
+      t({ fontSize: 116, fontWeight: 500, lineHeight: 1, letterSpacing: -2.3, color: '#f5f5f5' }, `${set.name} on streaming this week`)),
+    h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexDirection: 'column' },
+      games.map((g, i) => h({ alignItems: 'center', gap: 24, padding: '16px 0', borderTop: i ? '1.5px solid rgba(255,255,255,0.12)' : 'none' },
+        h({ alignItems: 'center' }, [imgs.logo[g.away.n], imgs.logo[g.home.n]].map((s, j) => h({ width: 64, height: 64, borderRadius: 32, background: '#262626', border: '3px solid #141414', marginLeft: j ? -12 : 0, alignItems: 'center', justifyContent: 'center' }, img(s, { width: 44, height: 44 })))),
+        h({ flexDirection: 'column', gap: 2 },
+          t({ fontSize: 34, fontWeight: 600, color: '#f5f5f5' }, `${g.away.n} vs ${g.home.n}`),
+          t({ fontSize: 26, color: 'rgba(245,245,245,0.65)' }, `${dayName(g.at)} ${clock(g.at)} ET · ${channel(g)}`))))));
+}
+
+function gameSlide(set, g, n, total, imgs, cat) {
+  const A = color(g.away), B = color(g.home);
+  const long = (g.away.n + g.home.n).length > 18;
+  return h({ width: W, height: H, position: 'relative', fontFamily: 'Hanken Grotesk', backgroundImage: `linear-gradient(98deg, ${A} 0%, ${A} 50%, ${B} 50%, ${B} 100%)` },
+    img(imgs.logo[g.away.n], { position: 'absolute', top: 250, left: 270 - 190 - 20, width: 380, height: 380 }),
+    img(imgs.logo[g.home.n], { position: 'absolute', top: 250, left: 810 - 190 + 20, width: 380, height: 380 }),
+    h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 14%, rgba(20,20,20,0) 46%, rgba(20,20,20,0.92) 68%, #141414 100%)' }),
+    topBar(cat, `${n}/${total}`),
+    h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexDirection: 'column', gap: 24 },
+      t({ fontSize: 32, fontWeight: 600, color: 'rgba(245,245,245,0.8)' }, `${set.name} · ${dayLabel(g.at)}`),
+      t({ fontSize: long ? 96 : 112, fontWeight: 500, lineHeight: 1, letterSpacing: -2.2, color: '#f5f5f5' }, `${g.away.n} vs ${g.home.n}`),
+      t({ fontSize: 36, color: 'rgba(245,245,245,0.8)' }, `${longDate(g.at)} · ${clock(g.at)} ET · On ${channel(g)}`),
+      h({ gap: 12, flexWrap: 'wrap' }, g.on.map(o => pill(o.k, imgs.svc[o.k])))));
+}
+
+function outro(cat) {
+  return h({ width: W, height: H, fontFamily: 'Hanken Grotesk', backgroundImage: 'radial-gradient(circle at 50% 40%, #333 0%, #141414 75%)', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 44 },
+    img(cat, { width: 220, height: 220 }),
+    t({ fontSize: 80, fontWeight: 500, lineHeight: 1.05, letterSpacing: -1.6, color: '#f5f5f5', textAlign: 'center', width: 820, justifyContent: 'center' }, 'Find where to watch anything'),
+    t({ fontSize: 34, color: 'rgba(245,245,245,0.7)', textAlign: 'center', width: 760, lineHeight: 1.35, justifyContent: 'center' }, 'Top 10s, new arrivals and live sports across every service.'),
+    t({ fontSize: 36, fontWeight: 600, color: '#141414', background: '#f5f5f5', padding: '24px 44px', borderRadius: 999 }, 'whatshouldwewatch.tv'));
+}
+
+function caption(set, games) {
+  const lines = games.map(g => `${dayName(g.at)} ${clock(g.at)} ET · ${g.away.n} vs ${g.home.n} · ${channel(g)} (${g.on.map(o => SVC[o.k].n).join(', ')})`);
+  return `${set.name} on streaming this week 🏀\n\n${lines.join('\n')}\n\nEvery game, channel and stream: whatshouldwewatch.tv/sports/${set.sport}\n\n${set.tags}`;
+}
+
+export default async function handler(req, res) {
+  const u = new URL(req.url, 'https://x');
+  const key = u.searchParams.get('set') || 'nba';
+  if (!SETS[key]) { res.status(404).send('Unknown set'); return }
+  const { set, games, L } = await load(key);
+  const total = games.length + 2;
+
+  if (!u.searchParams.has('slide')) {
+    // Preview page: what this week's carousel will look like, and its caption.
+    const v = games.length ? games[0].at.slice(0, 10) : '';
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=600');
+    res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(set.name)} carousel preview</title>
+<style>body{margin:0;background:#1c1c1c;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif;padding:32px}h1{font-weight:600;font-size:22px;margin:0 0 6px}p{margin:0 0 20px;opacity:.7}.row{display:flex;gap:16px;overflow-x:auto;padding-bottom:16px}.row a{flex:none}.row img{height:420px;border-radius:10px;display:block}pre{white-space:pre-wrap;background:#262626;padding:16px 20px;border-radius:10px;max-width:760px}</style></head><body>
+<h1>${esc(set.name)} on streaming this week</h1><p>${games.length ? `${total} slides, 1080×1350. Click a slide to open it full size.` : 'No games on the schedule this week.'}</p>
+<div class="row">${games.length ? Array.from({ length: total }, (_, i) => `<a href="/api/social?set=${key}&slide=${i + 1}&v=${v}"><img loading="lazy" src="/api/social?set=${key}&slide=${i + 1}&v=${v}" alt="Slide ${i + 1}"></a>`).join('') : ''}</div>
+<h1 style="margin-top:24px">Caption</h1><pre>${esc(caption(set, games))}</pre></body></html>`);
+    return;
+  }
+
+  const n = Math.max(1, Math.min(total, parseInt(u.searchParams.get('slide'), 10) || 1));
+  if (!games.length) { res.status(404).send('No games this week'); return }
+  // Only the images this slide needs.
+  const need = n === 1 ? games : n === total ? [] : [games[n - 2]];
+  const logo = {}, svc = {};
+  await Promise.all([
+    ...need.flatMap(g => [g.away, g.home]).map(async T => { logo[T.n] = await dataUri(T.logo) }),
+    ...(n > 1 && n < total ? need[0].on.map(async o => { svc[o.k] = L[o.k] ? await dataUri(`${TMDB_IMG}w92${L[o.k]}`) : '' }) : []),
+  ]);
+  const imgs = { logo, svc };
+  const el = n === 1 ? cover(set, games, imgs, CAT) : n === total ? outro(CAT) : gameSlide(set, games[n - 2], n, total, imgs, CAT);
+  const r = new ImageResponse(el, { width: W, height: H, fonts: fonts() });
+  const buf = Buffer.from(await r.arrayBuffer());
+  res.setHeader('Content-Type', 'image/png');
+  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=3600');
+  res.status(200).send(buf);
+}
