@@ -42,17 +42,21 @@ export default async function handler(req, res) {
   const channel = [...nets, ...svcs.filter(s => !nets.includes(s))];
   // Lead with the answer (the channel) so the result stands out next to Google's own sports box (Dec 2026, low CTR at position ~9).
   const ch = channel.length > 2 ? `${channel[0]}, ${channel[1]} & more` : channel.join(' & ');
-  const title = ch
+  // Bowls and playoff games lead with their name ("Rose Bowl: Ohio State vs Oregon on ESPN…"), which is how they're searched.
+  const ev = g.ev ? `${g.ev}: ` : '';
+  const title = ev && ch
+    ? `${ev}${A.n} vs ${H.n} on ${ch} (${etDay}) | Whatshouldwewatch.tv`
+    : ch
     ? `${A.n} vs ${H.n} on ${ch} (${etDay}): where to watch | Whatshouldwewatch.tv`
     : `Where to watch ${A.n} vs ${H.n} (${etDay}): TV channel & streaming | Whatshouldwewatch.tv`;
-  const desc = `${A.full} vs ${H.full} ${g.live ? 'is live now' : `starts ${etTime} ET`} on ${list(channel)}. Here's what channel it's on, what time it starts, and how to stream the ${g.lg} game${g.venue ? ` from ${g.venue.split(', ')[0]}` : ''}.`;
+  const desc = `${g.ev ? `${g.ev}: ` : ''}${A.full} vs ${H.full} ${g.live ? 'is live now' : `starts ${etTime} ET`} on ${list(channel)}. Here's what channel it's on, what time it starts, and how to stream the ${g.lg} game${g.venue ? ` from ${g.venue.split(', ')[0]}` : ''}.`;
   const canon = `${BASE}/game/${g.slug}`;
   const q = encodeURIComponent(`${A.n} ${H.n}`);
 
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'SportsEvent',
-    name: `${A.full} vs ${H.full}`,
+    name: `${g.ev ? `${g.ev}: ` : ''}${A.full} vs ${H.full}`,
     url: canon,
     startDate: g.at,
     endDate: endOf(g.at, g.sp),
@@ -104,7 +108,7 @@ export default async function handler(req, res) {
   const hero = `<div class="ghero" style="--a:${esc(A.c || '#3a3a3a')};--h:${esc(H.c || '#3a3a3a')}">${heroSide(A, false)}${heroSide(H, true)}</div>`;
   const body = `${hero}<div class="crumbs"><a href="/">Home</a> / <a href="/sports">Sports</a> / <a href="/sports/${g.sp}">${esc(sport)}</a></div>
 <section class="intro"><h1>How to watch ${tl(A)} vs ${tl(H)}</h1>
-<p>${g.live ? '<span class="live">Live now</span> ' : ''}${esc(g.lg)} · ${g.live && g.st ? esc(g.st) : timeEl(g.at, 'dt')} · ${oneVia ? `${esc(oneVia)}, streaming on ` : 'on '}${esc(svcNames.join(', '))}</p></section>
+<p>${g.live ? '<span class="live">Live now</span> ' : ''}${esc(g.ev || g.lg)} · ${g.live && g.st ? esc(g.st) : timeEl(g.at, 'dt')} · ${oneVia ? `${esc(oneVia)}, streaming on ` : 'on '}${esc(svcNames.join(', '))}</p></section>
 <div class="match"><div>
 <div class="teams">${tm(A)}<span class="at">at</span>${tm(H)}</div>
 <dl class="facts"><dt>${g.live ? 'Started' : 'Starts'}</dt><dd>${timeEl(g.at, 'dt')}</dd><dt>League</dt><dd>${esc(g.lg)}</dd>${g.venue ? `<dt>Venue</dt><dd>${esc(g.venue)}</dd>` : ''}${oneVia ? `<dt>Channel</dt><dd>${esc(oneVia)}</dd>` : ''}<dt>Streaming on</dt><dd>${esc(svcNames.join(', '))}</dd></dl>

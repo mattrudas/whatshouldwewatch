@@ -111,6 +111,15 @@ export const team = c => ({
 // conference networks or streaming-only games). Used to keep college basketball to the games most people look for.
 const NATIONAL_TV = /^(abc|cbs|nbc|fox|espn|espn2|fs1|tnt|tbs|trutv|tru tv)$/i;
 
+// The bowl or playoff round a college football game is ("Rose Bowl", "CFP Semifinal at the Orange Bowl"), from
+// ESPN's game notes, without the sponsor. People search by that name, so game pages put it in their title. '' if none.
+function eventName(comp, sport) {
+  if (sport !== 'college-football') return '';
+  const h = ((comp.notes || [])[0] || {}).headline || '';
+  const n = h.replace(/\s+presented by .*$/i, '').replace(/^college football playoff/i, 'CFP').replace(/\s+/g, ' ').trim();
+  return n.length <= 48 ? n : '';
+}
+
 async function board(path, league, sport, day, opt = {}) {
   try {
     const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${day.replace(/-/g, '')}${opt.q || ''}`, { headers: { accept: 'application/json' } });
@@ -131,7 +140,7 @@ async function board(path, league, sport, day, opt = {}) {
       const A = team(away), H = team(home);
       const v = comp.venue || {};
       out.push({
-        id: `${path}/${e.id}`, lg: league, sp: sport, at: e.date, live: state === 'in',
+        id: `${path}/${e.id}`, lg: league, sp: sport, at: e.date, live: state === 'in', ev: eventName(comp, sport),
         st: (e.status.type.shortDetail || '').trim(),
         slug: `${slugify(league.replace(/['’]/g, ''))}-${slugify(A.full || A.n)}-vs-${slugify(H.full || H.n)}-${easternDay(new Date(e.date))}`,
         venue: [v.fullName, v.address && [v.address.city, v.address.state].filter(Boolean).join(', ')].filter(Boolean).join(', '),
