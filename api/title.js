@@ -123,7 +123,15 @@ export default async function handler(req, res) {
     ...(trailer && { trailer: { '@type': 'VideoObject', name: `${t} trailer`, description: trailer.name || `Official trailer for ${t}`, thumbnailUrl: `https://i.ytimg.com/vi/${trailer.key}/hqdefault.jpg`, embedUrl: `https://www.youtube-nocookie.com/embed/${trailer.key}`, ...(trailer.published_at && { uploadDate: trailer.published_at }) } }),
   };
 
+  // Only titles you can actually stream on a service we track, with a real description, are left for Google to
+  // index. The rest (rentals, titles not streaming anywhere, empty ones) stay up for visitors but are noindex,
+  // so Google judges the site on its useful pages instead of thousands of thin ones reached through "More like this".
+  const usP = d && d['watch/providers'] && d['watch/providers'].results ? d['watch/providers'].results.US : null;
+  const subsP = [...((usP && usP.flatrate) || []), ...((usP && usP.ads) || [])];
+  const onTracked = Object.values(SERVICES).some(([pid, re]) => subsP.some(p => p.provider_id === pid || re.test(p.provider_name || '')));
+  const thin = !t || !overview || !(streaming || onTracked);
   const meta = [
+    thin ? '<meta name="robots" content="noindex,follow">' : '',
     `<link rel="canonical" href="${attr(canon)}">`,
     `<meta property="og:type" content="${ty === 'tv' ? 'video.tv_show' : 'video.movie'}">`,
     `<meta property="og:site_name" content="Whatshouldwewatch.tv">`,

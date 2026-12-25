@@ -257,5 +257,6 @@ ${faq.length ? `<section class="more"><details class="qa"><summary><h2 style="fo
 <p class="note" style="margin-top:24px;color:var(--dim);font-size:14px">Schedules and channels come from ESPN and can change, especially late-season national TV picks. Times are shown in your time zone.</p>`;
 
   res.setHeader('Cache-Control', `public, s-maxage=${games.some(g => g.live) ? 120 : 1800}, stale-while-revalidate=3600`);
-  res.status(200).send(page({ title, desc, canon, ld, body }));
+  // A team with no games left this season is a thin page until its next season: kept up, but noindex.
+  res.status(200).send(page({ title, desc, canon, robots: left.length ? undefined : 'noindex,follow', ld, body }));
 }
