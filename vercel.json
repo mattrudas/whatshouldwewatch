@@ -31,9 +31,6 @@
     "api/social.js": {
       "includeFiles": "fonts/**",
       "maxDuration": 30
-    },
-    "api/sitemap.js": {
-      "maxDuration": 30
     }
   },
   "rewrites": [
