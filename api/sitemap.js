@@ -27,8 +27,8 @@ export default async function handler(req, res) {
     // Holiday movies: the hub and each service with at least 3 (thinner service pages are noindex).
     if (j) urls.push([`${base}/holiday-movies`, day], ...KEYS.filter(k => holidayMovies(j, k).length >= 3).map(k => [`${base}/${k}/holiday-movies`, day]));
   } catch (e) { /* fall back to the fixed pages */ }
-  // New this week: the hub, each service, and each service's recent past weeks.
-  urls.push([`${base}/this-week`, day], ...KEYS.map(k => [`${base}/this-week/${k}`, day]), ...archiveWeeks().slice(0, 4).flatMap(w => KEYS.map(k => [`${base}/this-week/${k}/${w}`, weekEnd(w)])));
+  // New this week: the hub, each service, and last week's page for each service (older weeks are noindex).
+  urls.push([`${base}/this-week`, day], ...KEYS.map(k => [`${base}/this-week/${k}`, day]), ...archiveWeeks().slice(0, 1).flatMap(w => KEYS.map(k => [`${base}/this-week/${k}/${w}`, weekEnd(w)])));
   // Sports: the hub, each sport with games on, and a page per upcoming game.
   try {
     const games = await getGames();
@@ -39,8 +39,8 @@ export default async function handler(req, res) {
     // page Google first sees three days out is too late to rank, so college football goes 14 days and the NFL 7.
     const LEAD = { 'college-football': 14, football: 7 };
     for (const g of games) if (new Date(g.at).getTime() <= Date.now() + (LEAD[g.sp] || 3) * 864e5) urls.push([`${base}/game/${g.slug}`, null]);
-    // Team schedule pages: every team in each league (schedules and channels change through the season).
-    for (const k of Object.keys(TEAM_LEAGUES)) for (const t of await leagueTeams(k)) urls.push([`${base}/team/${k}/${t.slug}`, day]);
+    // Team schedule pages, for leagues playing this week only: an off-season league's team pages are thin.
+    for (const k of Object.keys(TEAM_LEAGUES)) if (games.some(g => g.lg === TEAM_LEAGUES[k].lg)) for (const t of await leagueTeams(k)) urls.push([`${base}/team/${k}/${t.slug}`, day]);
   } catch (e) { /* leave sports out */ }
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   // Refreshed every few hours so new game pages reach Google well before kickoff.

@@ -144,5 +144,7 @@ drawChips();apply()})();
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', data ? 'public, s-maxage=3600, stale-while-revalidate=21600' : 'public, s-maxage=60');
-  res.status(200).send(page({ title, desc, canon, ld, body }));
+  // Past weeks older than last week, and weeks with only a couple of arrivals, are thin: kept up, but noindex.
+  const thinWeek = (w && w !== archiveWeeks()[0]) || items.length < 3;
+  res.status(200).send(page({ title, desc, canon, robots: thinWeek ? 'noindex,follow' : undefined, ld, body }));
 }
