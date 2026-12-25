@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   // day their week ended, and pages with no reliable change date (titles, games, privacy) get none, so Google
   // keeps trusting the dates we do send. Each entry is [address, lastmod or null].
   const day = new Date().toISOString().slice(0, 10);
-  const urls = [[`${base}/`, day], [`${base}/privacy`, null]];
+  const urls = [[`${base}/`, day], [`${base}/about`, null], [`${base}/privacy`, null]];
   try {
     const r = await fetch(`${base}/api/catalog`);
     const j = r.ok ? await r.json() : null;
