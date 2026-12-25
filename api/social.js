@@ -76,18 +76,20 @@ function pill(k, logo) {
 
 function cover(set, games, imgs, cat) {
   const [a, b] = set.glow;
+  // Up to 5 games get roomy rows; 6 to 8 get compact ones so the list stays clear of the headline.
+  const z = games.length > 5 ? { pad: 9, c: 52, f1: 30, f2: 23 } : { pad: 16, c: 64, f1: 34, f2: 26 };
   return h({ width: W, height: H, background: '#141414', position: 'relative', fontFamily: 'Hanken Grotesk' },
     h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: `radial-gradient(circle at 15% 10%, ${a}bb 0%, ${a}00 55%), radial-gradient(circle at 90% 95%, ${b}aa 0%, ${b}00 55%)` }),
     topBar(cat, null),
     h({ position: 'absolute', top: 180, left: 72, width: 936, flexDirection: 'column', gap: 20 },
       t({ fontSize: 34, fontWeight: 600, color: 'rgba(245,245,245,0.75)' }, weekLabel(games)),
-      t({ fontSize: 116, fontWeight: 500, lineHeight: 1, letterSpacing: -2.3, color: '#f5f5f5' }, `${set.name} on streaming this week`)),
+      t({ fontSize: games.length > 5 ? 104 : 116, fontWeight: 500, lineHeight: 1, letterSpacing: -2.1, color: '#f5f5f5' }, `${set.name} on streaming this week`)),
     h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexDirection: 'column' },
-      games.map((g, i) => h({ alignItems: 'center', gap: 24, padding: '16px 0', borderTop: i ? '1.5px solid rgba(255,255,255,0.12)' : 'none' },
-        h({ alignItems: 'center' }, [imgs.logo[g.away.n], imgs.logo[g.home.n]].map((s, j) => h({ width: 64, height: 64, borderRadius: 32, background: '#262626', border: '3px solid #141414', marginLeft: j ? -12 : 0, alignItems: 'center', justifyContent: 'center' }, img(s, { width: 44, height: 44 })))),
+      games.map((g, i) => h({ alignItems: 'center', gap: 24, padding: `${z.pad}px 0`, borderTop: i ? '1.5px solid rgba(255,255,255,0.12)' : 'none' },
+        h({ alignItems: 'center' }, [imgs.logo[g.away.n], imgs.logo[g.home.n]].map((s, j) => h({ width: z.c, height: z.c, borderRadius: z.c / 2, background: '#262626', border: '3px solid #141414', marginLeft: j ? -12 : 0, alignItems: 'center', justifyContent: 'center' }, img(s, { width: z.c * 0.68, height: z.c * 0.68 })))),
         h({ flexDirection: 'column', gap: 2 },
-          t({ fontSize: 34, fontWeight: 600, color: '#f5f5f5' }, `${g.away.n} vs ${g.home.n}`),
-          t({ fontSize: 26, color: 'rgba(245,245,245,0.65)' }, `${dayName(g.at)} ${clock(g.at)} ET · ${channel(g)}`))))));
+          t({ fontSize: z.f1, fontWeight: 600, color: '#f5f5f5' }, `${g.away.n} vs ${g.home.n}`),
+          t({ fontSize: z.f2, color: 'rgba(245,245,245,0.65)' }, `${dayName(g.at)} ${clock(g.at)} ET · ${channel(g)}`))))));
 }
 
 function gameSlide(set, g, n, total, imgs, cat) {
