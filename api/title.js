@@ -19,6 +19,13 @@ async function serviceFor(id, ty) {
     if (!c) return '';
     for (const [k, L] of Object.entries(c.services || {})) for (const x of L[ty] || []) if (x.id === id) return (x.on && x.on[0]) || k;
     for (const x of (c.theaters && c.theaters.movie) || []) if (x.id === id) return 'theaters';
+    // Brand-new arrivals aren't on the charts or in TMDB's where-to-watch data yet (Harry Potter on HBO Max the
+    // day it premieres), but this week's new-this-week list knows their service. Cached, so this is cheap.
+    try {
+      const w = await fetch(`${BASE}/api/week-page?data=1`, { signal: AbortSignal.timeout(4000) }).then(r => r.ok ? r.json() : null);
+      const hit = w && (w.items || []).find(x => x.id === id && x.on && x.on.length);
+      if (hit) return hit.on[0];
+    } catch (e) { /* fall through */ }
     return 'rent';
   } catch (e) { return '' }
 }
@@ -75,6 +82,9 @@ export default async function handler(req, res) {
       s ? s : serviceFor(id, ty),
     ]);
     d = detail; s = svc;
+    // Only call it a rental when TMDB actually lists a place to rent or buy it (a brand-new show may have neither).
+    const us0 = d && d['watch/providers'] && d['watch/providers'].results ? d['watch/providers'].results.US : null;
+    if (s === 'rent' && d && !(us0 && ((us0.rent && us0.rent.length) || (us0.buy && us0.buy.length)))) s = '';
     if (!d) return gone(tmdbStatus === 404 ? 404 : 503, tmdbStatus === 404 ? 'Title not found' : 'Try again in a moment');
     if (d) {
       if (!t) t = (d.title || d.name || '').slice(0, 160);
@@ -129,7 +139,11 @@ export default async function handler(req, res) {
   const usP = d && d['watch/providers'] && d['watch/providers'].results ? d['watch/providers'].results.US : null;
   const subsP = [...((usP && usP.flatrate) || []), ...((usP && usP.ads) || [])];
   const onTracked = Object.values(SERVICES).some(([pid, re]) => subsP.some(p => p.provider_id === pid || re.test(p.provider_name || '')));
-  const thin = !t || !overview || !(streaming || onTracked);
+  // New and current titles stay indexable even before the streaming data catches up: released in the last 90
+  // days, or a show with an episode coming up. Those are what people are searching for right now.
+  const relD = d && (d.release_date || d.first_air_date);
+  const fresh = (relD && Date.now() - new Date(relD + 'T12:00:00Z') < 90 * 864e5) || !!nx;
+  const thin = !t || !overview || !(streaming || onTracked || fresh);
   const meta = [
     thin ? '<meta name="robots" content="noindex,follow">' : '',
     `<link rel="canonical" href="${attr(canon)}">`,
