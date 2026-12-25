@@ -142,8 +142,6 @@ button.chip{background:none;gap:8px;cursor:pointer;flex:none}
 .gm .gm-lg{color:var(--dim);opacity:1}
 .gm .gm-live{background:rgba(255,255,255,.08)}
 .gm .sv,.gm.light .sv{background:var(--c);color:var(--t);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.slot+.slot{margin-top:28px}
-.slot h3{font:500 15px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 12px}.slot h3 .n{color:var(--dim)}
 .svi{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none;margin:-3px 0 -3px -5px}
 .match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,4vw,56px);align-items:start;margin-top:28px}
 @media(max-width:900px){.match{grid-template-columns:minmax(0,1fr)}}
