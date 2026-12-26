@@ -90,16 +90,13 @@ function streamCover(set, xs, imgs, cat, wk) {
   const [a, b] = set.glow;
   return h({ width: W, height: H, background: '#141414', position: 'relative', fontFamily: 'Hanken Grotesk' },
     h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: `radial-gradient(circle at 15% 10%, ${a}99 0%, ${a}00 55%), radial-gradient(circle at 90% 95%, ${b}99 0%, ${b}00 55%)` }),
-    topBar(cat, null),
+    topBar(cat, true),
     h({ position: 'absolute', top: 180, left: 72, width: 936, flexDirection: 'column', gap: 20 },
       t({ fontSize: 34, fontWeight: 600, color: 'rgba(245,245,245,0.75)' }, wk),
       t({ fontSize: 104, fontWeight: 500, lineHeight: 1, letterSpacing: -2.1, color: '#f5f5f5' }, 'New on streaming this week')),
-    h({ position: 'absolute', bottom: 80, left: 72, width: 936, flexDirection: 'column' },
-      xs.map((x, i) => h({ alignItems: 'center', gap: 22, padding: '9px 0', borderTop: i ? '1.5px solid rgba(255,255,255,0.12)' : 'none' },
-        img(imgs.poster[x.id], { width: 44, height: 66, borderRadius: 8, objectFit: 'cover', background: '#262626' }),
-        h({ flexDirection: 'column', gap: 2, width: 860 },
-          t({ fontSize: 30, fontWeight: 600, color: '#f5f5f5', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: 860 }, x.t),
-          t({ fontSize: 23, color: 'rgba(245,245,245,0.65)' }, `${wds(x.day)} · ${kindLabel(x)} · ${x.on.map(k => SVC[k] ? SVC[k].n : k).join(', ')}`))))));
+    // Just the posters, two rows of four.
+    h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexWrap: 'wrap', gap: 24 },
+      xs.map(x => img(imgs.poster[x.id], { width: 216, height: 324, borderRadius: 16, objectFit: 'cover', background: '#262626' }))));
 }
 
 function titleSlide(set, x, n, total, imgs, cat) {
@@ -107,7 +104,7 @@ function titleSlide(set, x, n, total, imgs, cat) {
   return h({ width: W, height: H, position: 'relative', fontFamily: 'Hanken Grotesk', background: '#141414' },
     img(imgs.backdrop[x.id], { position: 'absolute', top: 0, left: 0, width: W, height: 860, objectFit: 'cover' }),
     h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 16%, rgba(20,20,20,0) 38%, rgba(20,20,20,0.9) 60%, #141414 70%)' }),
-    topBar(cat, `${n}/${total}`),
+    topBar(cat, false),
     h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexDirection: 'column', gap: 24 },
       t({ fontSize: 32, fontWeight: 600, color: 'rgba(245,245,245,0.8)' }, `${kindLabel(x)} · ${wd(x.day)}, ${mdU(x.day)}`),
       t({ fontSize: vlong ? 72 : long ? 92 : 112, fontWeight: 500, lineHeight: 1, letterSpacing: -2.2, color: '#f5f5f5' }, x.t),
@@ -118,10 +115,10 @@ const channel = g => (g.tv && g.tv.length ? g.tv : [...new Set(g.on.map(o => o.v
 const color = T => COLOR_FIX[T.n] || T.c || '#2a2a2a';
 const weekLabel = games => { const a = md(games[0].at), b = md(games[games.length - 1].at); return a === b ? a : a.split(' ')[0] === b.split(' ')[0] ? `${a}–${b.split(' ')[1]}` : `${a} – ${b}`; };
 
-function topBar(cat, counter) {
-  return h({ position: 'absolute', top: 64, left: 72, right: 72, alignItems: 'center', justifyContent: 'space-between' },
-    h({ alignItems: 'center', gap: 18 }, img(cat, { width: 64, height: 64 }), t({ fontSize: 30, fontWeight: 600, color: '#f5f5f5' }, 'whatshouldwewatch.tv')),
-    counter && t({ fontSize: 26, fontWeight: 600, color: '#f5f5f5', background: 'rgba(0,0,0,0.45)', padding: '10px 20px', borderRadius: 999 }, counter));
+// The cover carries the full name; the slides in between show the cat alone (the closing slide has its own).
+function topBar(cat, full) {
+  return h({ position: 'absolute', top: 64, left: 72, right: 72, alignItems: 'center' },
+    h({ alignItems: 'center', gap: 18 }, img(cat, { width: 64, height: 64 }), full && t({ fontSize: 30, fontWeight: 600, color: '#f5f5f5' }, 'whatshouldwewatch.tv')));
 }
 function pill(k, logo) {
   return h({ alignItems: 'center', gap: 14, padding: '8px 26px 8px 8px', borderRadius: 999, background: 'rgba(255,255,255,0.14)', border: '1.5px solid rgba(255,255,255,0.18)' },
@@ -131,19 +128,17 @@ function pill(k, logo) {
 function cover(set, games, imgs, cat) {
   const [a, b] = set.glow;
   // Up to 5 games get roomy rows; 6 to 8 get compact ones so the list stays clear of the headline.
-  const z = games.length > 5 ? { pad: 9, c: 52, f1: 30, f2: 23 } : { pad: 16, c: 64, f1: 34, f2: 26 };
   return h({ width: W, height: H, background: '#141414', position: 'relative', fontFamily: 'Hanken Grotesk' },
     h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: `radial-gradient(circle at 15% 10%, ${a}bb 0%, ${a}00 55%), radial-gradient(circle at 90% 95%, ${b}aa 0%, ${b}00 55%)` }),
-    topBar(cat, null),
+    topBar(cat, true),
     h({ position: 'absolute', top: 180, left: 72, width: 936, flexDirection: 'column', gap: 20 },
       t({ fontSize: 34, fontWeight: 600, color: 'rgba(245,245,245,0.75)' }, weekLabel(games)),
       t({ fontSize: games.length > 5 ? 104 : 116, fontWeight: 500, lineHeight: 1, letterSpacing: -2.1, color: '#f5f5f5' }, `${set.name} on streaming this week`)),
-    h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexDirection: 'column' },
-      games.map((g, i) => h({ alignItems: 'center', gap: 24, padding: `${z.pad}px 0`, borderTop: i ? '1.5px solid rgba(255,255,255,0.12)' : 'none' },
-        h({ alignItems: 'center' }, [imgs.logo[g.away.n], imgs.logo[g.home.n]].map((s, j) => h({ width: z.c, height: z.c, borderRadius: z.c / 2, background: '#262626', border: '3px solid #141414', marginLeft: j ? -12 : 0, alignItems: 'center', justifyContent: 'center' }, img(s, { width: z.c * 0.68, height: z.c * 0.68 })))),
-        h({ flexDirection: 'column', gap: 2 },
-          t({ fontSize: z.f1, fontWeight: 600, color: '#f5f5f5' }, `${g.away.n} vs ${g.home.n}`),
-          t({ fontSize: z.f2, color: 'rgba(245,245,245,0.65)' }, `${g.ev ? g.ev + ' · ' : ''}${dayName(g.at)} ${clock(g.at)} ET · ${channel(g)}`))))));
+    // Just the matchups: each game's two logos as an overlapping pair, in two rows of four.
+    h({ position: 'absolute', bottom: 96, left: 72, width: 936, flexWrap: 'wrap', gap: 28, justifyContent: 'flex-start' },
+      games.map(g => h({ width: 212, alignItems: 'center' },
+        [imgs.logo[g.away.n], imgs.logo[g.home.n]].map((src, j) => h({ width: 116, height: 116, borderRadius: 58, background: '#262626', border: '4px solid #141414', marginLeft: j ? -20 : 0, alignItems: 'center', justifyContent: 'center' },
+          img(src, { width: 76, height: 76 })))))));
 }
 
 function gameSlide(set, g, n, total, imgs, cat) {
@@ -153,7 +148,7 @@ function gameSlide(set, g, n, total, imgs, cat) {
     img(imgs.logo[g.away.n], { position: 'absolute', top: 250, left: 270 - 190 - 20, width: 380, height: 380 }),
     img(imgs.logo[g.home.n], { position: 'absolute', top: 250, left: 810 - 190 + 20, width: 380, height: 380 }),
     h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 14%, rgba(20,20,20,0) 46%, rgba(20,20,20,0.92) 68%, #141414 100%)' }),
-    topBar(cat, `${n}/${total}`),
+    topBar(cat, false),
     h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexDirection: 'column', gap: 24 },
       t({ fontSize: 32, fontWeight: 600, color: 'rgba(245,245,245,0.8)' }, `${g.ev || set.name} · ${dayLabel(g.at)}`),
       t({ fontSize: long ? 96 : 112, fontWeight: 500, lineHeight: 1, letterSpacing: -2.2, color: '#f5f5f5' }, `${g.away.n} vs ${g.home.n}`),
@@ -188,7 +183,7 @@ export default async function handler(req, res) {
 
   if (!u.searchParams.has('slide')) {
     // Preview page: what this week's carousel will look like, and its caption.
-    const v = set.stream ? (week || '') : games.length ? games[0].at.slice(0, 10) : '';
+    const v = (set.stream ? (week || '') : games.length ? games[0].at.slice(0, 10) : '') + '-2';
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=600');
     res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · carousel preview</title>
@@ -205,7 +200,7 @@ export default async function handler(req, res) {
     const need = n === 1 ? games : n === total ? [] : [games[n - 2]];
     const poster = {}, backdrop = {}, svc = {};
     await Promise.all([
-      ...(n === 1 ? need.map(async x => { poster[x.id] = x.poster ? await dataUri(`${TMDB_IMG}w154${x.poster}`) : '' }) : []),
+      ...(n === 1 ? need.map(async x => { poster[x.id] = x.poster ? await dataUri(`${TMDB_IMG}w342${x.poster}`) : '' }) : []),
       ...(n > 1 && n < total ? [(async () => { const x = need[0]; backdrop[x.id] = await dataUri(`${TMDB_IMG}w1280${x.backdrop}`) })(),
         ...need[0].on.map(async k => { svc[k] = L[k] ? await dataUri(`${TMDB_IMG}w92${L[k]}`) : '' })] : []),
     ]);
