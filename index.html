@@ -1369,6 +1369,5 @@ fetch('/api/tmdb?providers=4').then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};(function(){var S=[['netflix.','Netflix'],['hbomax.','HBO Max'],['amazon.','Prime Video'],['disneyplus.','Disney+'],['hulu.','Hulu'],['tv.apple.','Apple TV'],['paramountplus.','Paramount+'],['peacocktv.','Peacock'],['mgmplus.','MGM+'],['tv.youtube.','YouTube TV'],['fubo.','Fubo'],['sling.','Sling'],['fandango.','Fandango'],['justwatch.','JustWatch']];function pg(){var p=location.pathname;if(p==='/'||p==='/index.html')return new URLSearchParams(location.search).get('type')==='sports'?'home-sports':'home';return p.split('/')[1]||'home'}function on(e){if(e.type==='auxclick'&&e.button!==1)return;var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h;try{h=new URL(a.href,location.href).hostname}catch(_){return}if(h===location.hostname)return;for(var i=0;i<S.length;i++)if(h.indexOf(S[i][0])>-1){window.va('event',{name:'Watch click',data:{service:S[i][1],page:pg()}});return}}document.addEventListener('click',on,true);document.addEventListener('auxclick',on,true)})();</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="/nav.js"></script>
-<script src="/snow.js" defer></script>
 </body>
 </html>
