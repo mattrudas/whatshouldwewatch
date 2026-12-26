@@ -156,12 +156,12 @@ function gameSlide(set, g, n, total, imgs, cat) {
       h({ gap: 12, flexWrap: 'wrap' }, g.on.map(o => pill(o.k, imgs.svc[o.k])))));
 }
 
+// Closing slide, per WSWW_Socials "10 · Outro": the cat, the tagline and the site name, centred.
 function outro(cat) {
-  return h({ width: W, height: H, fontFamily: 'Hanken Grotesk', backgroundImage: 'radial-gradient(circle at 50% 40%, #333 0%, #141414 75%)', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 44 },
+  return h({ width: W, height: H, fontFamily: 'Hanken Grotesk', backgroundImage: 'radial-gradient(circle at 50% 50%, #333 0%, #141414 75%)', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 44 },
     img(cat, { width: 220, height: 220 }),
-    t({ fontSize: 80, fontWeight: 500, lineHeight: 1.05, letterSpacing: -1.6, color: '#f5f5f5', textAlign: 'center', width: 820, justifyContent: 'center' }, 'Find where to watch anything'),
-    t({ fontSize: 34, color: 'rgba(245,245,245,0.7)', textAlign: 'center', width: 760, lineHeight: 1.35, justifyContent: 'center' }, 'Top 10s, new arrivals and live sports across every service.'),
-    t({ fontSize: 36, fontWeight: 600, color: '#141414', background: '#f5f5f5', padding: '24px 44px', borderRadius: 999 }, 'whatshouldwewatch.tv'));
+    t({ fontSize: 80, fontWeight: 500, lineHeight: 1.05, letterSpacing: -1.6, color: '#f5f5f5', textAlign: 'center', width: 820, justifyContent: 'center' }, 'Get the most out of your streaming'),
+    t({ fontSize: 36, fontWeight: 600, lineHeight: 1.2, color: '#f5f5f5' }, 'whatshouldwewatch.tv'));
 }
 
 function caption(set, games) {
@@ -183,7 +183,7 @@ export default async function handler(req, res) {
 
   if (!u.searchParams.has('slide')) {
     // Preview page: what this week's carousel will look like, and its caption.
-    const v = (set.stream ? (week || '') : games.length ? games[0].at.slice(0, 10) : '') + '-2';
+    const v = (set.stream ? (week || '') : games.length ? games[0].at.slice(0, 10) : '') + '-3';
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=600');
     res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · carousel preview</title>
