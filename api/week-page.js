@@ -62,7 +62,13 @@ export default async function handler(req, res) {
   const when = `${range(mon)}, ${mon.slice(0, 4)}`;
   const past = !!w;
   const shows = items.filter(x => x.ty === 'tv').length, movies = items.length - shows;
-  const top = [...items].sort((a, b) => b.pop - a.pop);
+  // The titles a searcher recognises lead: the week's headline picks, English-language titles, then genuinely
+  // new series, seasons and movies over library additions, then popularity and vote count. TMDB popularity
+  // alone tends to surface small international titles ("Galileo") above the ones people searched for.
+  const fame = x => (x.feat ? 4 : 0) + (HERO.has(String(x.t).toLowerCase()) ? 4 : 0)
+    + (x.lang === 'en' ? 1.5 : x.lang ? 0 : 0.75) + (x.kind === 'added' ? 0 : 1)
+    + Math.log10(1 + (x.pop || 0)) + 0.5 * Math.log10(1 + (x.votes || 0));
+  const top = [...items].sort((a, b) => fame(b) - fame(a) || b.pop - a.pop);
   const title = `New on ${where} ${past ? `the week of ${when}` : `this week (${when})`}: every new show & movie | Whatshouldwewatch.tv`;
   const count = [shows && `${shows} show${shows > 1 ? 's' : ''}`, movies && `${movies} movie${movies > 1 ? 's' : ''}`].filter(Boolean).join(' and ');
   const desc = items.length

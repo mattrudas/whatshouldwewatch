@@ -44,7 +44,7 @@ const PER_SERVICE = 40; // shows checked per service (most popular first)
 const MOVIES_PER_SERVICE = 20;
 
 // Everything new on the tracked services in the week starting `mon`.
-// -> { week, end, logos: {k: path}, items: [{ id, t, ty, y, kind: 'series'|'season'|'movie', sn, day, poster, backdrop, ov, pop, on: [k] }] }
+// -> { week, end, logos: {k: path}, items: [{ id, t, ty, y, kind: 'series'|'season'|'movie'|'added', sn, day, poster, backdrop, ov, pop, lang, votes, on: [k] }] }
 export async function getWeek(mon, token) {
   const end = weekEnd(mon);
   const { ids, logos } = await providerIds(token);
@@ -87,7 +87,7 @@ export async function getWeek(mon, token) {
     return {
       id, t: x.title || x.name, ty, y: date.slice(0, 4) || null, kind, sn, day,
       poster: x.poster_path || null, backdrop: x.backdrop_path || null,
-      ov: x.overview || '', pop: Math.round(x.popularity || 0), on: KEYS.filter(k => on.includes(k)),
+      ov: x.overview || '', pop: Math.round(x.popularity || 0), lang: x.original_language || null, votes: x.vote_count || 0, on: KEYS.filter(k => on.includes(k)),
     };
   }), 12);
 
@@ -120,6 +120,7 @@ export async function getWeek(mon, token) {
       id: `${ty}/${x.id}`, t: (x.title || x.name || '').toLowerCase() === h.t.toLowerCase() ? h.t : (x.title || x.name || h.t), ty, y: date.slice(0, 4) || null,
       kind: ty === 'movie' ? 'movie' : h.sn ? (h.sn === 1 ? 'series' : 'season') : 'added', sn: h.sn || null, day: h.day, ...(h.feature && { feat: true }),
       poster: x.poster_path || null, backdrop: x.backdrop_path || null, ov: x.overview || '', pop: Math.round(x.popularity || 0),
+      lang: x.original_language || null, votes: x.vote_count || 0,
     }, h.svc];
   }), 6);
   for (const h of hand) if (h) add(h[0], h[1]);
@@ -130,7 +131,7 @@ export async function getWeek(mon, token) {
   for (const d of await detected(mon, end)) {
     if (d.votes < 20 && !(d.y && d.y >= recent)) continue;
     if (!d.poster && !d.backdrop) continue;
-    add({ id: d.id, t: d.t, ty: d.ty, y: d.y, kind: d.ty === 'movie' ? 'movie' : 'added', sn: null, day: d.day, poster: d.poster, backdrop: d.backdrop, ov: d.ov || '', pop: d.pop || 0 }, d.svc);
+    add({ id: d.id, t: d.t, ty: d.ty, y: d.y, kind: d.ty === 'movie' ? 'movie' : 'added', sn: null, day: d.day, poster: d.poster, backdrop: d.backdrop, ov: d.ov || '', pop: d.pop || 0, lang: d.lang || null, votes: d.votes || 0 }, d.svc);
   }
 
   const items = [...byId.values()].map(x => ({ ...x, on: KEYS.filter(k => x.on.includes(k)) }))
