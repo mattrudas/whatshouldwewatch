@@ -100,3 +100,7 @@
     addEventListener('scroll', check, { passive: true }); check();
   })();
 })();
+
+/* Holiday movies link: shown in the footer during November and December only. */
+(() => { const m = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })).getMonth();
+  if (m !== 10 && m !== 11) document.querySelectorAll('a[href="/holiday-movies"]').forEach(a => a.remove()); })();

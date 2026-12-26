@@ -215,7 +215,7 @@ footer p{margin:0}
 <main><div class="wrap">
 ${backBtn(body)}${body}
 </div></main>
-<footer><nav class="flinks" aria-label="Site"><a href="/">Home</a><a href="/this-week">New this week</a><a href="/holiday-movies">Holiday movies</a><a href="/sports">Sports on TV</a><a href="/sports/football">NFL</a><a href="/sports/college-football">College football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
+<footer><nav class="flinks" aria-label="Site"><a href="/">Home</a><a href="/this-week">New this week</a>${[10, 11].includes(new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })).getMonth()) ? '<a href="/holiday-movies">Holiday movies</a>' : ''}<a href="/sports">Sports on TV</a><a href="/sports/football">NFL</a><a href="/sports/college-football">College football</a><a href="/sports/basketball">Basketball</a><a href="/sports/hockey">Hockey</a><a href="/sports/baseball">Baseball</a><a href="/sports/soccer">Soccer</a><a href="/about">About</a><a href="/privacy">Privacy</a></nav><p>Schedules and team logos: ESPN. Service logos: TMDB. Game times and channels can change; check the service before kickoff.</p></footer>
 <script>
 // Back returns to the exact spot on the previous page when they came from this site.
 (function(){var b=document.getElementById('back');if(!b)return;var on=false;try{on=!!document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1}catch(x){}
@@ -231,7 +231,7 @@ document.querySelectorAll('time[data-k]').forEach(el=>{const d=new Date(el.dateT
 <script>/* Quick answers: glide open and closed instead of snapping. */document.querySelectorAll('details.qa').forEach(function(d){var s=d.querySelector('summary'),c=d.querySelector('dl');if(!s||!c)return;s.addEventListener('click',function(e){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;e.preventDefault();if(d._a)return;var ease='cubic-bezier(.2,.7,.2,1)';if(!d.open){d.open=true;var h=c.scrollHeight-20;d._a=c.animate([{height:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingBottom:'20px',opacity:1}],{duration:320,easing:ease});d._a.onfinish=function(){d._a=null}}else{var h2=c.offsetHeight;d._a=c.animate([{height:(h2-20)+'px',paddingBottom:'20px',opacity:1},{height:'0px',paddingBottom:'0px',opacity:0}],{duration:260,easing:ease});d._a.onfinish=function(){d.open=false;d._a=null}}})});</script>
 <script src="/library.js"></script>
 <script src="/auth.js"></script>
-<script src="/nav.js"></script>
+<script src="/nav.js"></script><script src="/snow.js" defer></script>
 </body>
 </html>`;
 }
