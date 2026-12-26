@@ -791,7 +791,7 @@ const PIN={};
 // the line just says "Now on HBO Max".
 function heroW(w){const m=/^Out ([A-Z][a-z]{2}) (\d{1,2})$/.exec(w);if(!m)return w;const mo='JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1])/3;if(mo<0)return w;
  const today=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));today.setHours(0,0,0,0);
- let y=today.getFullYear();if(mo===11&&today.getMonth()===0)y--;return new Date(y,mo,+m[2])<today?'Now':w}
+ const d=new Date(today.getFullYear(),mo,+m[2]),half=182*864e5;if(today-d>half)d.setFullYear(d.getFullYear()+1);else if(d-today>half)d.setFullYear(d.getFullYear()-1);return d<today?'Now':w}
 // Holiday rows and links are featured from November 1 through Christmas Day only.
 function holidaySeason(){const t=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));const m=t.getMonth();return m===10||(m===11&&t.getDate()<=25)}
 const SZ={thumb:'w92',poster:'w342',backdrop:'w780',hero:'w1280'};
