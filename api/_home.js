@@ -105,7 +105,10 @@ function build(j, LOGO) {
   const rs = ((j.rising && j.rising.movie) || []).map(id => seen.get(id)).filter(Boolean)
     .map(x => { const k = order.find(k => (x.on || []).includes(k)); return k ? { t: x.t, k, kd: 'movie', why: (j.rising.why || {})[x.id] || '' } : null }).filter(Boolean);
   const riseH = rs.length < 5 ? '' : `<section class="row" aria-label="Trending today"><div class="rh"><h2>Trending today</h2></div><div class="strip">${rs.slice(0, 10).map((o, i) => tile(o, i, '', 1)).join('')}</div></section>`;
-  const hol = shown.find(([g]) => g === 'Holiday');
+  // Holiday is featured after the Top 10 from November 1 through Christmas Day (Pacific), like the browser render.
+  const pt = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
+  const holSeason = pt.getMonth() === 10 || (pt.getMonth() === 11 && pt.getDate() <= 25);
+  const hol = holSeason ? shown.find(([g]) => g === 'Holiday') : null;
   const rowsOut = hol ? shown.filter(r => r !== hol) : shown;
   const topT = 'Top 10 movies across all services';
   return row(topT, topT, 'top', XM, '') + riseH
