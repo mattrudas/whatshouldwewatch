@@ -187,10 +187,24 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=600');
     res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · carousel preview</title>
-<style>body{margin:0;background:#1c1c1c;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif;padding:32px}h1{font-weight:600;font-size:22px;margin:0 0 6px}p{margin:0 0 20px;opacity:.7}.row{display:flex;gap:16px;overflow-x:auto;padding-bottom:16px}.row a{flex:none}.row img{height:420px;border-radius:10px;display:block}pre{white-space:pre-wrap;background:#262626;padding:16px 20px;border-radius:10px;max-width:760px}</style></head><body>
+<style>body{margin:0;background:#1c1c1c;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif;padding:32px}.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 20px}.acts button{font:600 15px/1 system-ui,sans-serif;padding:12px 18px;border-radius:999px;border:0;cursor:pointer;background:#f5f5f5;color:#141414}.acts button+button{background:transparent;color:#f5f5f5;border:1px solid rgba(255,255,255,.25)}.acts button:disabled{opacity:.5}#st{opacity:.7;font-size:14px}h1{font-weight:600;font-size:22px;margin:0 0 6px}p{margin:0 0 20px;opacity:.7}.row{display:flex;gap:16px;overflow-x:auto;padding-bottom:16px}.row a{flex:none}.row img{height:420px;border-radius:10px;display:block}pre{white-space:pre-wrap;background:#262626;padding:16px 20px;border-radius:10px;max-width:760px}</style></head><body>
 <h1>${esc(title)}</h1><p>${games.length ? `${total} slides, 1080×1350. Click a slide to open it full size.` : (set.stream ? 'No new arrivals found this week.' : 'No games on the schedule this week.')}</p>
+${games.length ? `<div class="acts"><button id="dl" type="button">Download all ${total} slides</button><button id="cp" type="button">Copy caption</button><span id="st"></span></div>` : ''}
 <div class="row">${games.length ? Array.from({ length: total }, (_, i) => `<a href="/api/social?set=${key}&slide=${i + 1}&v=${v}"><img loading="lazy" src="/api/social?set=${key}&slide=${i + 1}&v=${v}" alt="Slide ${i + 1}"></a>`).join('') : ''}</div>
-<h1 style="margin-top:24px">Caption</h1><pre>${esc(caption(set, games))}</pre></body></html>`);
+<h1 style="margin-top:24px">Caption</h1><pre id="cap">${esc(caption(set, games))}</pre>
+<script>
+// Download all: on a phone that can share files (iPhone, Android), one share sheet with every slide ("Save Images" puts them
+// in Photos in order); elsewhere, each slide downloads as a numbered PNG.
+const N=${total},KEY=${JSON.stringify(key)},V=${JSON.stringify(v)},st=document.getElementById('st');
+const say=m=>{if(st)st.textContent=m};
+document.getElementById('dl')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;say('Getting slides…');
+ try{const files=[];for(let i=1;i<=N;i++){say('Getting slide '+i+' of '+N+'…');const r=await fetch('/api/social?set='+KEY+'&slide='+i+'&v='+V);const bl=await r.blob();files.push(new File([bl],KEY+'-'+String(i).padStart(2,'0')+'.png',{type:'image/png'}))}
+  const mobile=matchMedia('(pointer: coarse)').matches;
+  if(mobile&&navigator.canShare&&navigator.canShare({files})){say('');await navigator.share({files});say('Done')}
+  else{for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,250))}say('Saved '+files.length+' slides')}
+ }catch(err){say(err&&err.name==='AbortError'?'':'Something went wrong. Try again.')}b.disabled=false});
+document.getElementById('cp')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cap').textContent);say('Caption copied')}catch(e){say('Select the caption below and copy it')}});
+</script></body></html>`);
     return;
   }
 
