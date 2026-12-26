@@ -1095,9 +1095,10 @@ function parseAsk(raw){const q=(' '+norm(raw)+' ').replace(/\b(show|give|find|te
   (neg?out.no:out.g).push(g)}
  out.award=LEX.award.test(q);return out}
 // Fix near-miss spellings of the words the search reads ("chrimstas", "comdey", "netflx"), so a typo doesn't lose the genre.
-const FIX=(()=>{const V='christmas holiday holidays halloween thanksgiving festive winter comedy comedies funny hilarious horror scary spooky creepy thriller thrillers suspense mystery mysteries romance romantic documentary documentaries animated animation cartoon cartoons family action adventure drama dramas fantasy science fiction superhero korean reality crime detective murder zombie zombies musical netflix paramount peacock disney prime amazon apple movies movie shows series episodes'.split(' ');
- const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
- return raw=>raw.replace(/[A-Za-z]{5,}/g,w=>{const l=w.toLowerCase();if(V.includes(l))return w;let best=w,bd=9;for(const v of V){const d=lev(l,v);if(d<bd){bd=d;best=v}}return bd<=(l.length>=7?2:1)?best:w})})();
+const FIX=(()=>{const V='christmas xmas holiday holidays halloween thanksgiving festive winter comedy comedies funny hilarious horror scary spooky creepy thriller thrillers suspense mystery mysteries romance romantic documentary documentaries animated animation cartoon cartoons family action adventure drama dramas fantasy science fiction superhero korean reality crime detective murder zombie zombies musical netflix paramount peacock disney prime amazon apple movies movie shows series episodes'.split(' ');
+ // Edit distance where swapping two neighbouring letters counts as one edit ("comdey", "moive").
+ const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?d[i-2][j-2]+1:9):j}return d[a.length][b.length]};
+ return raw=>raw.replace(/[A-Za-z]{4,}/g,w=>{const l=w.toLowerCase();if(V.includes(l))return w;let best=w,bd=9;for(const v of V){const d=lev(l,v);if(d<bd){bd=d;best=v}}return bd<=(l.length>=7?2:1)?best:w})})();
 const AWT=new Set(AW.map(a=>a.t));
 function askRank(I){
  return IDX.map(o=>{const gs=gOf(o.t);let sc=0,why=[];
