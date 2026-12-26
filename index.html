@@ -323,10 +323,11 @@ dialog.md.out::backdrop{animation:mdFadeOut .28s ease forwards}
 .md-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--hov);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .md-x svg{width:18px;height:18px}
 dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
-#searchDlg{margin:max(24px,10vh) auto auto;height:min(620px,calc(100dvh - max(24px,10vh) - 24px));max-height:none}
+/* Fixed height that fits the empty state (suggestions + 3 trending titles), centred on the page; results scroll inside, so the box never resizes. */
+#searchDlg{margin:auto;height:min(528px,calc(100dvh - 48px));max-height:none}
 #searchDlg .sres{overscroll-behavior:contain;flex:1;min-height:0;scrollbar-width:none}
 #searchDlg .sres::-webkit-scrollbar{display:none}
-@media(max-width:600px){#searchDlg{margin:12px auto auto;height:calc(100dvh - 24px)}}
+@media(max-width:600px){#searchDlg{height:calc(100dvh - 24px)}}
 .sgn{padding:36px 32px 32px;text-align:center}
 .sgn h2{font:500 24px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 6px}
 .sgn>p{margin:0;color:var(--dim);font-size:15px}
