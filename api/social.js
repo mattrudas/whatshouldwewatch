@@ -1,5 +1,6 @@
 // /api/social: Instagram carousel slides drawn from the live schedule, so a week's posts make themselves.
 //   /api/social?set=nba           -> a preview page: every slide, plus a ready-to-paste caption
+//   sets: new (new on streaming this week), nba, nfl, bowls (bowl games and the CFP)
 //   /api/social?set=nba&slide=N   -> slide N as a 1080x1350 image (4:5, the tallest ratio Instagram's API accepts)
 // Layout follows the Figma mockups (Email-Marketing-v2 > Sketches > "WSWW · Instagram carousels"): a cover listing
 // the week's games, one slide per game on the site's diagonal team-colour split, then a closing slide.
@@ -8,12 +9,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ImageResponse } from '@vercel/og';
 import { getGames, logos, SVC } from './_sports.js';
-import { TMDB_IMG } from './_util.js';
+import { TMDB_IMG, BASE } from './_util.js';
 import { esc } from './_layout.js';
 
 const W = 1080, H = 1350;
 const SETS = {
-  nba: { lg: 'NBA', name: 'NBA', sport: 'basketball', glow: ['#c9082a', '#17408b'], tags: '#NBA #Basketball #WhatToWatch #Streaming' },
+  new: { stream: true, name: 'New', glow: ['#e50914', '#5b2be0'], emoji: '🍿', tags: '#NewOnNetflix #NewOnStreaming #WhatToWatch #Streaming #TVShows #Movies' },
+  nba: { lg: 'NBA', name: 'NBA', sport: 'basketball', glow: ['#c9082a', '#17408b'], emoji: '🏀', tags: '#NBA #Basketball #WhatToWatch #Streaming' },
+  nfl: { lg: 'NFL', name: 'NFL', sport: 'football', glow: ['#013369', '#d50a0a'], emoji: '🏈', tags: '#NFL #Football #WhatToWatch #Streaming' },
+  // Bowl season and the College Football Playoff: only named games (bowls, CFP rounds), the playoff first.
+  bowls: { lg: 'College Football', name: 'Bowl games', sport: 'college-football', glow: ['#b8860b', '#1f4e9a'], emoji: '🏈', named: true, tags: '#CollegeFootball #BowlSeason #CFP #CFBPlayoff #WhatToWatch' },
 };
 // Networks most people get, first: a broadcast game outranks a cable one, which outranks NBA TV.
 const NET_RANK = { ABC: 0, NBC: 0, CBS: 0, FOX: 0, ESPN: 1, TNT: 1, 'Prime Video': 1, Peacock: 1, ESPN2: 2, 'NBA TV': 3 };
@@ -53,11 +58,60 @@ const dayLabel = iso => holiday(iso) || ET({ weekday: 'long' }).format(new Date(
 // The set's games: the week's best-placed (broadcast first), up to 8, then shown in order of tip-off.
 async function load(key) {
   const set = SETS[key];
+  if (set.stream) return loadStream(set);
   const [games, L] = await Promise.all([getGames(), logos()]);
-  const rank = g => Math.min(...(g.tv || []).map(n => NET_RANK[n] ?? 4), 4);
-  const pick = games.filter(g => g.lg === set.lg && !g.live).sort((a, b) => rank(a) - rank(b) || new Date(a.at) - new Date(b.at)).slice(0, 8)
+  const rank = g => (set.named ? (/CFP/.test(g.ev || '') ? 0 : 1) * 10 : 0) + Math.min(...(g.tv || []).map(n => NET_RANK[n] ?? 4), 4);
+  // The next 7 days only (college football's schedule looks further ahead).
+  const until = Date.now() + 7 * 864e5;
+  const pick = games.filter(g => g.lg === set.lg && !g.live && new Date(g.at) < until && (!set.named || g.ev)).sort((a, b) => rank(a) - rank(b) || new Date(a.at) - new Date(b.at)).slice(0, 8)
     .sort((a, b) => new Date(a.at) - new Date(b.at));
   return { set, games: pick, L };
+}
+
+// New on streaming: this week's arrivals (the same data as /this-week), the ones people recognise first.
+// Ranked like the /this-week descriptions: headline picks, English-language, new over library, then popularity.
+const fame = x => (x.feat ? 4 : 0) + (x.lang === 'en' ? 1.5 : x.lang ? 0 : 0.75) + (x.kind === 'added' ? 0 : 1)
+  + Math.log10(1 + (x.pop || 0)) + 0.5 * Math.log10(1 + (x.votes || 0));
+async function loadStream(set) {
+  let d = null;
+  try { const r = await fetch(`${BASE}/api/week-page?data=1`, { signal: AbortSignal.timeout(8000) }); if (r.ok) d = await r.json() } catch (e) { /* empty */ }
+  const items = ((d && d.items) || []).filter(x => x.backdrop && x.on.length);
+  const pick = [...items].sort((a, b) => fame(b) - fame(a) || b.pop - a.pop).slice(0, 8).sort((a, b) => a.day.localeCompare(b.day) || fame(b) - fame(a));
+  return { set, games: pick, L: (d && d.logos) || {}, week: d && d.week, end: d && d.end };
+}
+const kindLabel = x => x.kind === 'series' ? 'New series' : x.kind === 'season' ? `Season ${x.sn}` : x.kind === 'added' ? (x.ty === 'movie' ? 'Movie' : 'Series') : 'New movie';
+const dayOf = d => new Date(d + 'T12:00:00Z');
+const wd = d => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long' }).format(dayOf(d));
+const wds = d => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(dayOf(d));
+const mdU = d => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(dayOf(d));
+const rangeU = (a, b) => { const x = mdU(a), y = mdU(b); return x.split(' ')[0] === y.split(' ')[0] ? `${x}–${y.split(' ')[1]}` : `${x} – ${y}` };
+
+function streamCover(set, xs, imgs, cat, wk) {
+  const [a, b] = set.glow;
+  return h({ width: W, height: H, background: '#141414', position: 'relative', fontFamily: 'Hanken Grotesk' },
+    h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: `radial-gradient(circle at 15% 10%, ${a}99 0%, ${a}00 55%), radial-gradient(circle at 90% 95%, ${b}99 0%, ${b}00 55%)` }),
+    topBar(cat, null),
+    h({ position: 'absolute', top: 180, left: 72, width: 936, flexDirection: 'column', gap: 20 },
+      t({ fontSize: 34, fontWeight: 600, color: 'rgba(245,245,245,0.75)' }, wk),
+      t({ fontSize: 104, fontWeight: 500, lineHeight: 1, letterSpacing: -2.1, color: '#f5f5f5' }, 'New on streaming this week')),
+    h({ position: 'absolute', bottom: 80, left: 72, width: 936, flexDirection: 'column' },
+      xs.map((x, i) => h({ alignItems: 'center', gap: 22, padding: '9px 0', borderTop: i ? '1.5px solid rgba(255,255,255,0.12)' : 'none' },
+        img(imgs.poster[x.id], { width: 44, height: 66, borderRadius: 8, objectFit: 'cover', background: '#262626' }),
+        h({ flexDirection: 'column', gap: 2, width: 860 },
+          t({ fontSize: 30, fontWeight: 600, color: '#f5f5f5', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: 860 }, x.t),
+          t({ fontSize: 23, color: 'rgba(245,245,245,0.65)' }, `${wds(x.day)} · ${kindLabel(x)} · ${x.on.map(k => SVC[k] ? SVC[k].n : k).join(', ')}`))))));
+}
+
+function titleSlide(set, x, n, total, imgs, cat) {
+  const long = x.t.length > 22, vlong = x.t.length > 40;
+  return h({ width: W, height: H, position: 'relative', fontFamily: 'Hanken Grotesk', background: '#141414' },
+    img(imgs.backdrop[x.id], { position: 'absolute', top: 0, left: 0, width: W, height: 860, objectFit: 'cover' }),
+    h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 16%, rgba(20,20,20,0) 38%, rgba(20,20,20,0.9) 60%, #141414 70%)' }),
+    topBar(cat, `${n}/${total}`),
+    h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexDirection: 'column', gap: 24 },
+      t({ fontSize: 32, fontWeight: 600, color: 'rgba(245,245,245,0.8)' }, `${kindLabel(x)} · ${wd(x.day)}, ${mdU(x.day)}`),
+      t({ fontSize: vlong ? 72 : long ? 92 : 112, fontWeight: 500, lineHeight: 1, letterSpacing: -2.2, color: '#f5f5f5' }, x.t),
+      h({ gap: 12, flexWrap: 'wrap' }, x.on.filter(k => SVC[k]).map(k => pill(k, imgs.svc[k])))));
 }
 
 const channel = g => (g.tv && g.tv.length ? g.tv : [...new Set(g.on.map(o => o.via).filter(Boolean))]).join(' & ') || SVC[g.on[0].k].n;
@@ -89,7 +143,7 @@ function cover(set, games, imgs, cat) {
         h({ alignItems: 'center' }, [imgs.logo[g.away.n], imgs.logo[g.home.n]].map((s, j) => h({ width: z.c, height: z.c, borderRadius: z.c / 2, background: '#262626', border: '3px solid #141414', marginLeft: j ? -12 : 0, alignItems: 'center', justifyContent: 'center' }, img(s, { width: z.c * 0.68, height: z.c * 0.68 })))),
         h({ flexDirection: 'column', gap: 2 },
           t({ fontSize: z.f1, fontWeight: 600, color: '#f5f5f5' }, `${g.away.n} vs ${g.home.n}`),
-          t({ fontSize: z.f2, color: 'rgba(245,245,245,0.65)' }, `${dayName(g.at)} ${clock(g.at)} ET · ${channel(g)}`))))));
+          t({ fontSize: z.f2, color: 'rgba(245,245,245,0.65)' }, `${g.ev ? g.ev + ' · ' : ''}${dayName(g.at)} ${clock(g.at)} ET · ${channel(g)}`))))));
 }
 
 function gameSlide(set, g, n, total, imgs, cat) {
@@ -101,7 +155,7 @@ function gameSlide(set, g, n, total, imgs, cat) {
     h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 14%, rgba(20,20,20,0) 46%, rgba(20,20,20,0.92) 68%, #141414 100%)' }),
     topBar(cat, `${n}/${total}`),
     h({ position: 'absolute', bottom: 88, left: 72, width: 936, flexDirection: 'column', gap: 24 },
-      t({ fontSize: 32, fontWeight: 600, color: 'rgba(245,245,245,0.8)' }, `${set.name} · ${dayLabel(g.at)}`),
+      t({ fontSize: 32, fontWeight: 600, color: 'rgba(245,245,245,0.8)' }, `${g.ev || set.name} · ${dayLabel(g.at)}`),
       t({ fontSize: long ? 96 : 112, fontWeight: 500, lineHeight: 1, letterSpacing: -2.2, color: '#f5f5f5' }, `${g.away.n} vs ${g.home.n}`),
       t({ fontSize: 36, color: 'rgba(245,245,245,0.8)' }, `${longDate(g.at)} · ${clock(g.at)} ET · On ${channel(g)}`),
       h({ gap: 12, flexWrap: 'wrap' }, g.on.map(o => pill(o.k, imgs.svc[o.k])))));
@@ -116,32 +170,53 @@ function outro(cat) {
 }
 
 function caption(set, games) {
-  const lines = games.map(g => `${dayName(g.at)} ${clock(g.at)} ET · ${g.away.n} vs ${g.home.n} · ${channel(g)} (${g.on.map(o => SVC[o.k].n).join(', ')})`);
-  return `${set.name} on streaming this week 🏀\n\n${lines.join('\n')}\n\nEvery game, channel and stream: whatshouldwewatch.tv/sports/${set.sport}\n\n${set.tags}`;
+  if (set.stream) {
+    const lines = games.map(x => `${wds(x.day)} · ${x.t} (${kindLabel(x)}) · ${x.on.map(k => SVC[k] ? SVC[k].n : k).join(', ')}`);
+    return `New on streaming this week ${set.emoji}\n\n${lines.join('\n')}\n\nEverything new, day by day: whatshouldwewatch.tv/this-week\n\n${set.tags}`;
+  }
+  const lines = games.map(g => `${dayName(g.at)} ${clock(g.at)} ET · ${g.ev ? g.ev + ': ' : ''}${g.away.n} vs ${g.home.n} · ${channel(g)} (${g.on.map(o => SVC[o.k].n).join(', ')})`);
+  return `${set.name} on streaming this week ${set.emoji}\n\n${lines.join('\n')}\n\nEvery game, channel and stream: whatshouldwewatch.tv/sports/${set.sport}\n\n${set.tags}`;
 }
 
 export default async function handler(req, res) {
   const u = new URL(req.url, 'https://x');
   const key = u.searchParams.get('set') || 'nba';
   if (!SETS[key]) { res.status(404).send('Unknown set'); return }
-  const { set, games, L } = await load(key);
+  const { set, games, L, week, end } = await load(key);
   const total = games.length + 2;
+  const title = set.stream ? 'New on streaming this week' : `${set.name} on streaming this week`;
 
   if (!u.searchParams.has('slide')) {
     // Preview page: what this week's carousel will look like, and its caption.
-    const v = games.length ? games[0].at.slice(0, 10) : '';
+    const v = set.stream ? (week || '') : games.length ? games[0].at.slice(0, 10) : '';
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=600');
-    res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(set.name)} carousel preview</title>
+    res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · carousel preview</title>
 <style>body{margin:0;background:#1c1c1c;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif;padding:32px}h1{font-weight:600;font-size:22px;margin:0 0 6px}p{margin:0 0 20px;opacity:.7}.row{display:flex;gap:16px;overflow-x:auto;padding-bottom:16px}.row a{flex:none}.row img{height:420px;border-radius:10px;display:block}pre{white-space:pre-wrap;background:#262626;padding:16px 20px;border-radius:10px;max-width:760px}</style></head><body>
-<h1>${esc(set.name)} on streaming this week</h1><p>${games.length ? `${total} slides, 1080×1350. Click a slide to open it full size.` : 'No games on the schedule this week.'}</p>
+<h1>${esc(title)}</h1><p>${games.length ? `${total} slides, 1080×1350. Click a slide to open it full size.` : (set.stream ? 'No new arrivals found this week.' : 'No games on the schedule this week.')}</p>
 <div class="row">${games.length ? Array.from({ length: total }, (_, i) => `<a href="/api/social?set=${key}&slide=${i + 1}&v=${v}"><img loading="lazy" src="/api/social?set=${key}&slide=${i + 1}&v=${v}" alt="Slide ${i + 1}"></a>`).join('') : ''}</div>
 <h1 style="margin-top:24px">Caption</h1><pre>${esc(caption(set, games))}</pre></body></html>`);
     return;
   }
 
   const n = Math.max(1, Math.min(total, parseInt(u.searchParams.get('slide'), 10) || 1));
-  if (!games.length) { res.status(404).send('No games this week'); return }
+  if (!games.length) { res.status(404).send('Nothing this week'); return }
+  if (set.stream) {
+    const need = n === 1 ? games : n === total ? [] : [games[n - 2]];
+    const poster = {}, backdrop = {}, svc = {};
+    await Promise.all([
+      ...(n === 1 ? need.map(async x => { poster[x.id] = x.poster ? await dataUri(`${TMDB_IMG}w154${x.poster}`) : '' }) : []),
+      ...(n > 1 && n < total ? [(async () => { const x = need[0]; backdrop[x.id] = await dataUri(`${TMDB_IMG}w1280${x.backdrop}`) })(),
+        ...need[0].on.map(async k => { svc[k] = L[k] ? await dataUri(`${TMDB_IMG}w92${L[k]}`) : '' })] : []),
+    ]);
+    const imgs = { poster, backdrop, svc };
+    const el = n === 1 ? streamCover(set, games, imgs, CAT, week && end ? rangeU(week, end) : 'This week') : n === total ? outro(CAT) : titleSlide(set, games[n - 2], n, total, imgs, CAT);
+    const r = new ImageResponse(el, { width: W, height: H, fonts: fonts() });
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=3600');
+    res.status(200).send(Buffer.from(await r.arrayBuffer()));
+    return;
+  }
   // Only the images this slide needs.
   const need = n === 1 ? games : n === total ? [] : [games[n - 2]];
   const logo = {}, svc = {};
