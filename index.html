@@ -1123,6 +1123,14 @@ function likeTarget(raw){const m=raw.match(LIKE);if(!m)return null;let t=m[1].sp
  t=t.replace(/^["“'‘]|["”'’]$/g,'').replace(/^(?:the (?:movie|film|show|series)|watching)\s+/i,'').replace(/\s+(?:the )?(?:movie|film|show|series|tv show)$/i,'').trim();
  if(t.length<2||/^(it|this|that|something|anything|them)$/i.test(t))return null;return{t,rest:raw.replace(m[1].split(CUT)[0],' ')}}
 const SIM=new Map();let simTimer=0;
+// "Shows like Severance": keep recommendations that share the source's genres, most shared first.
+// Drama counts for little (almost everything is a drama). If the genre filter leaves too few, fall back to TMDB's order.
+function likeRank(src,recs){const sg=(src&&src.g)||[];if(!sg.length)return recs;
+ const w=g=>g==='Drama'?0.25:1,score=r=>(r.g||[]).filter(g=>sg.includes(g)).reduce((a,g)=>a+w(g),0);
+ const xs=recs.map((r,i)=>({r,i,s:score(r)})),two=xs.filter(x=>x.s>=2),one=xs.filter(x=>x.s>=1);
+ // Two shared genres (Thriller + Sci-Fi for Severance) when there are enough of those, else one, else TMDB's order.
+ return (two.length>=8?two:one.length>=6?one:xs).sort((a,b)=>b.s-a.s||a.i-b.i).map(x=>x.r)}
+const likeTags=src=>[`<span>Like ${esc(src.t)}</span>`,...((src.g||[]).filter(g=>g!=='Drama'||src.g.length===1).slice(0,3).map(g=>`<span>${esc(g)}</span>`))];
 function getSimilar(q,ty){const key=q.toLowerCase()+'|'+ty;if(!SIM.has(key))SIM.set(key,fetch('/api/similar?'+new URLSearchParams(ty?{q,type:ty}:{q})).then(r=>r.ok?r.json():null).catch(()=>null));return SIM.get(key)}
 function drawLike(L,raw){const I=parseAsk(FIX(L.rest)),tok=raw;
  const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`)].filter(Boolean);
@@ -1132,11 +1140,12 @@ function drawLike(L,raw){const I=parseAsk(FIX(L.rest)),tok=raw;
   const src=j.source;
   let recs=j.recs.filter(r=>(r.on.length||r.rent)&&(!I.kind||r.ty===I.kind)&&(!I.svc.length||r.on.some(k=>I.svc.includes(k)))&&!I.no.some(g=>r.g.includes(g)));
   if(I.g.length)recs=recs.filter(r=>r.g.some(g=>I.g.includes(g)));
-  recs=recs.map((r,i)=>[r,i]).sort((a,b)=>(!a[0].on.length)-(!b[0].on.length)||a[1]-b[1]).map(x=>x[0]);
+  recs=likeRank(src,recs).map((r,i)=>[r,i]).sort((a,b)=>(!a[0].on.length)-(!b[0].on.length)||a[1]-b[1]).map(x=>x[0]);
+  const gt=(src.g||[]).filter(g=>!I.g.includes(g)&&(g!=='Drama'||src.g.length===1)).slice(0,3).map(g=>`<span>${esc(g)}</span>`);
   recs.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
   const items=recs.slice(0,12).map(r=>{const k=I.svc.find(x=>r.on.includes(x))||r.on[0]||'rent';const also=r.on.filter(x=>x!==k).map(x=>S[x].n);
    return{t:r.t,ty:r.ty,k,why:[r.y,also.length?'Also on '+also.join(', '):''].filter(Boolean).join(' · ')}});
-  const head=`<div class="slike">${src.poster?`<img src="${IMG}w92${src.poster}" alt="">`:''}<div><small>Because you liked</small><b>${esc(src.t)}${src.y?` <span>(${src.y})</span>`:''}</b>${tags.length?`<div class="sint" style="padding:6px 0 0">${tags.join('')}</div>`:''}</div></div>`;
+  const head=`<div class="slike">${src.poster?`<img src="${IMG}w92${src.poster}" alt="">`:''}<div><small>Because you liked</small><b>${esc(src.t)}${src.y?` <span>(${src.y})</span>`:''}</b>${tags.length||gt.length?`<div class="sint" style="padding:6px 0 0">${tags.join('')}${gt.join('')}</div>`:''}</div></div>`;
   sres.innerHTML=head+(items.length?items.map(srItem).join(''):`<p class="sempty">Nothing like ${esc(src.t)} is streaming${I.svc.length?' on '+I.svc.map(k=>S[k].n).join(' or '):''} right now. Try removing a filter.</p>`);attachArt(sres)}),400)}
 // ---- Games in search: "Chiefs game this week", "lakers tonight", "where is the cowboys game" ----
 let WK=null,WKD=null;const getWeek=()=>WK||(WK=fetch('/api/sports?days=7').then(r=>r.ok?r.json():null).then(j=>(WKD=(j&&j.games)||[])).catch(()=>(WKD=[])));
@@ -1227,6 +1236,8 @@ window.__results=()=>{const raw=urlQ(),tok=++rTok,head=document.getElementById('
  // "Something like X"
  if(L)jobs.push(getSimilar(L.t,I.kind).then(j=>{if(!j||!j.source)return;let recs=j.recs.filter(r=>(r.on.length||r.rent)&&(!I.kind||r.ty===I.kind)&&(!I.svc.length||r.on.some(k=>I.svc.includes(k)))&&!I.no.some(g=>r.g.includes(g)));
   if(I.g.length)recs=recs.filter(r=>r.g.some(g=>I.g.includes(g)));
+  recs=likeRank(j.source,recs);
+  const ints=head.querySelector('.srp-int');if(ints&&tok===rTok){const ed=ints.querySelector('.srp-edit');ints.innerHTML='Looking for '+[...tags,...likeTags(j.source).filter(x=>!tags.includes(x))].join('');ints.append(ed)}
   recs.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
   ex.like=grid('srp-l',`Because you liked ${esc(j.source.t)}`,uniq(recs.slice(0,24).map(r=>({t:r.t,ty:r.ty,k:I.svc.find(x=>r.on.includes(x))||r.on[0]||'rent'}))))}));
  // Teams and games
