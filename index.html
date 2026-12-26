@@ -119,7 +119,7 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px}
 .lgrid .tile{scroll-snap-align:none}
 body.searchmode header.band{display:none}
-.srp-int{padding:14px 0 0}.srp-int .srp-edit{margin-left:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.srp-int .srp-edit:hover{background:var(--hov)}
+.sint.srp-int{padding:14px 0 0}.srp-int .srp-edit{margin-left:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.srp-int .srp-edit:hover{background:var(--hov)}
 .srp{margin-bottom:clamp(28px,3vw,40px)}.srp>h2{font:500 22px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 16px}
 .srp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:4px 18px;margin:0 -12px}
 .srp-none p{color:var(--dim);font-size:15px;margin:0 0 16px}.srp-none .sex a{text-decoration:none}
@@ -1215,13 +1215,14 @@ window.__results=()=>{const raw=urlQ(),tok=++rTok,head=document.getElementById('
  const seen=new Set(),uniq=xs=>xs.filter(o=>{const k=o.t+'|'+o.ty;if(seen.has(k))return false;seen.add(k);return true});
  const hits=L?[]:uniq(askRank(I).filter(o=>meant||o.sc>=12).slice(0,30).map(o=>({t:o.t,k:o.k,ty:o.ty})));
  const none=`<section class="srp srp-none"><h2>No matches for “${esc(raw)}”</h2><p>Try a title, a genre like “cozy mysteries”, a streaming service, or a team like “Chiefs game this week”.</p><div class="sex">${EX.map(x=>`<a class="sexl" href="/?q=${encodeURIComponent(x)}"><button type="button" tabindex="-1">${esc(x)}</button></a>`).join('')}</div></section>`;
- const draw=(extra)=>{if(tok!==rTok)return;out.innerHTML=`<section class="lv">${extra.top||''}${grid('srp-m',L?'':meant?'Top matches':'Titles',hits)}${extra.like||''}${extra.sports||''}${!hits.length&&!extra.top&&!extra.like&&!extra.sports&&extra.done?none:''}</section>`;attachArt()};
+ // A team or game search ("lakers") leads with Sports unless the words are also a title's exact name.
+ const draw=(extra)=>{if(tok!==rTok)return;const spFirst=extra.sports&&!extra.exact&&!meant;out.innerHTML=`<section class="lv">${spFirst?extra.sports:''}${extra.top||''}${grid('srp-m',L?'':meant?'Top matches':'Titles',hits)}${extra.like||''}${spFirst?'':extra.sports||''}${!hits.length&&!extra.top&&!extra.like&&!extra.sports&&extra.done?none:''}</section>`;attachArt()};
  const ex={};draw(ex);
  const jobs=[];
  // Exact or close title names ("fight club")
  if(!L&&raw.length>1)jobs.push(findTitle(raw).then(ms=>{const ok=ms.filter(m=>m.on.length||m.rent),exact=ok.filter(m=>m.exact);const show=(exact.length?exact:hits.length?[]:ok).slice(0,6);
   show.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
-  const xs=uniq(show.map(r=>({t:r.t,ty:r.ty,k:r.on[0]||'rent'})));if(xs.length)ex.top=grid('srp-t',exact.length?'Title match':'Titles',xs)}));
+  const xs=uniq(show.map(r=>({t:r.t,ty:r.ty,k:r.on[0]||'rent'})));if(xs.length){ex.top=grid('srp-t',exact.length?'Title match':'Titles',xs);ex.exact=!!exact.length}}));
  // "Something like X"
  if(L)jobs.push(getSimilar(L.t,I.kind).then(j=>{if(!j||!j.source)return;let recs=j.recs.filter(r=>(r.on.length||r.rent)&&(!I.kind||r.ty===I.kind)&&(!I.svc.length||r.on.some(k=>I.svc.includes(k)))&&!I.no.some(g=>r.g.includes(g)));
   if(I.g.length)recs=recs.filter(r=>r.g.some(g=>I.g.includes(g)));
