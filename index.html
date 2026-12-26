@@ -118,6 +118,11 @@ body.listmode #out .lv{padding-top:clamp(20px,2.5vw,32px)}
 .lvback svg{width:18px;height:18px}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px}
 .lgrid .tile{scroll-snap-align:none}
+body.searchmode header.band{display:none}
+.sint.srp-int{padding:14px 0 0}.srp-int .srp-edit{margin-left:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.srp-int .srp-edit:hover{background:var(--hov)}
+.srp{margin-bottom:clamp(28px,3vw,40px)}.srp>h2{font:500 22px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 16px}
+.srp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:4px 18px;margin:0 -12px}
+.srp-none p{color:var(--dim);font-size:15px;margin:0 0 16px}.srp-none .sex a{text-decoration:none}
 #out.entering .lgrid>*{animation:rise .8s cubic-bezier(.22,.8,.3,1) both}
 .row{margin-top:clamp(40px,5vw,64px)}
 .cine{margin-top:clamp(40px,5vw,64px);padding:clamp(40px,5vw,60px) 0 clamp(44px,5.5vw,64px);background:radial-gradient(75% 130% at 12% -10%,rgba(242,183,5,.26),rgba(242,183,5,0) 58%),radial-gradient(65% 110% at 100% 110%,rgba(190,45,25,.24),rgba(190,45,25,0) 62%),linear-gradient(180deg,#17130f 0%,#0b0a09 100%);color:#fff;position:relative}
@@ -318,8 +323,10 @@ dialog.md.out::backdrop{animation:mdFadeOut .28s ease forwards}
 .md-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--hov);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .md-x svg{width:18px;height:18px}
 dialog.md.signdlg{width:min(420px,calc(100vw - 32px))}
-#searchDlg{margin:auto;max-height:calc(100vh - 48px)}
-#searchDlg .sres{overscroll-behavior:contain}
+#searchDlg{margin:max(24px,10vh) auto auto;height:min(620px,calc(100dvh - max(24px,10vh) - 24px));max-height:none}
+#searchDlg .sres{overscroll-behavior:contain;flex:1;min-height:0;scrollbar-width:none}
+#searchDlg .sres::-webkit-scrollbar{display:none}
+@media(max-width:600px){#searchDlg{margin:12px auto auto;height:calc(100dvh - 24px)}}
 .sgn{padding:36px 32px 32px;text-align:center}
 .sgn h2{font:500 24px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 6px}
 .sgn>p{margin:0;color:var(--dim);font-size:15px}
@@ -745,6 +752,7 @@ window.WSHome={keep:KEEP,all:order.length,get:()=>[...st.on].filter(k=>order.inc
 // The genre always comes from the address (/?list=Comedy), so "See more" on a genre row and the Genre dropdown open the same page.
 // The Top 50 list carries its genre separately: /?list=top&genre=Comedy.
 const urlTop=()=>new URLSearchParams(location.search).get('list')==='top';
+const urlQ=()=>(new URLSearchParams(location.search).get('q')||'').trim();
 const urlGenre=()=>{const l=new URLSearchParams(location.search).get(urlTop()?'genre':'list');return GN.includes(l)?l:''};
 const listUrl=(g,top)=>top?'?list=top'+(g?'&genre='+encodeURIComponent(g):''):g?'?list='+encodeURIComponent(g):'./';
 const loadSt=(force)=>{st.genre=urlGenre();try{const s=JSON.parse(sessionStorage.getItem('stv3')||'null');if(s&&(force||KEEP)&&Date.now()-(s.t||0)<18e5){if(['all','movie','tv','sports'].includes(s.kind))st.kind=s.kind;{const SPN=['NFL','College Football','Basketball','Hockey','Baseball','Soccer'];st.sports=new Set((Array.isArray(s.sports)?s.sports:[s.sport]).filter(x=>SPN.includes(x)))}if(Array.isArray(s.on)&&s.on.length){const v=s.on.filter(k=>order.includes(k)||SPORT_ONLY.includes(k));if(v.length)st.on=new Set(v)}}}catch(e){}};loadSt();
@@ -864,6 +872,9 @@ function render(){
  if(window.WSHome&&WSHome.onChange)WSHome.onChange([...st.on].filter(k=>order.includes(k)));
  drawChips();drawSrc();
  document.getElementById('genre').closest('.gsel').style.display=st.kind==='sports'?'none':'';document.querySelector('.bar-f').classList.toggle('is-sp',st.kind==='sports');chips.classList.toggle('nosp',st.kind==='sports'||st.kind==='tv');document.getElementById('sportG').style.display=st.kind==='sports'?'':'none';
+ // Search results page (/?q=…): built by window.__results further down.
+ if(urlQ()){document.body.classList.add('listmode','searchmode');(window.__results?window.__results():setTimeout(()=>window.__results&&window.__results()));return}
+ document.body.classList.remove('searchmode');
  if(st.kind==='sports'){renderSports();return}
  window.__spHero&&window.__spHero(null);
  const best=new Map();
@@ -1083,6 +1094,11 @@ function parseAsk(raw){const q=(' '+norm(raw)+' ').replace(/\b(show|give|find|te
   let neg=false;for(const w of m){const at=q.indexOf(w);if(LEX.neg.test(q.slice(Math.max(0,at-30),at)))neg=true}
   (neg?out.no:out.g).push(g)}
  out.award=LEX.award.test(q);return out}
+// Fix near-miss spellings of the words the search reads ("chrimstas", "comdey", "netflx"), so a typo doesn't lose the genre.
+const FIX=(()=>{const V='christmas xmas holiday holidays halloween thanksgiving festive winter comedy comedies funny hilarious horror scary spooky creepy thriller thrillers suspense mystery mysteries romance romantic documentary documentaries animated animation cartoon cartoons family action adventure drama dramas fantasy science fiction superhero korean reality crime detective murder zombie zombies musical netflix paramount peacock disney prime amazon apple movies movie shows series episodes'.split(' ');
+ // Edit distance where swapping two neighbouring letters counts as one edit ("comdey", "moive").
+ const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?d[i-2][j-2]+1:9):j}return d[a.length][b.length]};
+ return raw=>raw.replace(/[A-Za-z]{4,}/g,w=>{const l=w.toLowerCase();if(V.includes(l))return w;let best=w,bd=9;for(const v of V){const d=lev(l,v);if(d<bd){bd=d;best=v}}return bd<=(l.length>=7?2:1)?best:w})})();
 const AWT=new Set(AW.map(a=>a.t));
 function askRank(I){
  return IDX.map(o=>{const gs=gOf(o.t);let sc=0,why=[];
@@ -1107,7 +1123,7 @@ function likeTarget(raw){const m=raw.match(LIKE);if(!m)return null;let t=m[1].sp
  if(t.length<2||/^(it|this|that|something|anything|them)$/i.test(t))return null;return{t,rest:raw.replace(m[1].split(CUT)[0],' ')}}
 const SIM=new Map();let simTimer=0;
 function getSimilar(q,ty){const key=q.toLowerCase()+'|'+ty;if(!SIM.has(key))SIM.set(key,fetch('/api/similar?'+new URLSearchParams(ty?{q,type:ty}:{q})).then(r=>r.ok?r.json():null).catch(()=>null));return SIM.get(key)}
-function drawLike(L,raw){const I=parseAsk(L.rest),tok=raw;
+function drawLike(L,raw){const I=parseAsk(FIX(L.rest)),tok=raw;
  const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`)].filter(Boolean);
  sres.innerHTML=`<div class="sint">Finding titles like <span>${esc(L.t)}</span>${tags.join('')}</div><p class="sempty">Looking it up…</p>`;
  clearTimeout(simTimer);simTimer=setTimeout(()=>getSimilar(L.t,I.kind).then(j=>{if(sq.value.trim()!==tok)return;
@@ -1172,18 +1188,51 @@ function addTitles(raw){if(!SUB||raw.length<2||likeTarget(raw))return;const tok=
   // An exact title match means the words were a name, not a request: drop the genre reading and its guesses.
   if(exact.length){sres.querySelectorAll('.sint').forEach(n=>n.remove());sres.querySelectorAll('.sr-i:not(.sr-g):not(.sr-t)').forEach(a=>a.remove())}
   sres.querySelectorAll('.snone').forEach(n=>n.remove());
-  const box=document.createElement('div');box.className='stitles';
+  const box=document.createElement('div');box.className='stitles';if(exact.length)box.dataset.exact='1';
   box.innerHTML=show.map(r=>srItem({t:r.t,ty:r.ty,k:r.on[0]||'rent',why:[r.y,r.on.length>1?'Also on '+r.on.slice(1).map(x=>S[x].n).join(', '):''].filter(Boolean).join(' · ')})).join('');
   sres.prepend(box);attachArt(box);labelRest()});
  fPend={raw,p};p.finally(()=>{if(fPend&&fPend.p===p)fPend=null})}
 function drawSearch(){const raw=sq.value.trim();let h;const L=SUB&&raw?likeTarget(raw):null;if(L){drawLike(L,raw);return}
  if(!raw){h='<h3>Try asking for</h3><div class="sex">'+EX.map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div><h3>Trending this week</h3>'+X.slice(0,3).map(([t,k,ty])=>srItem({t,k,ty:ty==='Movie'?'movie':'tv'})).join('')}
- else{const I=parseAsk(raw),meant=I.svc.length||I.kind||I.g.length||I.no.length||I.award;
+ else{const I=parseAsk(FIX(raw)),meant=I.svc.length||I.kind||I.g.length||I.no.length||I.award;
   // Nothing understood (no service, type or genre): only show titles whose name matches, never a random chart.
   const hits=askRank(I).filter(o=>meant||o.sc>=12).slice(0,12);
   const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`),I.award?'<span>Award contenders</span>':''].filter(Boolean);
   h=(tags.length?`<div class="sint">Looking for ${tags.join('')}</div>`:'')+(hits.length?hits.map(srItem).join(''):meant?`<p class="sempty">Nothing on this week's charts fits that. Try fewer details, or a different service.</p>`:`<div class="snone"><b>No matches for “${esc(raw)}”</b><p>Try a title, a genre like “cozy mysteries”, a streaming service, or a team like “Chiefs game this week”.</p><div class="sex">${EX.slice(0,3).map(x=>`<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`)}
  sres.innerHTML=h;attachArt(sres);clampEx();if(raw){addTeams(raw);addGames(raw);addTitles(raw)}}
+// ---- Search results page (/?q=…) ----
+// Same reading of the request as the search box, laid out as a page: titles as poster tiles, then teams and games.
+let rTok=0;
+window.__results=()=>{const raw=urlQ(),tok=++rTok,head=document.getElementById('lvHead'),out=document.getElementById('out');
+ document.title=`“${raw}” — Search · Whatshouldwewatch.tv`;
+ let rb=document.querySelector('meta[name="robots"]');if(!rb){rb=document.createElement('meta');rb.name='robots';document.head.append(rb)}rb.content='noindex,follow';
+ const L=likeTarget(raw),I=parseAsk(FIX(L?L.rest:raw)),meant=I.svc.length||I.kind||I.g.length||I.no.length||I.award;
+ const tags=[...I.svc.map(k=>`<span class="svc" style="--c:${S[k].c};--t:${S[k].t}">${esc(S[k].n)}</span>`),I.kind?`<span>${I.kind==='tv'?'Shows':'Movies'}</span>`:'',...I.g.map(g=>`<span>${esc(g)}</span>`),...I.no.map(g=>`<span class="no">${esc(g)}</span>`),I.award?'<span>Award contenders</span>':''].filter(Boolean);
+ head.innerHTML=`<div class="lv lv-h"><a class="lvback" href="./" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</a><h1>Results for “${esc(raw)}”</h1><div class="sint srp-int">${tags.length?'Looking for '+tags.join(''):''}<button type="button" class="srp-edit">Edit search</button></div></div>`;
+ head.querySelector('.srp-edit').onclick=()=>{getWeek();getTeams();sq.value=raw;drawSearch();sDlg.showModal();sq.focus()};
+ const T=(o,i)=>tile([o.t,o.k,o.ty==='movie'?'Movie':'Series',i,'',1]);
+ const grid=(id,h,xs)=>xs.length?`<section class="srp" id="${id}"><h2>${h}</h2><div class="lgrid">${xs.map(T).join('')}</div></section>`:'';
+ const seen=new Set(),uniq=xs=>xs.filter(o=>{const k=o.t+'|'+o.ty;if(seen.has(k))return false;seen.add(k);return true});
+ const hits=L?[]:uniq(askRank(I).filter(o=>meant||o.sc>=12).slice(0,30).map(o=>({t:o.t,k:o.k,ty:o.ty})));
+ const none=`<section class="srp srp-none"><h2>No matches for “${esc(raw)}”</h2><p>Try a title, a genre like “cozy mysteries”, a streaming service, or a team like “Chiefs game this week”.</p><div class="sex">${EX.map(x=>`<a class="sexl" href="/?q=${encodeURIComponent(x)}"><button type="button" tabindex="-1">${esc(x)}</button></a>`).join('')}</div></section>`;
+ // A team or game search ("lakers") leads with Sports unless the words are also a title's exact name.
+ const draw=(extra)=>{if(tok!==rTok)return;const spFirst=extra.sports&&!extra.exact&&!meant;out.innerHTML=`<section class="lv">${spFirst?extra.sports:''}${extra.top||''}${grid('srp-m',L?'':meant?'Top matches':'Titles',hits)}${extra.like||''}${spFirst?'':extra.sports||''}${!hits.length&&!extra.top&&!extra.like&&!extra.sports&&extra.done?none:''}</section>`;attachArt()};
+ const ex={};draw(ex);
+ const jobs=[];
+ // Exact or close title names ("fight club")
+ if(!L&&raw.length>1)jobs.push(findTitle(raw).then(ms=>{const ok=ms.filter(m=>m.on.length||m.rent),exact=ok.filter(m=>m.exact);const show=(exact.length?exact:hits.length?[]:ok).slice(0,6);
+  show.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
+  const xs=uniq(show.map(r=>({t:r.t,ty:r.ty,k:r.on[0]||'rent'})));if(xs.length){ex.top=grid('srp-t',exact.length?'Title match':'Titles',xs);ex.exact=!!exact.length}}));
+ // "Something like X"
+ if(L)jobs.push(getSimilar(L.t,I.kind).then(j=>{if(!j||!j.source)return;let recs=j.recs.filter(r=>(r.on.length||r.rent)&&(!I.kind||r.ty===I.kind)&&(!I.svc.length||r.on.some(k=>I.svc.includes(k)))&&!I.no.some(g=>r.g.includes(g)));
+  if(I.g.length)recs=recs.filter(r=>r.g.some(g=>I.g.includes(g)));
+  recs.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
+  ex.like=grid('srp-l',`Because you liked ${esc(j.source.t)}`,uniq(recs.slice(0,24).map(r=>({t:r.t,ty:r.ty,k:I.svc.find(x=>r.on.includes(x))||r.on[0]||'rent'}))))}));
+ // Teams and games
+ jobs.push(Promise.all([getTeams(),getWeek()]).then(([teams,games])=>{const th=teamHits(raw,teams||[]),gh=gameHits(raw,games||[]);
+  if(th.length||gh.length)ex.sports=`<section class="srp"><h2>Sports</h2><div class="srp-list">${th.map(teamItem).join('')}${gh.map(gameItem).join('')}</div></section>`}));
+ jobs.forEach(j=>j.then(()=>draw(ex),()=>{}));
+ Promise.allSettled(jobs).then(()=>{ex.done=1;draw(ex)})};
 // Keep the example prompts to two rows, whatever the screen width.
 function clampEx(){const ex=sres.querySelector('.sex');if(!ex||!ex.offsetParent)return;const bs=[...ex.children],tops=[...new Set(bs.map(b=>b.offsetTop))].sort((x,y)=>x-y);if(tops.length>2)bs.forEach(b=>{if(b.offsetTop>tops[1])b.remove()})}
 sres.addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){sq.value=b.dataset.ex;glide(drawSearch);sq.focus()}});
@@ -1205,7 +1254,10 @@ if(location.hash==='#search'){history.replaceState(history.state,'',location.pat
 sq.addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(()=>{sTimer=0;glide(drawSearch)},90)});
 sq.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sDlg.close();return}if(e.key==='Enter'){e.preventDefault();if(sTimer){clearTimeout(sTimer);sTimer=0;drawSearch()}
   // If the title lookup for these exact words is still running, give it a moment so Enter opens the title, not a guess.
-  const go=()=>{const a=sres.querySelector('a');if(a)a.click()};const raw=sq.value.trim();
+  // Enter opens a title only when the words are its exact name; anything else ("a christmas movie that is cool") opens the results page.
+  const raw=sq.value.trim();if(!raw)return;
+  const go=()=>{const a=sres.querySelector('.stitles[data-exact] a');if(a){a.click();return}
+   const u='/?q='+encodeURIComponent(raw);sDlg.close();if(location.pathname==='/'){history.pushState({},'',u);render();scrollTo(0,0)}else location.href=u};
   if(fPend&&fPend.raw===raw)Promise.race([fPend.p,new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(go));else go()}});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
  if((e.key==='/'&&!typing)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){e.preventDefault();openSearch()}});
