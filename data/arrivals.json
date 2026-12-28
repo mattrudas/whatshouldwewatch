@@ -761,5 +761,3166 @@
    "ty": "movie",
    "y": 2026
   }
+ ],
+ "2026-12-28": [
+  {
+   "svc": "netflix",
+   "day": "2026-12-28",
+   "t": "CoComelon",
+   "ty": "tv",
+   "sn": 16
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-28",
+   "t": "Dolphins: My Close Encounters",
+   "y": 2026
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-28",
+   "t": "2026 Sung Si Kyung With Friends"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-28",
+   "t": "Jesse James West"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-28",
+   "t": "Paws of Fury: The Legend of Hank",
+   "ty": "movie",
+   "y": 2022
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-29",
+   "t": "Foxcatcher",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-29",
+   "t": "High Korea: Under the Influence",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-29",
+   "t": "Spider-Man: Brand New Day",
+   "ty": "movie",
+   "y": 2026,
+   "feature": true
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-30",
+   "t": "Always Yours, Never Mine",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-30",
+   "t": "Billy Lynn's Long Halftime Walk",
+   "ty": "movie",
+   "y": 2016
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-30",
+   "t": "Blippi Collection",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-30",
+   "t": "Book Club: The Next Chapter",
+   "ty": "movie",
+   "y": 2023
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-30",
+   "t": "The Later Daters",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-30",
+   "t": "The Rope Curse 4: Kuntilanak",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-30",
+   "t": "Too Hot to Handle: Germany",
+   "ty": "tv",
+   "sn": 3
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-31",
+   "t": "A.B.C-Z Concert Tour 2024 F.O.R"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-31",
+   "t": "Hasan vs. Ronny",
+   "y": 2026
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-31",
+   "t": "Henry Danger",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-31",
+   "t": "Hey! Say! JUMP Live Tour 2024-2025 H⁺"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-31",
+   "t": "The Legend of the Blue Sea",
+   "ty": "tv",
+   "y": 2016
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-31",
+   "t": "The Wayans Bros.",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2026-12-31",
+   "t": "Travis Japan Concert Tour 2026 's travelers"
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Always",
+   "ty": "movie",
+   "y": 1989
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "American Me",
+   "ty": "movie",
+   "y": 1992
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Atomic Blonde",
+   "ty": "movie",
+   "y": 2017
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Babe",
+   "ty": "movie",
+   "y": 1995
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Best in Show",
+   "ty": "movie",
+   "y": 2000
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Blade Runner 2049",
+   "ty": "movie",
+   "y": 2017
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Body at Brighton Rock",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Get Hard",
+   "ty": "movie",
+   "y": 2015
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Hunter Killer",
+   "ty": "movie",
+   "y": 2018
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Knives Out",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Madea's Family Reunion",
+   "ty": "movie",
+   "y": 2006
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Moonfall",
+   "ty": "movie",
+   "y": 2022
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Nobody's Fool",
+   "ty": "movie",
+   "y": 2018
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Patch Adams",
+   "ty": "movie",
+   "y": 1998
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Schindler's List",
+   "ty": "movie",
+   "y": 1993
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Seven",
+   "ty": "movie",
+   "y": 1995
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Sully",
+   "ty": "movie",
+   "y": 2016
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Talladega Nights: The Ballad of Ricky Bobby",
+   "ty": "movie",
+   "y": 2006
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The Change-Up",
+   "ty": "movie",
+   "y": 2011
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The Game",
+   "ty": "movie",
+   "y": 1997
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The Last Sunset",
+   "ty": "movie",
+   "y": 1961
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The SpongeBob SquarePants Movie",
+   "ty": "movie",
+   "y": 2004
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The Sugarland Express",
+   "ty": "movie",
+   "y": 1974
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The Taking of Pelham 123",
+   "ty": "movie",
+   "y": 2009
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The Thing",
+   "ty": "movie",
+   "y": 2011
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Wanted",
+   "ty": "movie",
+   "y": 2008
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "What Dreams May Come",
+   "ty": "movie",
+   "y": 1998
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "House Party",
+   "ty": "movie",
+   "y": 1990
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "House Party 2",
+   "ty": "movie",
+   "y": 1991
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "House Party 3",
+   "ty": "movie",
+   "y": 1994
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Kingsman: The Secret Service",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Kingsman: The Golden Circle",
+   "ty": "movie",
+   "y": 2017
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The King's Man",
+   "ty": "movie",
+   "y": 2021
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Men in Black",
+   "ty": "movie",
+   "y": 1997
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Men in Black II",
+   "ty": "movie",
+   "y": 2002
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Men in Black 3",
+   "ty": "movie",
+   "y": 2012
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Men in Black: International",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Frankenstein: The Reborn Cut",
+   "ty": "movie",
+   "y": 2026
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "From NEET to Peak",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "How to Lose It All",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Mark Rober's SCHOOLED!",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Old Dog, New Tricks",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Pasión de Gavilanes",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The Loud House",
+   "ty": "tv"
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "The Twin",
+   "ty": "tv",
+   "y": 2027,
+   "sn": 1
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Too Hot to Handle: Italy",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-01",
+   "t": "Velvet: El nuevo imperio",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-02",
+   "t": "Puella Magi Madoka Magica the Movie: Beginnings",
+   "ty": "movie",
+   "y": 2012
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-02",
+   "t": "Puella Magi Madoka Magica the Movie: Eternal",
+   "ty": "movie",
+   "y": 2012
+  },
+  {
+   "svc": "netflix",
+   "day": "2027-01-02",
+   "t": "Puella Magi Madoka Magica the Movie: Rebellion",
+   "ty": "movie",
+   "y": 2013
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-28",
+   "t": "Fixer Upper: Chip Bought a Mansion",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-29",
+   "t": "Beat Bobby Flay",
+   "ty": "tv",
+   "sn": 44
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-31",
+   "t": "Monsters Inside Me",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "max",
+   "day": "2026-12-31",
+   "t": "Save My Skin",
+   "ty": "tv",
+   "sn": 8
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Along the Great Divide",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Anselm",
+   "ty": "movie",
+   "y": 2023
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Arrow in the Dust",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Badman's Country",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Baggage Claim",
+   "ty": "movie",
+   "y": 2013
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Betrayed",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "A Big Hand for the Little Lady",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Bling Ring",
+   "ty": "movie",
+   "y": 2013
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Blood on the Moon",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Bohemian Rhapsody",
+   "ty": "movie",
+   "y": 2018
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Bounty Hunter",
+   "ty": "movie",
+   "y": 2010
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Brainstorm",
+   "ty": "movie",
+   "y": 1983
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Brokeback Mountain",
+   "ty": "movie",
+   "y": 2005
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Burning Hills",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Carson City",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Dallas",
+   "ty": "movie",
+   "y": 1950
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Dillinger",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Elephant Man",
+   "ty": "movie",
+   "y": 1980
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Enchanted Cottage",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Ensign Pulver",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Ex Machina",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Faithless",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Fifth Avenue Girl",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Fingers",
+   "ty": "movie",
+   "y": 1978
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Flame and the Arrow",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Fort Dobbs",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Fort Worth",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Four Letter Words",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Freeheld",
+   "ty": "movie",
+   "y": 2015
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Gentleman Jim",
+   "ty": "movie",
+   "y": 1942
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Green Mansions",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Gunsmoke in Tucson",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Hamlet",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Hands of Stone",
+   "ty": "movie",
+   "y": 2016
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Hate U Give",
+   "ty": "movie",
+   "y": 2018
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Hereditary",
+   "ty": "movie",
+   "y": 2018
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Honky Tonk",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Hook",
+   "ty": "movie",
+   "y": 1991
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Idea of You",
+   "ty": "movie",
+   "y": 2024
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Illegal",
+   "ty": "movie",
+   "y": 1955
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Indiana Jones and the Last Crusade",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Indiana Jones and the Temple of Doom",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Jumanji",
+   "ty": "movie",
+   "y": 1995
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Karate Kid",
+   "ty": "movie",
+   "y": 1984
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Land Before Time",
+   "ty": "movie",
+   "y": 1988
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Last Time I Saw Paris",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Left-Handed Gun",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Little Caesar",
+   "ty": "movie",
+   "y": 1931
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Lone Star",
+   "ty": "movie",
+   "y": 1996
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Lucky One",
+   "ty": "movie",
+   "y": 2012
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Lynch/Oz",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Madame Bovary",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Madame Curie",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Man Behind the Gun",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Man From the Black Hills",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Maze Runner",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Maze Runner: The Scorch Trials",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "My Reputation",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Mystery Street",
+   "ty": "movie",
+   "y": 1950
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Nanny McPhee",
+   "ty": "movie",
+   "y": 2005
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Narrow Margin",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "New Year's Eve",
+   "ty": "movie",
+   "y": 2011
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Nocturne",
+   "ty": "movie",
+   "y": 1946
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Nora Prentiss",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "October Sky",
+   "ty": "movie",
+   "y": 1999
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Oklahoman",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Out of the Past",
+   "ty": "movie",
+   "y": 1947
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Party Girl",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Paul",
+   "ty": "movie",
+   "y": 2011
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Postman Always Rings Twice",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Rachel and the Stranger",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Raiders of the Lost Ark",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Rancho Notorious",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Random Harvest",
+   "ty": "movie",
+   "y": 1942
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Red Badge of Courage",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Riding Shotgun",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Rocky Mountain",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Roughshod",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "San Antonio",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Santa Fe Trail",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Scene of the Crime",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Sea of Grass",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Shoot-Out at Medicine Bend",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Tyler Perry's The Single Moms Club",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Silver River",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Spiderwick Chronicles",
+   "ty": "movie",
+   "y": 2008
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Springfield Rifle",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Storm Warning",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Stuart Little",
+   "ty": "movie",
+   "y": 1999
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Tall in the Saddle",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Tall Man Riding",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "That Obscure Object of Desire",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "They Died With Their Boots On",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "They Drive by Night",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Thunder Over the Plains",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Uncut Gems",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Valley of the Sun",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Vengeance Valley",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Wagons West",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Westbound",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Westward the Women",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Where the Wild Things Are",
+   "ty": "movie",
+   "y": 2009
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Wichita",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Widows",
+   "ty": "movie",
+   "y": 2018
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "The Woman on Pier 13",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Young Guns",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Young Man with a Horn",
+   "ty": "movie"
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Your Highness",
+   "ty": "movie",
+   "y": 2011
+  },
+  {
+   "svc": "max",
+   "day": "2027-01-01",
+   "t": "Zabriskie Point",
+   "ty": "movie",
+   "y": 1970
+  },
+  {
+   "svc": "prime",
+   "day": "2026-12-28",
+   "t": "One Night in Idaho: Catching a Killer",
+   "y": 2026
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "All Creatures Great and Small",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "China Beach",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Gilligan's Island",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Hotel Portofino",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The 100",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Marie Antoinette",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "My Name Is Earl",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Pretty Little Liars: The Perfectionists",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Samurai Jack",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Steven Universe",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Tacoma FD",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Victoria",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Winning Time: The Rise of the Lakers Dynasty",
+   "ty": "tv"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Peacemaker",
+   "ty": "tv",
+   "y": 2022,
+   "feature": true
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "About Time",
+   "ty": "movie",
+   "y": 2013
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Adventures of Priscilla, Queen of the Desert",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Alice, Darling",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Angry Birds Movie",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Apartment",
+   "ty": "movie",
+   "y": 1960
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "At Close Range",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Barbershop 2: Back in Business",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Beauty Shop",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Big Country",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Bill & Ted Face the Music",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Birdcage",
+   "ty": "movie",
+   "y": 1996
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Bloodsport",
+   "ty": "movie",
+   "y": 1988
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Bones and All",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "A Bridge Too Far",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Capote",
+   "ty": "movie",
+   "y": 2005
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "A Chorus Line",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Cloudy with a Chance of Meatballs",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Death at a Funeral",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Desperately Seeking Susan",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Disturbing Behavior",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Django Unchained",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Do the Right Thing",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Easy A",
+   "ty": "movie",
+   "y": 2010
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Equalizer 3",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Eternal Sunshine of the Spotless Mind",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Fiddler on the Roof",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "A Fish Called Wanda",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Four Weddings and a Funeral",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Freud's Last Session",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "From Beyond",
+   "ty": "movie",
+   "y": 1986
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Gran Turismo: Based on a True Story",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Groundhog Day",
+   "ty": "movie",
+   "y": 1993
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Grown Ups",
+   "ty": "movie",
+   "y": 2010
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Grown Ups 2",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Hackers",
+   "ty": "movie",
+   "y": 1995
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Harley Davidson and the Marlboro Man",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Hoosiers",
+   "ty": "movie",
+   "y": 1986
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Hotel Rwanda",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Invasion of the Body Snatchers",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "It's a Wonderful Life",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Joe Dirt",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Judgment at Nuremberg",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Jumanji: Welcome to the Jungle",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Lars and the Real Girl",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Leviathan",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Living",
+   "ty": "movie",
+   "y": 2022
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Man in the Iron Mask",
+   "ty": "movie",
+   "y": 1998
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Man in the Moon",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Midnight Cowboy",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Mississippi Burning",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Much Ado About Nothing",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Night of the Hunter",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Paths of Glory",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Patriot",
+   "ty": "movie",
+   "y": 2000
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Race",
+   "ty": "movie",
+   "y": 2016
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "River's Edge",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Ronin",
+   "ty": "movie",
+   "y": 1998
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Rudy",
+   "ty": "movie",
+   "y": 1993
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Runaway Train",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "The Shallows",
+   "ty": "movie",
+   "y": 2016
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Showgirls",
+   "ty": "movie",
+   "y": 1995
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Three Amigos!",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "To Live and Die in L.A.",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "21 Jump Street",
+   "ty": "movie",
+   "y": 2012
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "22 Jump Street",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Walk Hard: The Dewey Cox Story",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "West Side Story",
+   "ty": "movie"
+  },
+  {
+   "svc": "prime",
+   "day": "2027-01-01",
+   "t": "Where the Crawdads Sing",
+   "ty": "movie"
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-30",
+   "t": "Lilas Dreams & Memories",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-30",
+   "t": "Lilas Dreams & Memories",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "disney",
+   "day": "2026-12-30",
+   "t": "Project Runway",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2027-01-01",
+   "t": "CoComelon",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2027-01-01",
+   "t": "CoComelon: JJ's Animal Time",
+   "ty": "tv"
+  },
+  {
+   "svc": "disney",
+   "day": "2027-01-01",
+   "t": "The Blue Zones Evolution"
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "The Blue Zones Evolution"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-28",
+   "t": "Teen Titans Go!",
+   "ty": "tv"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-31",
+   "t": "Duck Dynasty: FlashQuack",
+   "ty": "tv",
+   "sn": 1
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-31",
+   "t": "Neighborhood Wars",
+   "ty": "tv",
+   "sn": 9
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-31",
+   "t": "The People v. Michael Jackson"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-31",
+   "t": "The Rise and Fall of Pablo Escobar"
+  },
+  {
+   "svc": "hulu",
+   "day": "2026-12-31",
+   "t": "Warren Jeffs: Prophet of Evil"
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Sugar Kisses",
+   "ty": "movie"
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Confessions of a Shopaholic",
+   "ty": "movie",
+   "y": 2009
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Flight Risk",
+   "ty": "movie",
+   "y": 2025
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Garfield: The Movie",
+   "ty": "movie",
+   "y": 2004
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "The Heat",
+   "ty": "movie",
+   "y": 2013
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "The Hitchhiker's Guide to the Galaxy",
+   "ty": "movie",
+   "y": 2005
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "I, Robot",
+   "ty": "movie",
+   "y": 2004
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "John Wick",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "John Wick: Chapter 2",
+   "ty": "movie",
+   "y": 2016
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "John Wick: Chapter 3 – Parabellum",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "John Wick: Chapter 4",
+   "ty": "movie",
+   "y": 2023
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "The LEGO Movie",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "My Cousin Vinny",
+   "ty": "movie",
+   "y": 1992
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "I Don't Know Whether to Slit My Wrists or Leave Them Long",
+   "ty": "movie",
+   "y": 2013
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Real Steel",
+   "ty": "movie",
+   "y": 2011
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Rio 2",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Shutter",
+   "ty": "movie",
+   "y": 2008
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Son in Law",
+   "ty": "movie",
+   "y": 1993
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Taken",
+   "ty": "movie",
+   "y": 2008
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Twilight",
+   "ty": "movie",
+   "y": 2008
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "The Twilight Saga: New Moon",
+   "ty": "movie",
+   "y": 2009
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "The Twilight Saga: Eclipse",
+   "ty": "movie",
+   "y": 2010
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "The Twilight Saga: Breaking Dawn – Part 1",
+   "ty": "movie",
+   "y": 2011
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "The Twilight Saga: Breaking Dawn – Part 2",
+   "ty": "movie",
+   "y": 2012
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Year One",
+   "ty": "movie",
+   "y": 2009
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Zombieland",
+   "ty": "movie",
+   "y": 2009
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-01",
+   "t": "Zombieland: Double Tap",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-02",
+   "t": "The Brutalist",
+   "ty": "movie",
+   "y": 2024
+  },
+  {
+   "svc": "hulu",
+   "day": "2027-01-02",
+   "t": "The Wrong Girls",
+   "y": 2026
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-29",
+   "t": "Beyond the Gates",
+   "ty": "tv",
+   "sn": 3
+  },
+  {
+   "svc": "para",
+   "day": "2026-12-31",
+   "t": "The Day"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "10 Cloverfield Lane",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "10 Things I Hate About You",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "27 Dresses",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "American Woman",
+   "ty": "movie",
+   "y": 2018
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "An Imperfect Murder",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Astronaut",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Baby Driver",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Basic Instinct",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Beautiful Creatures",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Beowulf",
+   "ty": "movie",
+   "y": 2007
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Billy Madison",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Birthmarked",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Bitch Ass",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Bram Stoker’s Dracula",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Bullets Over Broadway",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Celebrity",
+   "ty": "movie",
+   "y": 1998
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Chinatown",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Coming to America",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Corpse Bride",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Crawl",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Crisis",
+   "ty": "movie",
+   "y": 2021
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Crocodile Dundee",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Crocodile Dundee II",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Crocodile Dundee in Los Angeles",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Daughter of the Wolf",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Distorted",
+   "ty": "movie",
+   "y": 2018
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "East of the Mountains",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Ella Enchanted",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Erin’s Guide to Kissing Girls",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Everybody Wants Some!!",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Everyone Says I Love You",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Falling",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Flashdance",
+   "ty": "movie",
+   "y": 1983
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Follow Her",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Frida",
+   "ty": "movie",
+   "y": 2002
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Friday the 13th",
+   "ty": "movie",
+   "y": 1980
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Friday the 13th Part II",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Friday the 13th Part III",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Friday the 13th Part IV: The Final Chapter",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Friday the 13th Part V: A New Beginning",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Friday the 13th Part VI: Jason Lives",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Friday the 13th Part VII: The New Blood",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Friday the 13th Part VIII: Jason Takes Manhattan",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Gemini Man",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Get Rich or Die Tryin’",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Grace and Grit",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Gunfight at Dry River",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Head of State",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Hollywood Ending",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "How to Be Single",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Hustle & Flow",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Ice Girls",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Interview With the Vampire",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Jennifer’s Body",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "John Tucker Must Die",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "John Wick",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "John Wick: Chapter 2",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "John Wick: Chapter 3 – Parabellum",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "John Wick: Chapter 4",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Juice",
+   "ty": "movie",
+   "y": 1992
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Justin Bieber: Never Say Never",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Kate & Leopold",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Katy Perry The Movie: Part of Me",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "La Chimera",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Lone Survivor",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Mighty Aphrodite",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Moneyball",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Montana Story",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Moulin Rouge!",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Necessary Roughness",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Only the Brave",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Pet Sematary",
+   "ty": "movie",
+   "y": 1989
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Pet Sematary II",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Pineapple Express",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Ponyboi",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Pretty in Pink",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Rat Race",
+   "ty": "movie",
+   "y": 2001
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Romy and Michele’s High School Reunion",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Rounders",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Runaway Bride",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "School Ties",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Serpico",
+   "ty": "movie",
+   "y": 1973
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Seven Psychopaths",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Shaft",
+   "ty": "movie",
+   "y": 2000
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "She’s the Man",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Shutter Island",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Sleepy Hollow",
+   "ty": "movie",
+   "y": 1999
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Small Time Crooks",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Small Town Wisconsin",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Southside With You",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Spy Kids",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Spy Kids 2: The Island of Lost Dreams",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Spy Kids 3-D: Game Over",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Super 8",
+   "ty": "movie",
+   "y": 2011
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Tammy’s Always Dying",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Teaching Mrs. Tingle",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Adventures of Sharkboy and Lavagirl",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Adventures of Tintin",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Curse of the Jade Scorpion",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Exchange",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Humanity Bureau",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Lego Batman Movie",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Longest Yard",
+   "ty": "movie",
+   "y": 2005
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Love Guru",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Murder of Nicole Brown Simpson",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Nice Guys",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Princess Bride",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Retreat",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Survivalist",
+   "ty": "movie",
+   "y": 2015
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Sweetest Thing",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The To Do List",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Town",
+   "ty": "movie",
+   "y": 2010
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Virgin Suicides",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "The Vow",
+   "ty": "movie",
+   "y": 2012
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Trolls",
+   "ty": "movie",
+   "y": 2016
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Twisted",
+   "ty": "movie",
+   "y": 2004
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Underclassman",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Undercover Grandpa",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Varsity Blues",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Wayne’s World",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Wayne’s World 2",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "We Were Soldiers",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "What Men Want",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "William Shakespeare’s Romeo + Juliet",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Without a Paddle",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Without a Paddle: Nature’s Calling",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "xXx: Return of Xander Cage",
+   "ty": "movie"
+  },
+  {
+   "svc": "para",
+   "day": "2027-01-01",
+   "t": "Young Adult",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-28",
+   "t": "Jurassic World Rebirth",
+   "ty": "movie",
+   "y": 2025,
+   "feature": true
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-31",
+   "t": "Wife Swap: The Real Housewives Edition",
+   "ty": "tv",
+   "sn": 2
+  },
+  {
+   "svc": "peacock",
+   "day": "2026-12-31",
+   "t": "Stillwater",
+   "ty": "movie",
+   "y": 2021
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Aliens",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Alien 3",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Alien vs. Predator",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Alien: Covenant",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "All Eyez on Me",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "American Made",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "An American Tail",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Bad Guys",
+   "ty": "movie",
+   "y": 2022
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Beekeeper",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Blended",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Christmas Lover's Anonymous",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Chronicles of Riddick",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Deep Impact",
+   "ty": "movie",
+   "y": 1998
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Deepwater Horizon",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Everest",
+   "ty": "movie",
+   "y": 2015
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Fast Times at Ridgemont High",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Fifth Element",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Fight Club",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Flight Risk",
+   "ty": "movie",
+   "y": 2025
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Hateful Eight",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "A Heart for Christmas",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Holiday Exchange",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Holiday",
+   "ty": "movie",
+   "y": 2006
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Identity Thief",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Jackal",
+   "ty": "movie",
+   "y": 1997
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Law Abiding Citizen",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Long Shot",
+   "ty": "movie",
+   "y": 2019
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Mad Max",
+   "ty": "movie",
+   "y": 1979
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Molly's Game",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "My Big Fat Greek Wedding 2",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Once Upon a Time... in Hollywood",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Ouija",
+   "ty": "movie",
+   "y": 2014
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Ouija: Origin of Evil",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Perfect Storm",
+   "ty": "movie",
+   "y": 2000
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Pitch Black",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Prisoners",
+   "ty": "movie",
+   "y": 2013
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Prometheus",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Riddick",
+   "ty": "movie",
+   "y": 2013
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Robin Hood",
+   "ty": "movie",
+   "y": 2010
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Role Models",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "S.W.A.T.",
+   "ty": "movie",
+   "y": 2003
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Shawshank Redemption",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Sherlock Holmes",
+   "ty": "movie",
+   "y": 2009
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Social Network",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Starship Troopers",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "The Terminator",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Terminator 2: Judgment Day",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Terminator Genisys",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Uncle Buck",
+   "ty": "movie"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-01",
+   "t": "Forgotten Island"
+  },
+  {
+   "svc": "peacock",
+   "day": "2027-01-03",
+   "t": "The Rockford Files",
+   "ty": "tv",
+   "y": 2027,
+   "sn": 1
+  }
  ]
 }
