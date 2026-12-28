@@ -212,6 +212,7 @@ body.searchmode header.band{display:none}
 @media(max-width:600px){.strip:has(>.tile){grid-auto-columns:calc((100vw - var(--gut) - 24px) / 2.3);gap:12px}.strip>.tile{padding:12px;border-radius:12px}.strip>.tile .n{font-size:48px}.strip>.tile .sv{top:12px;left:12px;font-size:12px;padding:5px 9px}}
 .tile .sv{position:absolute;top:18px;left:18px;margin:0;z-index:1}
 .tile .ty{font-size:12px;opacity:.85;margin-top:4px}
+.gmore{align-items:center;justify-content:center;text-align:center;background:transparent!important;border-style:dashed!important;box-shadow:none!important;color:var(--dim)!important;font:500 15px/1.35 "Hanken Grotesk",system-ui,sans-serif}.gmore:hover{color:var(--ink)!important}
 .gm{scroll-snap-align:start;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:22px;text-decoration:none;position:relative;overflow:hidden;transition:transform .15s}
 .gm:hover{transform:translateY(-3px);border-color:var(--dim)}
 .gm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif}
@@ -861,9 +862,15 @@ function renderSports(){
  const today=new Date(),tmw=new Date(Date.now()+864e5),rows=[],by=new Map();
  const live=gs.filter(g=>g.live);if(live.length)rows.push(['Live now',live]);
  for(const g of gs.filter(g=>!g.live)){const d=new Date(g.at),key=dayKey(d);if(!by.has(key))by.set(key,{d,xs:[]});by.get(key).xs.push(g)}
+ // Within each day: NFL, college football and NBA first, then the rest. Smaller leagues (NHL, soccer, MLB…) show at
+ // most 4 games a day with a "+N more" card to their schedule, unless that sport is the one being filtered to.
+ const SPRI={'NFL':0,'College Football':1,'NBA':2},SPSLUG={'NFL':'football','College Football':'college-football','Basketball':'basketball','Hockey':'hockey','Baseball':'baseball','Soccer':'soccer'};
+ const trim=xs=>{const one=st.sports.size===1;const srt=[...xs].sort((a,b)=>(SPRI[a.lg]??9)-(SPRI[b.lg]??9)||new Date(a.at)-new Date(b.at));if(one)return srt;
+  const n={},out=[],more={};for(const g of srt){if((SPRI[g.lg]??9)<3){out.push(g);continue}n[g.lg]=(n[g.lg]||0)+1;if(n[g.lg]<=4)out.push(g);else more[g.lg]=(more[g.lg]||0)+1}
+  return out.concat(Object.entries(more).map(([lg,c])=>({more:1,lg,c})))};
  for(const [key,{d,xs}] of by)rows.push([key===dayKey(today)?'Later today':key===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}),xs]);
  const SPK={'NFL':'football','College Football':'college-football'},spA=[...st.sports].map(x=>SPK[x]||x.toLowerCase()),spSlug=spA.length===1?'/'+spA[0]:spA.length?'?sports='+spA.join(','):'';
- out.innerHTML=rows.length?rows.map(([h,xs],ri)=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2>${ri===0&&SUB?`<a class="seeall" href="/sports${spSlug}">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:''}</div><div class="strip">${xs.map(gameCard).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sports.size===1?esc([...st.sports][0].toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
+ out.innerHTML=rows.length?rows.map(([h,xs],ri)=>`<section class="row" aria-label="${esc(h)}"><div class="rh"><h2>${esc(h)}</h2>${ri===0&&SUB?`<a class="seeall" href="/sports${spSlug}">Full schedule<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`:''}</div><div class="strip">${trim(xs).map(g=>g.more?`<a class="gm gmore" href="/sports/${SPORT_OF[g.lg]?SPSLUG[SPORT_OF[g.lg]]:''}">+${g.c} more ${esc(g.lg)} game${g.c>1?'s':''}</a>`:gameCard(g)).join('')}</div></section>`).join(''):`<p class="spmsg">No ${st.sports.size===1?esc([...st.sports][0].toLowerCase())+' ':''}games on ${every?'these services':'the selected services'} in the next few days.</p>`;
  window.__teamRows&&window.__teamRows();
 }
 function render(){

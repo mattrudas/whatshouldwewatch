@@ -54,7 +54,17 @@ export default async function handler(req, res) {
     const k = new Date(g.at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
     if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(g);
   }
-  for (const [, xs] of byDay) groups.push(['', xs[0].at, xs]);
+  // On the all-sports page, each day leads with NFL, college football and NBA; smaller leagues show at most 4 games a
+  // day with a "+N more" card to their own page. League pages (/sports/hockey) list every game.
+  const PRI = { 'NFL': 0, 'College Football': 1, 'NBA': 2 };
+  const trim = xs => {
+    const srt = [...xs].sort((a, b) => (PRI[a.lg] ?? 9) - (PRI[b.lg] ?? 9) || new Date(a.at) - new Date(b.at));
+    if (sport) return srt;
+    const n = {}, out = [], more = {};
+    for (const g of srt) { if ((PRI[g.lg] ?? 9) < 3) { out.push(g); continue } n[g.lg] = (n[g.lg] || 0) + 1; if (n[g.lg] <= 4) out.push(g); else (more[g.lg] = more[g.lg] || { c: 0, sp: g.sp }).c++ }
+    return out.concat(Object.entries(more).map(([lg, m]) => ({ more: 1, lg, ...m })));
+  };
+  for (const [, xs] of byDay) groups.push(['', xs[0].at, trim(xs)]);
 
   const crumbs = `<a href="/">Home</a> / ${sport ? `<a href="/sports">Sports</a> / ${esc(name)}` : 'Sports'}`;
   const intro = `<h1>${esc(name || 'Sports')} on TV today<span class="hd"> · ${esc(today)}</span></h1>
@@ -66,7 +76,8 @@ export default async function handler(req, res) {
       + (others.length ? `<p>On this week instead: ${others.map(([k, n]) => `<a href="/sports/${k}">${esc(SPORTS[k])}</a> (${n} game${n > 1 ? 's' : ''})`).join(', ')}.</p>` : '')
       + `<style>.off{margin:8px 0 0;max-width:720px}.off p{margin:0 0 8px;color:var(--dim);font-size:16px;line-height:1.5}.off strong{color:var(--ink);font-weight:600}.off a{color:var(--ink)}</style></div>`;
   };
-  let sched = (groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2><div class="grid">${xs.map(g => card(g, L)).join('')}</div></section>`).join('')
+  let sched = (groups.length ? groups.map(([h, at, xs]) => `<section class="day"><h2>${h ? esc(h) : timeEl(at, 'd')}</h2><div class="grid">${xs.map(g => g.more ? `<a class="gmore" href="/sports/${g.sp}">+${g.c} more ${esc(g.lg)} game${g.c > 1 ? 's' : ''}</a>` : card(g, L)).join('')}</div></section>`).join('')
+    + '<style>.gmore{display:flex;align-items:center;justify-content:center;text-align:center;min-height:120px;border:1px dashed var(--line);border-radius:16px;color:var(--dim);text-decoration:none;font:500 15px/1.35 "Hanken Grotesk",system-ui,sans-serif}.gmore:hover{color:var(--ink)}</style>'
     : sport ? offNote()
     : `<p class="empty">No games on these services this week.</p>`)
     + '<p class="empty" id="svcEmpty" hidden>No games on the selected services this week.</p>';
