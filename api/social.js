@@ -76,10 +76,18 @@ async function loadStream(set) {
   let d = null;
   try { const r = await fetch(`${BASE}/api/week-page?data=1`, { signal: AbortSignal.timeout(8000) }); if (r.ok) d = await r.json() } catch (e) { /* empty */ }
   const items = ((d && d.items) || []).filter(x => x.backdrop && x.on.length);
-  const pick = [...items].sort((a, b) => fame(b) - fame(a) || b.pop - a.pop).slice(0, 8).sort((a, b) => a.day.localeCompare(b.day) || fame(b) - fame(a));
+  // At most two per service, so one big library drop (Peacock's Jan 1 batch) doesn't fill the carousel.
+  const per = {}, pick = [];
+  for (const x of [...items].sort((a, b) => fame(b) - fame(a) || b.pop - a.pop)) {
+    const k = x.on[0]; if ((per[k] || 0) >= 2) continue;
+    per[k] = (per[k] || 0) + 1; pick.push(x); if (pick.length === 8) break;
+  }
+  pick.sort((a, b) => a.day.localeCompare(b.day) || fame(b) - fame(a));
   return { set, games: pick, L: (d && d.logos) || {}, week: d && d.week, end: d && d.end };
 }
-const kindLabel = x => x.kind === 'series' ? 'New series' : x.kind === 'season' ? `Season ${x.sn}` : x.kind === 'added' ? (x.ty === 'movie' ? 'Movie' : 'Series') : 'New movie';
+// "New movie" only for recent releases; an older film arriving on a service is just a "Movie".
+const recent = x => x.y && +x.y >= new Date().getUTCFullYear() - 1;
+const kindLabel = x => x.kind === 'series' ? 'New series' : x.kind === 'season' ? `Season ${x.sn}` : x.ty === 'movie' ? (x.kind !== 'added' && recent(x) ? 'New movie' : 'Movie') : 'Series';
 const dayOf = d => new Date(d + 'T12:00:00Z');
 const wd = d => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long' }).format(dayOf(d));
 const wds = d => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(dayOf(d));
