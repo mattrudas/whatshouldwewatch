@@ -1045,11 +1045,28 @@ function gameSlide(g,i,n){const o=g.on[0],k=o.k,B=BASE[k]||S[k],d=new Date(g.at)
  <p class="eyebrow">${esc(when)}<span class="ew-on"> on</span></p><div class="pills"><span class="pill${B.t!=='#fff'?' dk':''}" data-k="${k}" style="--c:${B.c};--t:${B.t}">${lg}${esc(B.n)}${o.via?' · '+esc(o.via):''}</span></div>
  <h2>${href?`<a class="htl" href="${href}">${esc(t)}</a>`:esc(t)}</h2><p>${esc(det)}</p>
  <div class="hctas"><a class="watch" data-k="${k}" href="${(GO[k]||GO.jw)(q)}" target="_blank" rel="noopener" tabindex="-1">${LOGO[k]?`<img class="wlogo" src="${IMG}w92${LOGO[k]}" alt="">`:''}Watch on ${esc(B.n)}</a>${href?`<a class="hmore" href="${href}" tabindex="-1">Game details</a>`:''}</div></div></div></article>`}
+// Big live events outside the ESPN feeds (exhibitions, one-off specials), pinned to the front of the Sports hero from
+// up to 3 days before until they end. at: start time (UTC); from: start is "no earlier than"; hrs: how long it runs.
+const SPX=[
+ {id:'six-kings-final-2026',lg:'Tennis',sport:'tennis',ev:'Six Kings Slam final',t:'Djokovic vs Musetti',at:'2026-12-30T18:00:00Z',from:true,hrs:3,svc:'netflix',q:'Six Kings Slam',c:['#b8962e','#123c2d'],
+  d:'Tennis · Riyadh · $6M to the winner. Alcaraz and Zverev play for third place first.'}
+];
+const liveEvents=()=>{const now=Date.now(),every=st.on.size===order.length&&!SPORT_ONLY.some(k=>st.on.has(k));
+ return SPX.filter(e=>{const a=Date.parse(e.at);return now<a+e.hrs*36e5&&a-now<3*864e5&&(every||st.on.has(e.svc))&&(!st.sports.size||st.sports.has(e.sport))})};
+function eventSlide(e,i,n){const k=e.svc,B=BASE[k]||S[k],d=new Date(e.at),today=new Date(),tmw=new Date(Date.now()+864e5),live=Date.now()>=Date.parse(e.at);
+ const day=dayKey(d)===dayKey(today)?'Today':dayKey(d)===dayKey(tmw)?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'long'});
+ const when=live?'Live now':`${day} · ${e.from?'From ':''}${d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`;
+ const lg=LOGO[k]?`<img class="plogo" src="${IMG}w92${LOGO[k]}" alt="">`:'<i></i>',t=`${e.ev}: ${e.t}`;
+ return `<article class="slide gs" role="group" aria-roledescription="slide" aria-label="${i+1} of ${n}: ${esc(t)}"><div class="bg" style="--a:${e.c[0]};--h:${e.c[1]}"></div><div class="body"><div class="wrap">
+ <p class="eyebrow">${esc(when)}<span class="ew-on"> on</span></p><div class="pills"><span class="pill${B.t!=='#fff'?' dk':''}" data-k="${k}" style="--c:${B.c};--t:${B.t}">${lg}${esc(B.n)}</span></div>
+ <h2>${esc(t)}</h2><p>${esc(e.d)}</p>
+ <div class="hctas"><a class="watch" data-k="${k}" href="${(GO[k]||GO.jw)(encodeURIComponent(e.q))}" target="_blank" rel="noopener" tabindex="-1">${LOGO[k]?`<img class="wlogo" src="${IMG}w92${LOGO[k]}" alt="">`:''}Watch on ${esc(B.n)}</a></div></div></div></article>`}
 let heroSig='',swapT;
-window.__spHero=gs=>{const games=gs?pickHero(gs):[],on=games.length>0;
- const sig=on?games.map(g=>g.id+(g.live?g.away.score+'-'+g.home.score:'')+g.on[0].k).join('|')+(Object.keys(LOGO).length?'L':''):'';
+window.__spHero=gs=>{const games=gs?pickHero(gs):[],evs=gs?liveEvents():[],on=games.length+evs.length>0;
+ const sig=on?evs.map(e=>e.id+(Date.now()>=Date.parse(e.at)?'L':'')).concat(games.map(g=>g.id+(g.live?g.away.score+'-'+g.home.score:'')+g.on[0].k)).join('|')+(Object.keys(LOGO).length?'L':''):'';
  if(sig===heroSig)return;const was=heroSig;heroSig=sig;
- const fill=()=>{spEl.innerHTML=games.map((g,i)=>gameSlide(g,i,games.length)).join('');spEl.scrollLeft=0;cnt=games.length;drawDots(games.map(g=>`${g.away.n} at ${g.home.n}`));setCur(0)};
+ const n=evs.length+games.length;
+ const fill=()=>{spEl.innerHTML=evs.map((e,i)=>eventSlide(e,i,n)).join('')+games.map((g,i)=>gameSlide(g,evs.length+i,n)).join('');spEl.scrollLeft=0;cnt=n;drawDots([...evs.map(e=>`${e.ev}: ${e.t}`),...games.map(g=>`${g.away.n} at ${g.home.n}`)]);setCur(0)};
  const show=el=>{const other=el===slidesEl?spEl:slidesEl;act=el;el.classList.remove('off');el.removeAttribute('aria-hidden');el.tabIndex=0;other.classList.add('off');other.setAttribute('aria-hidden','true');other.tabIndex=-1};
  clearTimeout(swapT);
  if(!on){if(act!==slidesEl){cnt=FEAT.length;drawDots(FEAT.map(f=>BASE[f.svc[0]].n+': '+f.t));show(slidesEl);slidesEl.scrollLeft=0;setCur(0)}return}
