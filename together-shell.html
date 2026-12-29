@@ -205,8 +205,8 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
  let counts={};if(ls.length){const {data:it}=await A.sb.from('list_items').select('list_id').in('list_id',ls.map(r=>r.list_id));for(const r of it||[])counts[r.list_id]=(counts[r.list_id]||0)+1}
  sub.textContent=ls.length?'Shared watchlists for you and your friends.':'Make a shared watchlist, then send the invite link to your friends.';
  box.innerHTML=(ls.length?'<div class="tg-lists">'+ls.map(r=>'<a class="tg-card" href="/together?list='+e(r.list_id)+'"><b>'+e(r.lists.name)+'</b><small>'+(counts[r.list_id]||0)+' title'+(counts[r.list_id]===1?'':'s')+'</small></a>').join('')+'</div>':'')
-  +'<form class="tg-row" id="tgNew"><input class="tg-in" name="n" maxlength="60" placeholder="Name it, like “Movie night”" required aria-label="List name"><button class="tg-b">Make a list</button></form>';
- document.getElementById('tgNew').onsubmit=async ev=>{ev.preventDefault();const n=ev.target.n.value.trim();if(!n)return;const {data:id,error}=await A.sb.rpc('create_list',{list_name:n});if(error||!id)return A.toast('Couldn’t make the list. Try again.','error');go('list='+id)};
+  +'<div class="tg-row"><button type="button" class="nsign" style="border:0;cursor:pointer" id="tgNew">Make a shared list</button></div>';
+ document.getElementById('tgNew').onclick=async()=>{const id=window.WSLib&&await window.WSLib.newList();if(id)go('list='+id)};
  }finally{busy=false}}
 if(window.WSAuth)load();addEventListener('wsauth',()=>{shown=null;load()});addEventListener('wslib',()=>{if(new URLSearchParams(location.search).get('list'))setTimeout(()=>{shown=null;load()},600)});
 setTimeout(()=>{if(!window.WSAuth)sub.textContent='Sign-in isn’t live yet. Check back soon.'},6000)})();
