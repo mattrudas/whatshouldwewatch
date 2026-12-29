@@ -160,8 +160,6 @@ footer p{margin:0}
 .wlc b{display:block;font-weight:500;margin-top:10px;line-height:1.3}.wlc small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
 .wlc.new .cv{width:100%;padding:0;cursor:pointer;font:inherit;display:flex;align-items:center;justify-content:center;background:none;box-shadow:inset 0 0 0 1.5px var(--line);border:0;color:var(--dim)}
 .wlc.new:hover .cv{box-shadow:inset 0 0 0 1.5px var(--dim);color:var(--ink)}.wlc.new svg{width:32px;height:32px}
-.wlc.new input{width:calc(100% - 32px);height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:400 15px/1 "Hanken Grotesk",system-ui,sans-serif}
-.wlc.new input:focus{outline:none;border-color:var(--dim)}
 </style>
 </head>
 <body>
@@ -200,10 +198,8 @@ async function load(){const A=window.WSAuth;if(!A)return;const s=A.session,uid=s
   box.innerHTML='<div class="wlg">'+card('/watchlist?list=mine','Your watchlist',n(wl.length,'title')+' · Just you',wl.map(x=>x.poster).filter(Boolean))
    +gs.map(g=>{const xs=items.filter(x=>x.list_id===g.list_id),who=mems.filter(m=>m.list_id===g.list_id).map(m=>m.user_id===uid?'You':(m.name||'Someone'));
     return card('/together?list='+encodeURIComponent(g.list_id),g.lists.name,n(xs.length,'title')+' · '+who.join(', '),xs.map(x=>x.poster).filter(Boolean))}).join('')
-   +'<form class="wlc new" id="wlNew"><button type="button" class="cv" id="wlNewB" aria-label="Make a shared list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><b>New shared list</b><small>Invite friends with a link</small></form></div>';
-  const f=document.getElementById('wlNew');
-  document.getElementById('wlNewB').onclick=()=>{f.querySelector('.cv').outerHTML='<div class="cv"><input name="n" maxlength="60" placeholder="Name it" required aria-label="List name"></div>';f.querySelector('input').focus()};
-  f.onsubmit=async ev=>{ev.preventDefault();const v=f.n&&f.n.value.trim();if(!v)return;const {data:id,error}=await A.sb.rpc('create_list',{list_name:v});if(error||!id)return A.toast('Couldn’t make the list. Try again.','error');location.href='/together?list='+encodeURIComponent(id)};
+   +'<div class="wlc new"><button type="button" class="cv" id="wlNewB" aria-label="Make a shared list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><b>New shared list</b><small>Invite friends with a link</small></div></div>';
+  document.getElementById('wlNewB').onclick=async()=>{const id=window.WSLib&&await window.WSLib.newList();if(id)location.href='/together?list='+encodeURIComponent(id)};
   return}
  if(gs.length){CR.innerHTML='<a href="/">Home</a> / <a href="/watchlist">Your watchlists</a> / Your watchlist'}
  sub.textContent=data.length?(wl.length+' to watch'+(seen.length?' · '+seen.length+' rated':'')):'Nothing here yet. Use “Add to watchlist” on any movie or show to save it here.';
