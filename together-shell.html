@@ -154,7 +154,7 @@ footer p{margin:0}
 .tg-lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:28px}
 .tg-card{display:block;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-decoration:none}
 .tg-card:hover{border-color:var(--dim)}.tg-card b{display:block;font-size:18px;font-weight:500}.tg-card small{display:block;color:var(--dim);margin-top:4px;font-size:14px}
-.mt .by{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.by{display:block;color:var(--dim);font-size:13px;margin-top:2px}
 .tg-x{background:none;border:0;padding:0;margin-top:4px;color:var(--dim);font:400 13px/1.2 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;text-decoration:underline}
 .tg-x:hover{color:var(--ink)}
 .tg-tip{color:var(--dim);font-size:14px;margin-top:20px;max-width:620px}
@@ -293,7 +293,7 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
   more.onclick=ev=>{ev.stopPropagation();let m=document.getElementById('tgMenu');if(m){m.remove();more.setAttribute('aria-expanded','false');return}
    m=document.createElement('div');m.id='tgMenu';m.className='wsm open';m.setAttribute('role','menu');
    m.innerHTML='<button type="button" role="menuitem" data-leave><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg><span>Leave list</span></button>';
-   document.body.appendChild(m);const r=more.getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(12,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-12))+'px';more.setAttribute('aria-expanded','true');
+   document.body.appendChild(m);const r=more.getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.left=(r.right-m.offsetWidth>=12?r.right-m.offsetWidth:Math.min(r.left,innerWidth-m.offsetWidth-12))+'px';m.style.transformOrigin=r.right-m.offsetWidth>=12?'top right':'top left';more.setAttribute('aria-expanded','true');
    const close=()=>{m.remove();more.setAttribute('aria-expanded','false');removeEventListener('click',close,true);removeEventListener('keydown',esc)};const esc=k=>{if(k.key==='Escape')close()};
    setTimeout(()=>{addEventListener('click',close,true);addEventListener('keydown',esc)});
    m.querySelector('[data-leave]').onclick=async()=>{close();if(!confirm('Leave “'+l.name+'”? You can rejoin with the invite link.'))return;const {error}=await A.sb.from('list_members').delete().eq('list_id',lid).eq('user_id',uid);if(error)return A.toast('Couldn’t leave. Try again.','error');A.toast('You left '+l.name);location.href='/watchlist'}};
