@@ -140,7 +140,7 @@ dialog.wsp[open]{animation:wspIn .44s cubic-bezier(.16,1,.3,1)}dialog.wsp[open]:
   const closeMenu = f => { acm.classList.remove('open'); btn && btn.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!acm.classList.contains('open')) acm.hidden = true }, 280); if (f && btn) btn.focus() };
   const openMenu = () => {
     const u = session.user, m = u.user_metadata || {};
-    acm.innerHTML = '<div class="who"><b></b><small></small></div>' + (home ? '<button type="button" role="menuitem" data-edit><span>Update services</span><span class="acl"></span></button>' : '<a role="menuitem" href="/#edit-services"><span>Update services</span><span class="acl"></span></a>') + '<a role="menuitem" href="/watchlist">Your watchlist</a><button type="button" role="menuitem" data-out>Sign out</button>';
+    acm.innerHTML = '<div class="who"><b></b><small></small></div>' + (home ? '<button type="button" role="menuitem" data-edit><span>Update services</span><span class="acl"></span></button>' : '<a role="menuitem" href="/#edit-services"><span>Update services</span><span class="acl"></span></a>') + '<a role="menuitem" href="/watchlist">' + (window.WSLib && window.WSLib.groups().length ? 'Your watchlists' : 'Your watchlist') + '</a><button type="button" role="menuitem" data-out>Sign out</button>';
     acm.querySelector('b').textContent = m.full_name || m.name || 'Signed in';
     acm.querySelector('small').textContent = u.email || '';
     drawLogos();

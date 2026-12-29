@@ -1,11 +1,11 @@
 // /together (shared watchlists): serves together-shell.html with link-preview tags filled in, plus the preview image.
-// An invite link (/together?join=<code>) previews as the list itself: "Join “Movie night”", who's on it, and a
-// fan of its posters, so a link sent in iMessage or WhatsApp says what it is. The list is otherwise private
-// (members only); anyone holding the invite link can join it anyway, so its name and posters are fine to show.
+// An invite link (/together?join=<code>) previews as the list itself: "Join “Movie night”", who's on it and how many titles it has,
+// so a link sent in iMessage or WhatsApp says what it is. The list is otherwise private
+// (members only); anyone holding the invite link can join it anyway, so its name is fine to show.
 // GET /api/together?img=1[&join=<code>] -> the 1200×630 preview image.
 import { readFileSync } from 'node:fs';
 import { ImageResponse } from '@vercel/og';
-import { fonts, CAT, h, t, img, dataUri } from './social.js';
+import { fonts, CAT, h, t, img } from './social.js';
 import { BASE } from './_util.js';
 import { esc } from './_layout.js';
 
@@ -21,29 +21,21 @@ async function listFor(code) {
   if (!l) return null;
   const [m, it] = await Promise.all([
     get(`list_members?list_id=eq.${l.id}&select=name&order=joined_at.asc`),
-    get(`list_items?list_id=eq.${l.id}&select=poster&order=created_at.desc&limit=40`),
+    get(`list_items?list_id=eq.${l.id}&select=title_id&limit=500`),
   ]);
-  return { name: l.name, members: (m || []).map(x => x.name).filter(Boolean), count: (it || []).length, posters: (it || []).map(x => x.poster).filter(Boolean).slice(0, 4) };
+  return { name: l.name, members: (m || []).map(x => x.name).filter(Boolean), count: (it || []).length };
 }
 
 const names = ms => ms.length <= 2 ? ms.join(' and ') : ms.length === 3 ? `${ms[0]}, ${ms[1]} and ${ms[2]}` : `${ms.slice(0, 2).join(', ')} and ${ms.length - 2} more`;
 
 async function image(L) {
   const cat = CAT;
-  const posters = L ? await Promise.all(L.posters.map(p => dataUri(`https://image.tmdb.org/t/p/w342${p}`))) : [];
-  const shown = posters.filter(Boolean);
   const title = L ? L.name : 'Watch together';
   const line = L ? [L.members.length ? names(L.members) : '', L.count ? `${L.count} title${L.count === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') : 'Shared watchlists for you and your friends';
-  // Posters fanned out on the right, the newest on top.
-  const fan = shown.map((src, i) => {
-    const n = shown.length, k = i - (n - 1) / 2;
-    return img(src, { position: 'absolute', top: 115 + Math.abs(k) * 18, left: 820 + k * 90 - 105, width: 210, height: 315, objectFit: 'cover', borderRadius: 16, transform: `rotate(${k * 7}deg)`, boxShadow: '0 24px 50px rgba(0,0,0,0.55)', border: '3px solid rgba(255,255,255,0.12)' });
-  }).reverse();
   const el = h({ width: W, height: H, position: 'relative', background: '#141414', fontFamily: 'Hanken Grotesk' },
     h({ position: 'absolute', top: 0, left: 0, width: W, height: H, backgroundImage: 'radial-gradient(circle at 12% 8%, #5b2be0aa 0%, #5b2be000 55%), radial-gradient(circle at 92% 100%, #e5091488 0%, #e5091400 55%)' }),
     h({ position: 'absolute', top: 56, left: 64, alignItems: 'center', gap: 16 }, img(cat, { width: 52, height: 52 }), t({ fontSize: 26, fontWeight: 600, color: '#f5f5f5' }, 'whatshouldwewatch.tv')),
-    ...fan,
-    h({ position: 'absolute', left: 64, bottom: 64, width: shown.length ? 560 : 1000, flexDirection: 'column', gap: 18 },
+    h({ position: 'absolute', left: 64, bottom: 64, width: 1000, flexDirection: 'column', gap: 18 },
       t({ fontSize: 26, fontWeight: 600, color: 'rgba(245,245,245,0.7)', textTransform: 'uppercase', letterSpacing: 2 }, L ? 'Shared watchlist' : 'Together'),
       t({ fontSize: title.length > 22 ? 68 : 84, fontWeight: 500, lineHeight: 1, letterSpacing: -1.8, color: '#f5f5f5' }, title),
       t({ fontSize: 28, color: 'rgba(245,245,245,0.8)' }, line)));
