@@ -27,18 +27,18 @@ const COLOR_FIX = { '76ers': '#ed174c', Spurs: '#6c7378', Nets: '#3a3a3a' };
 
 const font = w => readFileSync(join(process.cwd(), 'fonts', `hanken-grotesk-latin-${w}-normal.woff`));
 let FONTS;
-const fonts = () => FONTS || (FONTS = [400, 500, 600].map(w => ({ name: 'Hanken Grotesk', data: font(w), weight: w, style: 'normal' })));
+export const fonts = () => FONTS || (FONTS = [400, 500, 600].map(w => ({ name: 'Hanken Grotesk', data: font(w), weight: w, style: 'normal' })));
 
 // The cat mark, flat: black head with a white outline and a white face (matches the site's logo at rest).
-const CAT = 'data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 12 476 476"><path d="M443.026 23.9387C458.317 17.5483 475.037 29.3193 474.177 45.8703L464.697 228.347C464.75 230.02 464.781 231.7 464.781 233.387V321.379C464.78 407.386 395.058 477.108 309.051 477.109H187.303C101.296 477.109 31.5726 407.386 31.5725 321.379V233.387C31.5725 231.697 31.6021 230.013 31.6555 228.335L22.177 45.8703C21.3172 29.3193 38.0376 17.5481 53.3293 23.9387L182.082 77.7453C183.815 77.6882 185.555 77.6574 187.302 77.6574H309.051C310.798 77.6574 312.538 77.6892 314.272 77.7463L443.026 23.9387Z" fill="#000" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><path d="M65.5098 295.283C65.5098 234.133 115.081 184.562 176.231 184.562H320.168C381.318 184.562 430.89 234.133 430.89 295.283V322.963C430.89 384.113 381.318 433.684 320.168 433.684H176.231C115.081 433.684 65.5098 384.113 65.5098 322.963V295.283Z" fill="#fff"/></svg>`).toString('base64');
+export const CAT = 'data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 12 476 476"><path d="M443.026 23.9387C458.317 17.5483 475.037 29.3193 474.177 45.8703L464.697 228.347C464.75 230.02 464.781 231.7 464.781 233.387V321.379C464.78 407.386 395.058 477.108 309.051 477.109H187.303C101.296 477.109 31.5726 407.386 31.5725 321.379V233.387C31.5725 231.697 31.6021 230.013 31.6555 228.335L22.177 45.8703C21.3172 29.3193 38.0376 17.5481 53.3293 23.9387L182.082 77.7453C183.815 77.6882 185.555 77.6574 187.302 77.6574H309.051C310.798 77.6574 312.538 77.6892 314.272 77.7463L443.026 23.9387Z" fill="#000" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><path d="M65.5098 295.283C65.5098 234.133 115.081 184.562 176.231 184.562H320.168C381.318 184.562 430.89 234.133 430.89 295.283V322.963C430.89 384.113 381.318 433.684 320.168 433.684H176.231C115.081 433.684 65.5098 384.113 65.5098 322.963V295.283Z" fill="#fff"/></svg>`).toString('base64');
 
 // Tiny element builder for satori (no JSX here). Every box is a flex box, which satori requires.
-const h = (style, ...kids) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children: kids.flat().filter(k => k != null && k !== false && k !== '') } });
-const t = (style, text) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children: text } });
-const img = (src, style) => src ? { type: 'img', props: { src, style } } : h({ ...style });
+export const h = (style, ...kids) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children: kids.flat().filter(k => k != null && k !== false && k !== '') } });
+export const t = (style, text) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children: text } });
+export const img = (src, style) => src ? { type: 'img', props: { src, style } } : h({ ...style });
 
 // Images are fetched here and inlined, so one slow or missing logo leaves a gap instead of failing the slide.
-async function dataUri(url) {
+export async function dataUri(url) {
   if (!url) return '';
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(5000) });

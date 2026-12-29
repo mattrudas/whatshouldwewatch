@@ -31,9 +31,17 @@
     "api/social.js": {
       "includeFiles": "fonts/**",
       "maxDuration": 30
+    },
+    "api/together.js": {
+      "includeFiles": "{together-shell.html,fonts/**}",
+      "maxDuration": 15
     }
   },
   "rewrites": [
+    {
+      "source": "/together",
+      "destination": "/api/together"
+    },
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
