@@ -7,6 +7,18 @@ import { BASE, list, clip } from './_util.js';
 
 const SHELL = readFileSync(new URL('../title-shell.html', import.meta.url), 'utf8');
 const NAMES = { netflix: 'Netflix', max: 'HBO Max', prime: 'Prime Video', disney: 'Disney+', hulu: 'Hulu', apple: 'Apple TV', para: 'Paramount+', peacock: 'Peacock', mgm: 'MGM+', theaters: 'theaters', rent: 'rent or buy' };
+// Where each service's buttons go, same as the page script's table in title-shell.html.
+const GO = {
+  netflix: [q => `https://www.netflix.com/search?q=${q}`, 'https://www.netflix.com/signup'],
+  max: [q => `https://play.hbomax.com/search/result?q=${q}`, 'https://www.hbomax.com/'],
+  prime: [q => `https://www.amazon.com/s?i=instant-video&k=${q}`, 'https://www.amazon.com/amazonprime', ['https://www.amazon.com/amazonprime', '30 days free with a new Amazon Prime membership']],
+  disney: [() => 'https://www.disneyplus.com/', 'https://www.disneyplus.com/'],
+  hulu: [q => `https://www.hulu.com/search?q=${q}`, 'https://signup.hulu.com/plans'],
+  apple: [q => `https://tv.apple.com/search?term=${q}`, 'https://tv.apple.com/', ['https://tv.apple.com/', '7 days free for new subscribers']],
+  para: [q => `https://www.paramountplus.com/search/?q=${q}`, 'https://www.paramountplus.com/account/signup/'],
+  peacock: [q => `https://www.peacocktv.com/watch/search?q=${q}`, 'https://www.peacocktv.com/plans'],
+  mgm: [() => 'https://www.mgmplus.com/', 'https://www.mgmplus.com/'],
+};
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // JSON inside <script>: escape "<" so a title can't close the tag.
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -165,6 +177,9 @@ export default async function handler(req, res) {
   if (t && d && d['watch/providers']) {
     const subs = [...((us && us.flatrate) || []), ...((us && us.ads) || [])];
     const on = Object.entries(SERVICES).filter(([, [pid, re]]) => subs.some(p => p.provider_id === pid || re.test(p.provider_name || ''))).map(([k]) => k);
+    // The page's service comes from our daily catalog, which can know about a title before TMDB's where-to-watch
+    // data does. Count it here too, so the answers never contradict the "Watch on …" box beside them.
+    if (streaming && SERVICES[s] && !on.includes(s)) on.unshift(s);
     const canRent = !!(us && ((us.rent && us.rent.length) || (us.buy && us.buy.length)));
     const names = on.map(k => NAMES[k]);
     const where = names.length ? `${t} is streaming on ${list(names)}.`
@@ -198,7 +213,17 @@ export default async function handler(req, res) {
   if (qa.length) html = html.replace('<div id="qa" hidden></div>', `<details class="qa" id="qa"><summary><h2>Quick answers</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><dl>${qa.map(([q, a]) => `<dt>${attr(q)}</dt><dd>${attr(a)}</dd>`).join('')}</dl></details>`);
   if (recs.length >= 3) html = html.replace('<section class="more" id="more" aria-labelledby="mh" hidden><div class="in"><h2 id="mh">More like this</h2><div class="mstrip" id="mstrip"></div>',
     `<section class="more" id="more" aria-labelledby="mh"><div class="in"><h2 id="mh">More like this</h2><div class="mstrip" id="mstrip">${recs.map(x => { const n = x.title || x.name, yr = (x.release_date || x.first_air_date || '').slice(0, 4); return `<a class="mt" href="/title?id=${x.media_type}/${x.id}"><div class="ph"><img class="pst" src="https://image.tmdb.org/t/p/w342${attr(x.poster_path)}" alt="" loading="lazy"></div><b>${attr(n)}</b><small>${[yr, x.media_type === 'tv' ? 'Series' : ''].filter(Boolean).join(' · ')}</small></a>` }).join('')}</div>`);
-  if (watchHead) html = html.replace('<aside class="watch" id="watch" aria-labelledby="wh"></aside>', `<aside class="watch" id="watch" aria-labelledby="wh"><h2 id="wh">${attr(watchHead)}</h2></aside>`);
+  // The watch box with its real links (the page script redraws it with logos and "Also streaming on").
+  const q = encodeURIComponent(t);
+  const opt = (href, b, small, go) => `<a class="opt${go ? ' go' : ''}" href="${attr(href)}" target="_blank" rel="noopener"><b>${attr(b)}</b><small>${attr(small)}</small></a>`;
+  const watchBody = s === 'rent' ? `<p class="muted" style="margin:0">Not on a subscription service yet. You can rent or buy it digitally.</p>${opt(`https://tv.apple.com/search?term=${q}`, 'Apple TV', 'Rent or buy on Apple TV', 1)}${opt(`https://www.amazon.com/s?i=instant-video&k=${q}`, 'Prime Video', 'Rent or buy on Amazon')}${opt(`https://www.justwatch.com/us/search?q=${q}`, 'Compare prices', 'See every store on JustWatch')}`
+    : s === 'theaters' ? `<p class="muted" style="margin:0">Playing in cinemas now. It isn't on a streaming service yet.</p>${opt(`https://www.fandango.com/search?q=${q}&mode=all`, 'Find showtimes', 'Tickets and times near you on Fandango', 1)}${opt(`https://www.justwatch.com/us/search?q=${q}`, 'Get notified when it streams', 'Track it on JustWatch')}`
+    : GO[s] ? `${opt(GO[s][0](q), `I have ${NAMES[s]}`, `Continue to ${NAMES[s]}`, 1)}${opt(GO[s][1], 'Make an account', `See plans and sign up for ${NAMES[s]}`)}${GO[s][2] ? opt(GO[s][2][0], 'Get a free trial', GO[s][2][1]) : ''}` : '';
+  if (watchHead) html = html.replace('<aside class="watch" id="watch" aria-labelledby="wh"></aside>', `<aside class="watch" id="watch" aria-labelledby="wh"><h2 id="wh">${attr(watchHead)}</h2>${watchBody}</aside>`);
+  // Cast with their characters, in the server HTML (it was an empty "Cast" heading until the page script ran).
+  const castFull = (credits.cast || []).slice(0, 6);
+  if (castFull.length) html = html.replace('<div id="castWrap" hidden><h2 style="margin-top:36px">Cast</h2><div class="cast" id="cast"></div></div>',
+    `<div id="castWrap"><h2 style="margin-top:36px">Cast</h2><div class="cast" id="cast">${castFull.map(c => `<div class="person"><div class="ph">${c.profile_path ? `<img src="https://image.tmdb.org/t/p/w185${attr(c.profile_path)}" alt="" loading="lazy">` : ''}</div>${attr(c.name)}${c.character ? `<small>${attr(c.character)}</small>` : ''}</div>`).join('')}</div></div>`);
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
