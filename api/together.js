@@ -21,9 +21,9 @@ async function listFor(code) {
   if (!l) return null;
   const [m, it] = await Promise.all([
     get(`list_members?list_id=eq.${l.id}&select=name&order=joined_at.asc`),
-    get(`list_items?list_id=eq.${l.id}&select=title_id&limit=500`),
+    get(`list_items?list_id=eq.${l.id}&select=poster&order=created_at.desc&limit=500`),
   ]);
-  return { name: l.name, members: (m || []).map(x => x.name).filter(Boolean), count: (it || []).length };
+  return { name: l.name, members: (m || []).map(x => x.name).filter(Boolean), count: (it || []).length, posters: (it || []).map(x => x.poster).filter(Boolean).slice(0, 12) };
 }
 
 const names = ms => ms.length <= 2 ? ms.join(' and ') : ms.length === 3 ? `${ms[0]}, ${ms[1]} and ${ms[2]}` : `${ms.slice(0, 2).join(', ')} and ${ms.length - 2} more`;
@@ -70,5 +70,7 @@ export default async function handler(req, res) {
   ].join('\n');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
-  res.status(200).send(SHELL.replace('<!--OG-->', '\n' + og));
+  // The invite welcome modal reads this (the list itself is members-only, so the page can't fetch it).
+  const inv = L ? `<script>window.__INV=${JSON.stringify(L).replace(/</g, '\\u003c')}</script>` : '';
+  res.status(200).send(SHELL.replace('<!--OG-->', '\n' + og + inv));
 }

@@ -67,20 +67,24 @@
   // Shared lists (/together) the user belongs to, and which titles each one has. Empty for almost everyone,
   // and then nothing about them shows.
   let groups = []; const gItems = new Map(); // list id -> Set of title ids
+  // When each list last changed, so the "Add to a list" pop-up puts the one they're using first.
+  // groups[i].at for shared lists; myAt for their own watchlist.
+  let myAt = '';
+  const stamp = () => new Date().toISOString();
   async function loadGroups(a, u) {
     groups = []; gItems.clear();
-    const { data } = await a.sb.from('list_members').select('list_id, lists(name)').eq('user_id', u);
-    groups = (data || []).filter(r => r.lists).map(r => ({ id: r.list_id, name: r.lists.name }));
+    const { data } = await a.sb.from('list_members').select('list_id, joined_at, lists(name, created_at)').eq('user_id', u);
+    groups = (data || []).filter(r => r.lists).map(r => ({ id: r.list_id, name: r.lists.name, at: r.joined_at || r.lists.created_at || '' }));
     if (!groups.length) return;
-    const { data: it } = await a.sb.from('list_items').select('list_id,title_id').in('list_id', groups.map(g => g.id));
+    const { data: it } = await a.sb.from('list_items').select('list_id,title_id,created_at').in('list_id', groups.map(g => g.id));
     for (const g of groups) gItems.set(g.id, new Set());
-    for (const r of it || []) gItems.get(r.list_id) && gItems.get(r.list_id).add(r.title_id);
+    for (const r of it || []) { if (!gItems.get(r.list_id)) continue; gItems.get(r.list_id).add(r.title_id); const g = groups.find(x => x.id === r.list_id); if (r.created_at > g.at) g.at = r.created_at }
     changed();
   }
   async function toggleGroup(lid, id, info) {
     const a = A(), s = a && a.session, g = groups.find(x => x.id === lid); if (!s || !g || !id) return;
     const set = gItems.get(lid), had = set.has(id);
-    had ? set.delete(id) : set.add(id); changed();
+    had ? set.delete(id) : set.add(id); g.at = stamp(); changed();
     const { error } = had
       ? await a.sb.from('list_items').delete().eq('list_id', lid).eq('title_id', id)
       : await a.sb.from('list_items').insert({ list_id: lid, title_id: id, title: (info.title || '').slice(0, 160), poster: info.poster || null, added_by: s.user.id, added_by_name: (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name) || '').split(' ')[0] || null });
@@ -94,8 +98,8 @@
     uid = u; rows.clear(); changed();
     if (!u) return;
     loading = (async () => {
-      const { data } = await a.sb.from('library').select('title_id,status').eq('user_id', u);
-      for (const r of data || []) rows.set(r.title_id, r.status);
+      const { data } = await a.sb.from('library').select('title_id,status,updated_at').eq('user_id', u);
+      for (const r of data || []) { rows.set(r.title_id, r.status); if (r.status === 'watchlist' && r.updated_at > myAt) myAt = r.updated_at }
       changed();
       loadGroups(a, u).catch(() => {});
       // Finish the tap that sent them to sign in.
@@ -109,6 +113,7 @@
   async function set(id, to, info, src) {
     const a = A(), s = a && a.session; if (!s) return;
     const prev = rows.get(id) || null;
+    if (to === 'watchlist' || prev === 'watchlist') myAt = stamp();
     to ? rows.set(id, to) : rows.delete(id); changed(); // show it right away; put it back if saving fails
     const now = new Date().toISOString();
     const { error } = to
@@ -191,7 +196,7 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     set1(box.querySelector('[data-a=watchlist]'), cur === 'watchlist', cur === 'watchlist' ? I.on : I.add, cur === 'watchlist' ? 'Saved to watchlist' : 'Add to watchlist', cur === 'watchlist' ? 'Saved' : 'Watchlist');
     // In a shared list: a small arrow on "Add to watchlist" opens the lists (hovering the button does too).
     const wb = box.querySelector('[data-a=watchlist]'); let ar = wb.querySelector('.lb-ar');
-    if (groups.length && !ar) { wb.insertAdjacentHTML('beforeend', `<span class="lb-ar" data-sub role="button" aria-label="Add to a shared list" aria-haspopup="menu">${I.down2}</span>`) }
+    if (groups.length && !ar) { wb.insertAdjacentHTML('beforeend', `<span class="lb-ar" data-sub role="button" aria-label="Add to a list" aria-haspopup="menu">${I.down2}</span>`) }
     else if (!groups.length && ar) ar.remove();
     set1(box.querySelector('[data-w]'), watched, cur === 'disliked' ? I.down : watched ? I.up : I.check, cur === 'loved' ? 'Watched: loved it' : cur === 'disliked' ? 'Watched: not for me' : 'Mark as watched', cur === 'loved' ? 'Loved it' : cur === 'disliked' ? 'Not for me' : 'Watched');
   }
@@ -268,7 +273,9 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
   let subFor = null, subT = 0; // { anchor, id, info }
   const drawSub = () => {
     if (!subFor) return;
-    sub.innerHTML = '<div class="hd">Add to a shared list</div>' + groups.map(g => `<button type="button" role="menuitemcheckbox" aria-checked="${!!(gItems.get(g.id) && gItems.get(g.id).has(subFor.id))}" data-l="${g.id}">${I.group}<span></span><span class="ck">${I.check}</span></button>`).join('');
+    // Their own watchlist and every shared list, the most recently changed first.
+    const all = [{ id: '', name: 'Your watchlist', at: myAt, on: rows.get(subFor.id) === 'watchlist' }, ...groups.map(g => ({ ...g, on: !!(gItems.get(g.id) && gItems.get(g.id).has(subFor.id)) }))].sort((x, y) => (y.at || '').localeCompare(x.at || ''));
+    sub.innerHTML = '<div class="hd">Add to a list</div>' + all.map(g => g.id ? `<button type="button" role="menuitemcheckbox" aria-checked="${g.on}" data-l="${g.id}">${I.group}<span></span><span class="ck">${I.check}</span></button>` : `<button type="button" role="menuitemcheckbox" aria-checked="${g.on}" data-mine>${I.add}<span>Your watchlist</span><span class="ck">${I.check}</span></button>`).join('');
     groups.forEach(g => { const b = sub.querySelector(`[data-l="${g.id}"] span`); if (b) b.textContent = g.name });
   };
   function openSub(anchor, ctx, side) {
@@ -319,6 +326,8 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     if (tap && menuFor) { e.preventDefault(); e.stopPropagation(); const r = tap.closest('[data-sub]'); subFor && subFor.anchor === r ? closeSub() : openSub(r, { id: menuFor.id, info: menuFor.info }, 'right'); return }
     const gl = e.target.closest('.wss [data-l]');
     if (gl && subFor) { const c = subFor; toggleGroup(gl.dataset.l, c.id, c.info); closeSub(); closeMenu(); return }
+    const gm = e.target.closest('.wss [data-mine]');
+    if (gm && subFor) { const c = subFor; closeSub(); closeMenu(); act(c.id, 'watchlist', c.info, c.anchor && c.anchor.closest('#lib') ? 'title' : 'card'); return }
     if (subFor && !e.target.closest('.wss') && !e.target.closest('.lb-ar')) closeSub();
     const it = e.target.closest('.wsm [data-a]');
     if (it && menuFor) { if (!menuFor.id) return; const m = menuFor; closeMenu(); act(m.id, it.dataset.a, m.info, m.src || 'card'); return }
