@@ -18,6 +18,8 @@
     down: ico('<path d="M17 13V4h3v9z"/><path d="M17 13l-4 7a2 2 0 0 1-2.9-2.2L11 14H5.5a2 2 0 0 1-2-2.4l1.3-6A2 2 0 0 1 6.8 4H17"/>'),
     dots: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>',
     check: ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    more: ico('<path d="M9 6l6 6-6 6"/>'),
+    down2: ico('<path d="M6 9l6 6 6-6"/>'),
     group: ico('<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5M17.5 14a5 5 0 0 1 3 5"/>'),
   };
   // [status, menu label, menu label when on, icon, icon when on]
@@ -50,7 +52,9 @@
 .wsm .hd{padding:10px 12px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wsm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}
 .wsm button:hover,.wsm button:focus-visible{background:rgba(255,255,255,.07);outline:none}
-.wsm .sep{height:1px;background:rgba(255,255,255,.08);margin:6px 0}
+.wsm .sub-ar{display:flex;margin-left:auto;opacity:.6}.wsm .sub-ar svg{width:16px;height:16px}.wsm button[data-sub] .ck{margin-left:8px}
+.wss{z-index:61;width:230px}
+.lib .lb .lb-ar{display:flex;margin:0 -4px 0 2px;padding:4px;border-radius:50%;opacity:.75}.lib .lb .lb-ar:hover{background:rgba(127,127,127,.2);opacity:1}.lib .lb .lb-ar svg{width:16px;height:16px}
 .wsm button svg{width:18px;height:18px;flex:none}.wsm button .ck{margin-left:auto;display:flex;opacity:0}.wsm button[aria-checked=true] .ck{opacity:1}
 @media(prefers-reduced-motion:reduce){.wsm,.wsk{transition:none}}`;
   document.head.appendChild(st);
@@ -133,7 +137,7 @@
   function drawBox() {
     if (!box || !/^(movie|tv)\/\d+$/.test(tid) || !A()) return;
     box.hidden = false;
-    if (!box.firstChild) box.innerHTML = `<button type="button" class="lb" data-a="watchlist" aria-pressed="false"><span class="ic"></span><span class="tx"></span><span class="tx-s" aria-hidden="true"></span></button><button type="button" class="lb" data-w aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><span class="ic"></span><span class="tx"></span><span class="tx-s" aria-hidden="true"></span></button><button type="button" class="lb" data-g aria-haspopup="menu" aria-expanded="false" aria-pressed="false" hidden><span class="ic"></span><span class="tx"></span><span class="tx-s" aria-hidden="true"></span></button>`;
+    if (!box.firstChild) box.innerHTML = `<button type="button" class="lb" data-a="watchlist" aria-pressed="false"><span class="ic"></span><span class="tx"></span><span class="tx-s" aria-hidden="true"></span></button><button type="button" class="lb" data-w aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><span class="ic"></span><span class="tx"></span><span class="tx-s" aria-hidden="true"></span></button>`;
     const cur = rows.get(tid), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const watched = cur === 'loved' || cur === 'disliked';
     const set1 = (b, on, icon, txt, short) => {
@@ -151,14 +155,15 @@
       const ic = b.querySelector('.ic'); ic.classList.remove('pop'); void ic.offsetWidth; if (on) ic.classList.add('pop');
     };
     set1(box.querySelector('[data-a=watchlist]'), cur === 'watchlist', cur === 'watchlist' ? I.on : I.add, cur === 'watchlist' ? 'Saved to watchlist' : 'Add to watchlist', cur === 'watchlist' ? 'Saved' : 'Watchlist');
-    const gb = box.querySelector('[data-g]'), inG = groups.filter(g => gItems.get(g.id) && gItems.get(g.id).has(tid));
-    gb.hidden = !groups.length;
-    if (groups.length) set1(gb, inG.length > 0, I.group, inG.length ? (inG.length === 1 ? `On ${inG[0].name}` : `On ${inG.length} lists`) : groups.length === 1 ? `Add to ${groups[0].name}` : 'Add to a shared list', inG.length ? 'Shared' : 'Share');
+    // In a shared list: a small arrow on "Add to watchlist" opens the lists (hovering the button does too).
+    const wb = box.querySelector('[data-a=watchlist]'); let ar = wb.querySelector('.lb-ar');
+    if (groups.length && !ar) { wb.insertAdjacentHTML('beforeend', `<span class="lb-ar" data-sub role="button" aria-label="Add to a shared list" aria-haspopup="menu">${I.down2}</span>`) }
+    else if (!groups.length && ar) ar.remove();
     set1(box.querySelector('[data-w]'), watched, cur === 'disliked' ? I.down : watched ? I.up : I.check, cur === 'loved' ? 'Watched: loved it' : cur === 'disliked' ? 'Watched: not for me' : 'Mark as watched', cur === 'loved' ? 'Loved it' : cur === 'disliked' ? 'Not for me' : 'Watched');
   }
   if (box) box.addEventListener('click', e => {
-    const gbt = e.target.closest('[data-g]');
-    if (gbt) { e.stopPropagation(); const same = menuFor && menuFor.btn === gbt; closeMenu(); if (!same) openGroups(gbt); return }
+    const arw = e.target.closest('.lb-ar');
+    if (arw) { e.stopPropagation(); const wb = arw.closest('.lb'); subFor && subFor.anchor === wb ? closeSub() : openSub(wb, { id: tid, info: titleInfo() }, 'below'); return }
     const w = e.target.closest('[data-w]');
     if (w) { e.stopPropagation(); const same = menuFor && menuFor.btn === w; closeMenu(); if (!same) openWatched(w); return }
     const b = e.target.closest('[data-a]'); if (b) act(tid, b.dataset.a, titleInfo(), 'title');
@@ -191,17 +196,18 @@
   menu.className = 'wsm'; menu.setAttribute('role', 'menu'); menu.hidden = true;
   let menuFor = null; // { a, btn, id, info }
   const closeMenu = f => {
-    if (!menuFor) return; const b = menuFor.btn; menuFor = null;
+    closeSub(); if (!menuFor) return; const b = menuFor.btn; menuFor = null;
     menu.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
     setTimeout(() => { if (!menu.classList.contains('open')) menu.hidden = true }, 280);
     if (f) b.focus();
   };
   const drawMenu = () => {
     if (!menuFor) return; const cur = rows.get(menuFor.id);
-    menu.innerHTML = `<div class="hd"></div>` + ACTIONS.filter(([k]) => !menuFor.only || (menuFor.only !== 'groups' && menuFor.only.includes(k))).map(([k, off, on, i]) => `<button type="button" role="menuitemcheckbox" aria-checked="${cur === k}" data-a="${k}">${i}<span>${menuFor.only ? (k === 'loved' ? 'Loved it' : 'Not for me') : cur === k ? on : off}</span><span class="ck">${I.check}</span></button>`).join('');
-    // Shared lists the user is in: one toggle per list, under the watchlist actions (or alone, from the title page's button).
-    if (groups.length && (!menuFor.only || menuFor.only === 'groups')) menu.insertAdjacentHTML('beforeend', (menuFor.only ? '' : '<div class="sep"></div>') + groups.map(g => { const on = !!(gItems.get(g.id) && gItems.get(g.id).has(menuFor.id)); return `<button type="button" role="menuitemcheckbox" aria-checked="${on}" data-l="${g.id}">${I.group}<span></span><span class="ck">${I.check}</span></button>` }).join(''));
-    groups.forEach(g => { const b = menu.querySelector(`[data-l="${g.id}"] span`); if (b) b.textContent = g.name });
+    menu.innerHTML = `<div class="hd"></div>` + ACTIONS.filter(([k]) => !menuFor.only || menuFor.only.includes(k)).map(([k, off, on, i]) => `<button type="button" role="menuitemcheckbox" aria-checked="${cur === k}" data-a="${k}">${i}<span>${menuFor.only ? (k === 'loved' ? 'Loved it' : 'Not for me') : cur === k ? on : off}</span><span class="ck">${I.check}</span></button>`).join('');
+    // In a shared list: "Add to watchlist" gets an arrow, and hovering it (or tapping the arrow) opens the lists.
+    const wr = !menuFor.only && groups.length && menu.querySelector('[data-a=watchlist]');
+    if (wr) { wr.setAttribute('data-sub', ''); wr.setAttribute('aria-haspopup', 'menu'); wr.insertAdjacentHTML('beforeend', `<span class="sub-ar" data-subtap>${I.more}</span>`) }
+    if (subFor) drawSub();
     menu.querySelector('.hd').textContent = menuFor.hd || menuFor.info.title;
   };
   async function openMenu(a, btn) {
@@ -222,7 +228,44 @@
     }
   }
   // Title page: "Mark as watched" -> Loved it / Not for me.
-  const openGroups = btn => openWatched(btn, { only: 'groups', hd: 'Shared lists' });
+  // ---- Shared lists pop-up: beside the menu's "Add to watchlist" row, or under the title page's button ----
+  const sub = document.createElement('div');
+  sub.className = 'wsm wss'; sub.setAttribute('role', 'menu'); sub.hidden = true;
+  let subFor = null, subT = 0; // { anchor, id, info }
+  const drawSub = () => {
+    if (!subFor) return;
+    sub.innerHTML = '<div class="hd">Add to a shared list</div>' + groups.map(g => `<button type="button" role="menuitemcheckbox" aria-checked="${!!(gItems.get(g.id) && gItems.get(g.id).has(subFor.id))}" data-l="${g.id}">${I.group}<span></span><span class="ck">${I.check}</span></button>`).join('');
+    groups.forEach(g => { const b = sub.querySelector(`[data-l="${g.id}"] span`); if (b) b.textContent = g.name });
+  };
+  function openSub(anchor, ctx, side) {
+    clearTimeout(subT);
+    if (!groups.length || !ctx.id) return;
+    if (subFor && subFor.anchor === anchor) return;
+    if (!document.body.contains(sub)) document.body.appendChild(sub);
+    subFor = { anchor, ...ctx }; drawSub(); sub.hidden = false;
+    const r = anchor.getBoundingClientRect(), w = sub.offsetWidth, hh = sub.offsetHeight;
+    if (side === 'below') { sub.style.top = Math.min(r.bottom + 8, innerHeight - hh - 12) + 'px'; sub.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px'; sub.style.transformOrigin = 'top left' }
+    else { const right = r.right + 6 + w < innerWidth - 12; sub.style.left = (right ? r.right + 6 : Math.max(12, r.left - 6 - w)) + 'px'; sub.style.top = Math.max(12, Math.min(r.top - 6, innerHeight - hh - 12)) + 'px'; sub.style.transformOrigin = right ? 'top left' : 'top right' }
+    requestAnimationFrame(() => sub.classList.add('open'));
+  }
+  function closeSub(later) {
+    clearTimeout(subT);
+    const go = () => { if (!subFor) return; subFor = null; sub.classList.remove('open'); setTimeout(() => { if (!sub.classList.contains('open')) sub.hidden = true }, 280) };
+    later ? (subT = setTimeout(go, 250)) : go();
+  }
+  // Hover: the menu row or the title page button opens it; leaving both closes it after a moment.
+  menu.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    const r = e.target.closest('[data-sub]'), it = e.target.closest('button');
+    if (r && menuFor) openSub(r, { id: menuFor.id, info: menuFor.info }, 'right'); else if (it) closeSub();
+  });
+  sub.addEventListener('pointerover', () => clearTimeout(subT));
+  sub.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !(subFor && subFor.anchor.contains(e.relatedTarget))) closeSub(true) });
+  menu.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !sub.contains(e.relatedTarget)) closeSub(true) });
+  if (box) {
+    box.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const b = e.target.closest('[data-a=watchlist]'); if (b && groups.length) openSub(b, { id: tid, info: titleInfo() }, 'below') });
+    box.addEventListener('pointerout', e => { const b = e.target.closest('[data-a=watchlist]'); if (b && e.pointerType !== 'touch' && !b.contains(e.relatedTarget) && !sub.contains(e.relatedTarget)) closeSub(true) });
+  }
   function openWatched(btn, o) {
     if (!document.body.contains(menu)) document.body.appendChild(menu);
     menuFor = { a: null, btn, id: tid, info: titleInfo(), only: ['loved', 'disliked'], hd: 'How was it?', src: 'title', ...o }; drawMenu();
@@ -238,23 +281,27 @@
   document.addEventListener('click', e => {
     const k = e.target.closest('.wsk');
     if (k) { e.preventDefault(); e.stopPropagation(); const a = k.closest(CARDS), same = menuFor && menuFor.btn === k; closeMenu(); if (!same) openMenu(a, k); return }
-    const gl = e.target.closest('.wsm [data-l]');
-    if (gl && menuFor) { if (!menuFor.id) return; const m = menuFor; closeMenu(); toggleGroup(gl.dataset.l, m.id, m.info); return }
+    const tap = e.target.closest('.wsm [data-subtap]');
+    if (tap && menuFor) { e.preventDefault(); e.stopPropagation(); const r = tap.closest('[data-sub]'); subFor && subFor.anchor === r ? closeSub() : openSub(r, { id: menuFor.id, info: menuFor.info }, 'right'); return }
+    const gl = e.target.closest('.wss [data-l]');
+    if (gl && subFor) { const c = subFor; toggleGroup(gl.dataset.l, c.id, c.info); closeSub(); closeMenu(); return }
+    if (subFor && !e.target.closest('.wss') && !e.target.closest('.lb-ar')) closeSub();
     const it = e.target.closest('.wsm [data-a]');
     if (it && menuFor) { if (!menuFor.id) return; const m = menuFor; closeMenu(); act(m.id, it.dataset.a, m.info, m.src || 'card'); return }
     if (menuFor && !e.target.closest('.wsm') && !menuFor.btn.contains(e.target)) closeMenu();
   }, true);
   addEventListener('keydown', e => {
+    if (e.key === 'Escape' && subFor && !menuFor) { closeSub(); return }
     if (!menuFor) return;
-    const its = [...menu.querySelectorAll('[data-a],[data-l]')], i = its.indexOf(document.activeElement);
+    const its = [...menu.querySelectorAll('[data-a]')], i = its.indexOf(document.activeElement);
     if (e.key === 'Escape') { e.preventDefault(); closeMenu(true) }
     else if (e.key === 'ArrowDown') { e.preventDefault(); its[Math.min(its.length - 1, i + 1)].focus() }
     else if (e.key === 'ArrowUp') { e.preventDefault(); its[Math.max(0, i - 1)].focus() }
     else if (e.key === 'Tab') closeMenu();
   });
-  addEventListener('scroll', () => closeMenu(), { passive: true, capture: true });
+  addEventListener('scroll', () => { closeMenu(); closeSub() }, { passive: true, capture: true });
 
-  addEventListener('wslib', () => { drawBox(); drawMenu() });
+  addEventListener('wslib', () => { drawBox(); drawMenu(); drawSub() });
   addEventListener('wsauth', () => { load(); drawBox() });
   if (A()) { load(); drawBox() }
 })();
