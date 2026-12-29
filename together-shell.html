@@ -178,6 +178,14 @@ dialog.tgw::backdrop{background:rgba(8,8,10,.65);backdrop-filter:blur(6px);-webk
 .tgw .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;margin-top:24px;border:0;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.tgw .go:hover{filter:brightness(1.06)}.tgw .go:disabled{opacity:.6}.tgw .go svg{width:20px;height:20px}
 .tgw .later{display:block;margin:12px auto 0;background:none;border:0;color:#a3a3a3;font:400 14px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;padding:6px}.tgw .later:hover{color:#f5f5f5}
 .tgw .n{margin-top:12px;font-size:13px}.tgw .n:empty{display:none}
+/* Not on the list yet (signed out, or not joined): its posters, blurred, under a card that says how to get in. */
+.tg-lock{position:relative;margin-top:clamp(28px,3vw,40px);min-height:420px}
+.tg-blur{filter:blur(14px) saturate(1.2);opacity:.55;pointer-events:none;user-select:none}
+.tg-blur .ph{aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:#2b2b2b}.tg-blur img{width:100%;height:100%;object-fit:cover;display:block}
+.tg-lock::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,28,28,0) 0,rgba(28,28,28,.6) 45%,var(--bg) 100%);pointer-events:none}
+.tg-lockc{position:absolute;z-index:2;left:50%;top:clamp(40px,8vw,96px);transform:translateX(-50%);width:min(420px,calc(100% - 32px));padding:28px;border-radius:20px;background:rgba(37,37,37,.86);border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center}
+.tg-lockc svg.lk{width:28px;height:28px;color:var(--dim)}.tg-lockc h2{font:500 22px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:10px 0 6px}.tg-lockc p{margin:0;color:var(--dim);font-size:15px;line-height:1.5}
+.tg-lockc .nsign{border:0;cursor:pointer;margin-top:20px;display:inline-flex;gap:10px}.tg-lockc .nsign svg{width:18px;height:18px}
 /* Empty list: "Get started" with titles to add in one tap. */
 .tg-gs{margin-top:clamp(32px,4vw,48px)}.tg-gs h2{font-size:clamp(22px,2vw,28px);letter-spacing:-.01em;margin:0 0 6px}.tg-gs>p{color:var(--dim);margin:0 0 20px;max-width:560px}
 .tg-gs .day{margin-top:28px}.tg-gs .day h3{font:500 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 14px}
@@ -211,16 +219,19 @@ function welcome(A,s,code){
  document.querySelectorAll('dialog.tgw').forEach(x=>x.remove()); // rebuilt when sign-in state changes
  const ms=I.members||[],C=['#F4F5F7','#E6C9A8','#B9D7EA','#C9E4C5','#F2C6D0'];
  const who=ms.length?(ms.length===1?ms[0]+' started this list':ms.length===2?ms[0]+' and '+ms[1]+' are on this list':ms.length===3?ms[0]+', '+ms[1]+' and '+ms[2]+' are on this list':ms.slice(0,2).join(', ')+' and '+(ms.length-2)+' more are on this list'):'Friends started this list';
- const ps=(I.posters||[]).slice(0,4),n=ps.length;
+ const ps0=I.posters||[],ps=ps0.slice(0,4),n=ps.length;
  const art=n?ps.map((p,i)=>{const k=i-(n-1)/2;return '<img src="https://image.tmdb.org/t/p/w342'+e(p)+'" alt="" style="left:calc(50% - 52px + '+(k*78)+'px);transform:rotate('+(k*8)+'deg) translateY('+(Math.abs(k)*10)+'px);z-index:'+(10-Math.round(Math.abs(k)*2))+'">'}).join(''):'<img class="cat" src="/logo.svg" alt="">';
  const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
  const d=document.createElement('dialog');d.className='tgw';d.setAttribute('aria-labelledby','tgwH');
- d.innerHTML='<button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="art">'+art+'</div><div class="bd"><div class="ey">You’re invited</div><h2 id="tgwH">'+e(I.name)+'</h2><p>'+e(who)+(I.count?' · '+I.count+' title'+(I.count===1?'':'s')+' so far':'')+'. Join to add what you want to watch and see what everyone picked.</p>'
+ d.innerHTML='<button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="art">'+art+'</div><div class="bd"><div class="ey">You’re invited</div><h2 id="tgwH">'+e(I.name)+'</h2><p>'+e(who)+(I.count?' · '+I.count+' title'+(I.count===1?'':'s')+' so far':'')+(s?'. Join to add what you want to watch and see what everyone picked.':'. Sign in to join and add your picks. It’s free and takes a few seconds with Google.')+'</p>'
   +(ms.length?'<div class="who">'+ms.slice(0,5).map((m,i)=>'<span style="background:'+C[i%C.length]+'" title="'+e(m)+'">'+e(m[0].toUpperCase())+'</span>').join('')+'</div>':'')
   +'<button type="button" class="go" autofocus>'+(s?'Join '+e(I.name):G+'Continue with Google to join')+'</button><button type="button" class="later" data-close>Not now</button><div class="n" role="status"></div></div>';
  document.body.appendChild(d);d.showModal();
- // Closed without joining: the page underneath still offers the way in.
- d.addEventListener('close',()=>{if(d.isConnected&&!document.getElementById('tgJoinAgain')){box.innerHTML='<div class="tg-row"><button type="button" class="nsign" style="border:0;cursor:pointer" id="tgJoinAgain">'+(s?'Join this list':'Sign in to join')+'</button></div>';document.getElementById('tgJoinAgain').onclick=()=>d.showModal()}});
+ // Underneath: the list's posters, blurred, with a card that says how to get in (open the list to add to it).
+ const tiles=[...ps0.map(p=>'<div class="ph"><img src="https://image.tmdb.org/t/p/w342'+e(p)+'" alt=""></div>'),...Array(Math.max(0,8-ps0.length)).fill('<div class="ph"></div>')].join('');
+ const LK='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+ box.innerHTML='<section class="tg-lock"><div class="wgrid tg-blur" aria-hidden="true">'+tiles+'</div><div class="tg-lockc">'+LK+'<h2>'+(s?'Join to see what’s on '+e(I.name):'Sign in to see what’s on '+e(I.name))+'</h2><p>'+(s?'You’ve been invited. Join to see the list and add your picks.':'You need a free account to join this list and add titles. Sign in with Google and you’re in.')+'</p><button type="button" class="nsign" id="tgLockGo">'+(s?'Join '+e(I.name):G+'Continue with Google')+'</button></div></section>';
+ document.getElementById('tgLockGo').onclick=()=>d.querySelector('.go').click();
  d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('[data-close]'))d.close()});
  d.querySelector('.go').onclick=async()=>{const b=d.querySelector('.go'),note=d.querySelector('.n');b.disabled=true;note.textContent='';
   if(!s){try{sessionStorage.setItem('wsww-join',code)}catch(x){}

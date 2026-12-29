@@ -23,7 +23,7 @@ async function listFor(code) {
     get(`list_members?list_id=eq.${l.id}&select=name&order=joined_at.asc`),
     get(`list_items?list_id=eq.${l.id}&select=poster&order=created_at.desc&limit=500`),
   ]);
-  return { name: l.name, members: (m || []).map(x => x.name).filter(Boolean), count: (it || []).length, posters: (it || []).map(x => x.poster).filter(Boolean).slice(0, 4) };
+  return { name: l.name, members: (m || []).map(x => x.name).filter(Boolean), count: (it || []).length, posters: (it || []).map(x => x.poster).filter(Boolean).slice(0, 12) };
 }
 
 const names = ms => ms.length <= 2 ? ms.join(' and ') : ms.length === 3 ? `${ms[0]}, ${ms[1]} and ${ms[2]}` : `${ms.slice(0, 2).join(', ')} and ${ms.length - 2} more`;
