@@ -289,7 +289,7 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
   document.getElementById('tgActs').innerHTML='<button type="button" class="tg-b" id="tgCopy">'+ICL+'Copy invite link</button><button type="button" class="tg-b tg-dots" id="tgMore" aria-haspopup="menu" aria-expanded="false" aria-label="More options">'+ICD+'</button>';
   const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const tile=(x,extra)=>'<div><a class="mt" href="/title?id='+e(x.id)+'"><div class="ph">'+(x.poster?'<img class="pst" src="'+IMG+e(x.poster)+'" alt="" loading="lazy">':'')+(x.badge||'')+'</div><b>'+e(x.t)+'</b><small>'+(x.id.startsWith('tv/')?'Series':'Movie')+'</small></a>'+extra+'</div>';
-  if(xs.length){box.innerHTML='<section class="day"><div class="wgrid">'+xs.map(x=>{const who=x.added_by===uid?'You':(x.added_by_name||'Someone');return tile({id:x.title_id,t:x.title,poster:x.poster,badge:'<span class="tg-by" title="Added by '+e(who)+'">'+AV(x.added_by||x.added_by_name,x.added_by_name||who)+'</span>'},'<span class="by">Added by '+e(who)+'</span><button type="button" class="tg-x" data-rm="'+e(x.title_id)+'">Remove</button>')}).join('')+'</div></section>'}
+  if(xs.length){box.innerHTML='<section class="day"><div class="wgrid">'+xs.map(x=>{const who=x.added_by===uid?'You':(x.added_by_name||'Someone');return tile({id:x.title_id,t:x.title,poster:x.poster,badge:'<span class="tg-by" title="Added by '+e(who)+'">'+AV(x.added_by||x.added_by_name,x.added_by_name||who)+'</span>'},'')}).join('')+'</div></section>'}
   else{
    // Empty list: a short, centred prompt that sends them off to find something.
    box.innerHTML='<section class="tg-empty"><div class="tg-fan" id="tgFan" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i style="'+fanAt(i,5)+'"></i>').join('')+'</div><h2>Nothing on '+e(l.name)+' yet</h2><p>Find something to watch, then add it here from “Add to watchlist”. Send the invite link so friends can add theirs too.</p><div class="tg-ctas"><button type="button" class="nsign" id="tgCopy2">'+ICL+'Copy invite link</button><a class="tg-b" href="/">Start adding</a></div></section>';
@@ -315,7 +315,6 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
    // Only the person who made the list can rename it.
    const ed=m.querySelector('[data-edit]');if(ed)ed.onclick=async()=>{close();const n=window.WSLib&&await window.WSLib.newList({id:lid,name:l.name});if(n){A.toast('Saved');shown=null;load()}};
    m.querySelector('[data-leave]').onclick=async()=>{close();if(!confirm('Leave “'+l.name+'”? You can rejoin with the invite link.'))return;const {error}=await A.sb.from('list_members').delete().eq('list_id',lid).eq('user_id',uid);if(error)return A.toast('Couldn’t leave. Try again.','error');A.toast('You left '+l.name);location.href='/watchlist'}};
-  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const {error}=await A.sb.from('list_items').delete().eq('list_id',lid).eq('title_id',b.dataset.rm);if(error)return A.toast('Couldn’t remove that. Try again.','error');A.toast('Removed from '+l.name);shown=null;load()});
   return}
  // All lists
  H.textContent='Together';
