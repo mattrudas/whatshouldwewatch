@@ -206,6 +206,10 @@ main>.wrap{display:flex;flex-direction:column;min-height:100%}body>main{display:
 .sk{display:block;border-radius:10px;background:linear-gradient(90deg,#252525 0%,#303030 45%,#252525 90%);background-size:220% 100%;animation:skw 1.6s ease-in-out infinite}
 @keyframes skw{from{background-position:110% 0}to{background-position:-110% 0}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
+/* Content fades in over the skeleton instead of snapping in: a soft fade with a slight rise. */
+.sk-in{animation:skIn .5s cubic-bezier(.25,.6,.3,1) both}.sk-in.sk-d1{animation-delay:.06s}.sk-in.sk-d2{animation-delay:.12s}
+@keyframes skIn{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.sk-in{animation:none}}
 .sk-h{width:min(420px,60vw);height:.82em;margin:.12em 0}.sk-row{display:flex;align-items:center;gap:12px;margin-top:2px}.sk-avs{display:flex}.sk-av{width:32px;height:32px;border-radius:50%;margin-left:-8px;box-shadow:0 0 0 2px var(--bg)}.sk-av:first-child{margin-left:0}.sk-line{width:200px;height:14px}
 .sk-ph{aspect-ratio:2/3;border-radius:14px}.sk-t{width:70%;height:14px;margin-top:12px}.sk-s{width:40%;height:12px;margin-top:8px}
 </style>
@@ -216,6 +220,13 @@ main>.wrap{display:flex;flex-direction:column;min-height:100%}body>main{display:
 <div class="crumbs"><a href="/">Home</a> / <a href="/watchlist">Your watchlists</a><span id="tgCrumb"></span></div>
 <section class="intro tg-head"><div><h1 id="tgH"><span class="sk sk-h" aria-label="Loading"></span></h1><p id="tgSub"><span class="sk-row" aria-hidden="true"><span class="sk-avs"><span class="sk sk-av"></span><span class="sk sk-av"></span><span class="sk sk-av"></span></span><span class="sk sk-line"></span></span></p></div><div class="tg-acts" id="tgActs"></div></section>
 <div id="tg"><section class="day"><div class="wgrid" aria-hidden="true"><div><span class="sk sk-ph"></span><span class="sk sk-t"></span><span class="sk sk-s"></span></div><div><span class="sk sk-ph"></span><span class="sk sk-t"></span><span class="sk sk-s"></span></div><div><span class="sk sk-ph"></span><span class="sk sk-t"></span><span class="sk sk-s"></span></div><div><span class="sk sk-ph"></span><span class="sk sk-t"></span><span class="sk sk-s"></span></div><div><span class="sk sk-ph"></span><span class="sk sk-t"></span><span class="sk sk-s"></span></div><div><span class="sk sk-ph"></span><span class="sk sk-t"></span><span class="sk sk-s"></span></div></div></section></div>
+<script>
+// Skeleton -> content: the first time the content box no longer holds the loading shapes, fade the page in.
+(()=>{const box=document.getElementById('tg'),els=[document.getElementById('tgH'),document.getElementById('tgSub'),box];
+ const mo=new MutationObserver(()=>{if(box.querySelector('.sk'))return;mo.disconnect();els.forEach((el,i)=>{if(!el)return;el.classList.add('sk-in');if(i)el.classList.add('sk-d'+i)})});
+ mo.observe(box,{childList:true})})();
+</script>
+
 <script>
 // Shared watchlists for a few friends. Hidden: nothing links here, and the page is noindex.
 // /together               your lists, and make a new one
