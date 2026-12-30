@@ -133,7 +133,8 @@
   // "New shared list" modal (Your watchlists gallery, /together): a name, then Make list. Resolves with the new list's
   // id, or null if they close it. Same look as the "Sign in to save" prompt (auth.js).
   let ndlg = null;
-  function newList() {
+  // The same modal renames a list: newList({ id, name }) -> resolves with the new name, or null.
+  function newList(edit) {
     const a = A(); if (!a || !a.session) { a && a.prompt('watchlist'); return Promise.resolve(null) }
     if (!ndlg) {
       const st2 = document.createElement('style');
@@ -146,22 +147,33 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
 .wsn .n{margin-top:12px;font-size:13px;color:#a3a3a3}.wsn .n:empty{display:none}`;
       document.head.appendChild(st2);
       ndlg = document.createElement('dialog'); ndlg.className = 'wsn'; ndlg.setAttribute('aria-labelledby', 'wsnH');
-      ndlg.innerHTML = '<button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><form><h2 id="wsnH">New shared list</h2><p>Name it, then send the invite link to your friends.</p><input name="n" maxlength="60" placeholder="Like “Movie night”" required autocomplete="off" aria-label="List name"><button class="go" type="submit">Make list</button><div class="n" role="status"></div></form>';
+      ndlg.innerHTML = '<button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><form><h2 id="wsnH"></h2><p></p><input name="n" maxlength="60" placeholder="Like “Movie night”" required autocomplete="off" aria-label="List name"><button class="go" type="submit"></button><div class="n" role="status"></div></form>';
       document.body.appendChild(ndlg);
       ndlg.addEventListener('click', e => { if (e.target === ndlg || e.target.closest('[data-close]')) ndlg.close() });
       ndlg.addEventListener('close', () => { const r = ndlg._res; ndlg._res = null; r && r(ndlg._id || null) });
       ndlg.querySelector('form').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.target, v = f.n.value.trim(), b = f.querySelector('.go'), note = f.querySelector('.n'); if (!v) return;
-        b.disabled = true; b.textContent = 'Making…'; note.textContent = '';
+        const ed = ndlg._edit, label = b.textContent; b.disabled = true; b.textContent = ed ? 'Saving…' : 'Making…'; note.textContent = '';
+        if (ed) {
+          const { error } = await A().sb.from('lists').update({ name: v.slice(0, 60) }).eq('id', ed.id);
+          b.disabled = false; b.textContent = label;
+          if (error) { note.textContent = 'Couldn’t save the name. Please try again.'; return }
+          ndlg._id = v.slice(0, 60); const g = groups.find(x => x.id === ed.id); if (g) { g.name = ndlg._id; changed() }
+          ndlg.close(); return;
+        }
         const { data: id, error } = await A().sb.rpc('create_list', { list_name: v });
-        b.disabled = false; b.textContent = 'Make list';
+        b.disabled = false; b.textContent = label;
         if (error || !id) { note.textContent = 'Couldn’t make the list. Please try again.'; return }
         ndlg._id = id; groups.push({ id, name: v.slice(0, 60) }); gItems.set(id, new Set()); changed();
         ndlg.close();
       });
     }
-    ndlg._id = null; ndlg.querySelector('form').reset(); ndlg.querySelector('.n').textContent = '';
+    ndlg._id = null; ndlg._edit = edit && edit.id ? edit : null; ndlg.querySelector('form').reset(); ndlg.querySelector('.n').textContent = '';
+    ndlg.querySelector('h2').textContent = ndlg._edit ? 'Edit watchlist' : 'New shared list';
+    ndlg.querySelector('p').textContent = ndlg._edit ? 'Change the list’s name. Everyone on it will see the new one.' : 'Name it, then send the invite link to your friends.';
+    ndlg.querySelector('.go').textContent = ndlg._edit ? 'Save' : 'Make list';
+    if (ndlg._edit) ndlg.querySelector('input').value = ndlg._edit.name || '';
     return new Promise(res => { ndlg._res = res; ndlg.showModal(); ndlg.querySelector('input').focus() });
   }
   window.WSLib = { status: id => rows.get(id) || null, act, groups: () => groups, newList };
