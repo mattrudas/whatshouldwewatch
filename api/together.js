@@ -12,18 +12,17 @@ import { esc } from './_layout.js';
 const SHELL = readFileSync(new URL('../together-shell.html', import.meta.url), 'utf8');
 const W = 1200, H = 630;
 
-// The list behind an invite code, read with the server key (row rules keep it from everyone but members).
+// The list behind an invite code, from the list_preview database function (public key; it only answers for a
+// valid code). Lists are otherwise members-only.
 async function listFor(code) {
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key || !/^[a-z0-9]{6,32}$/i.test(code || '')) return null;
-  const get = p => fetch(`${url}/rest/v1/${p}`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(4000) }).then(r => r.ok ? r.json() : null).catch(() => null);
-  const l = ((await get(`lists?join_code=eq.${code}&select=id,name`)) || [])[0];
-  if (!l) return null;
-  const [m, it] = await Promise.all([
-    get(`list_members?list_id=eq.${l.id}&select=name&order=joined_at.asc`),
-    get(`list_items?list_id=eq.${l.id}&select=poster&order=created_at.desc&limit=500`),
-  ]);
-  return { name: l.name, members: (m || []).map(x => x.name).filter(Boolean), count: (it || []).length, posters: (it || []).map(x => x.poster).filter(Boolean).slice(0, 12) };
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/list_preview`, { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ code }), signal: AbortSignal.timeout(4000) });
+    if (!r.ok) { console.warn('list_preview', r.status, await r.text().catch(() => '')); return null }
+    const L = await r.json();
+    return L && L.name ? { name: L.name, members: L.members || [], count: +L.count || 0, posters: (L.posters || []).slice(0, 12) } : null;
+  } catch (e) { console.warn('list_preview', String(e)); return null }
 }
 
 const names = ms => ms.length <= 2 ? ms.join(' and ') : ms.length === 3 ? `${ms[0]}, ${ms[1]} and ${ms[2]}` : `${ms.slice(0, 2).join(', ')} and ${ms.length - 2} more`;
@@ -69,7 +68,8 @@ export default async function handler(req, res) {
     '<meta name="twitter:card" content="summary_large_image">',
   ].join('\n');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+  // A code we couldn't look up isn't cached, so a brand-new list's link works straight away.
+  res.setHeader('Cache-Control', code && !L ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=600');
   // The invite welcome modal reads this (the list itself is members-only, so the page can't fetch it).
   const inv = L ? `<script>window.__INV=${JSON.stringify(L).replace(/</g, '\\u003c')}</script>` : '';
   res.status(200).send(SHELL.replace('<!--OG-->', '\n' + og + inv));

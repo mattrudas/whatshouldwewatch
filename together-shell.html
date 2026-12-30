@@ -257,6 +257,8 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
    let auto=false;try{auto=sessionStorage.getItem('wsww-join')===code;sessionStorage.removeItem('wsww-join')}catch(x){}
    if(auto){const {data,error}=await A.sb.rpc('join_list',{code});if(!error&&data){A.toast('You joined '+((window.__INV&&window.__INV.name)||'the list'));busy=false;return go('list='+data)}}
   }
+  // The server fills in window.__INV; if it couldn't (or the page came from a cache), ask the database directly.
+  if(!window.__INV){const r=await A.sb.rpc('list_preview',{code}).then(x=>x,()=>({}));if(r&&r.data&&r.data.name)window.__INV=r.data}
   welcome(A,s,code);return}
  if(!s){H.textContent='Together';sub.textContent='Shared watchlists for you and your friends. Sign in to start one.';
   box.innerHTML='<button type="button" class="nsign" style="border:0;cursor:pointer;margin-top:24px" id="tgIn">Sign in</button>';
