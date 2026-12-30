@@ -1249,7 +1249,7 @@ window.__results=()=>{const raw=urlQ(),tok=++rTok,head=document.getElementById('
  const hits=L?[]:uniq(askRank(I).filter(o=>meant||o.sc>=12).slice(0,30).map(o=>({t:o.t,k:o.k,ty:o.ty})));
  const none=`<section class="srp srp-none"><h2>No matches for “${esc(raw)}”</h2><p>Try a title, a genre like “cozy mysteries”, a streaming service, or a team like “Chiefs game this week”.</p><div class="sex">${EX.map(x=>`<a class="sexl" href="/?q=${encodeURIComponent(x)}"><button type="button" tabindex="-1">${esc(x)}</button></a>`).join('')}</div></section>`;
  // A team or game search ("lakers") leads with Sports unless the words are also a title's exact name.
- const draw=(extra)=>{if(tok!==rTok)return;const spFirst=extra.sports&&!extra.exact&&!meant;out.innerHTML=`<section class="lv">${spFirst?extra.sports:''}${extra.top||''}${grid('srp-m',L?'':meant?'Top matches':'Titles',hits)}${extra.like||''}${spFirst?'':extra.sports||''}${!hits.length&&!extra.top&&!extra.like&&!extra.sports&&extra.done?none:''}</section>`;attachArt()};
+ const draw=(extra)=>{if(tok!==rTok)return;const spFirst=extra.sports&&!extra.exact&&!meant;out.innerHTML=`<section class="lv">${spFirst?extra.sports:''}${extra.top||''}${grid('srp-m',L?'':meant?'Top matches':'Titles',hits)}${extra.more||''}${extra.like||''}${spFirst?'':extra.sports||''}${!hits.length&&!extra.top&&!extra.more&&!extra.like&&!extra.sports&&extra.done?none:''}</section>`;attachArt()};
  const ex={};draw(ex);
  const jobs=[];
  // Exact or close title names ("fight club")
@@ -1263,6 +1263,13 @@ window.__results=()=>{const raw=urlQ(),tok=++rTok,head=document.getElementById('
   const ints=head.querySelector('.srp-int');if(ints&&tok===rTok){const ed=ints.querySelector('.srp-edit');ints.innerHTML='Looking for '+[...tags,...likeTags(j.source).filter(x=>!tags.includes(x))].join('');ints.append(ed)}
   recs.forEach(r=>{if(r.poster||r.backdrop)ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
   ex.like=grid('srp-l',`Because you liked ${esc(j.source.t)}`,uniq(recs.slice(0,24).map(r=>({t:r.t,ty:r.ty,k:I.svc.find(x=>r.on.includes(x))||r.on[0]||'rent'}))))}));
+ // Descriptive searches ("cozy mysteries on Hulu"): more from each service's full library, beyond the charts.
+ if(!L&&meant&&(I.svc.length||I.kind||I.g.length)){const q=new URLSearchParams({svc:I.svc.join(','),ty:I.kind||'',g:I.g.join(','),no:I.no.join(','),n:'48'});
+  jobs.push(fetch('/api/library?'+q).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.items)return;
+   const rs=j.items.filter(r=>!seen.has(r.t+'|'+r.ty)).slice(0,36);
+   rs.forEach(r=>{ART.set(r.ty+'|'+r.t,Promise.resolve({id:r.id,poster:r.poster,backdrop:r.backdrop}));IDS[r.t]=r.id;if(r.y&&!YEAR[r.t])YEAR[r.t]=r.y;if(!G[r.t]||!G[r.t].length)G[r.t]=r.g});
+   const xs=uniq(rs.map(r=>({t:r.t,ty:r.ty,k:I.svc.find(x=>r.on.includes(x))||r.on[0]})));
+   if(xs.length)ex.more=grid('srp-x',I.svc.length===1?'More on '+esc(S[I.svc[0]].n):'More to stream',xs)}).catch(()=>{}))}
  // Teams and games
  jobs.push(Promise.all([getTeams(),getWeek()]).then(([teams,games])=>{const th=teamHits(raw,teams||[]),gh=gameHits(raw,games||[]);
   if(th.length||gh.length)ex.sports=`<section class="srp"><h2>Sports</h2><div class="srp-list">${th.map(teamItem).join('')}${gh.map(gameItem).join('')}</div></section>`}));
