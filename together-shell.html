@@ -162,6 +162,7 @@ footer p{margin:0}
 .tg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
 .tg-acts{display:flex;align-items:center;gap:8px}.tg-acts:empty{display:none}
 .tg-b svg{width:18px;height:18px;flex:none}
+.tg-b,.tg-ctas .nsign{justify-content:center}.tg-done svg{animation:tgPop .4s cubic-bezier(.2,.7,.2,1)}@keyframes tgPop{from{transform:scale(.6);opacity:0}}@media(prefers-reduced-motion:reduce){.tg-done svg{animation:none}}
 .tg-dots{width:44px;padding:0;justify-content:center}
 /* Invite welcome: a modal over the page when someone opens an invite link. */
 dialog.tgw{border:0;padding:0;border-radius:24px;background:#252525;color:#f5f5f5;width:min(440px,calc(100vw - 32px));overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:"Hanken Grotesk",system-ui,sans-serif}
@@ -286,7 +287,11 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
     const ids=[...(c.trending&&c.trending.movie||[]),...(c.trending&&c.trending.tv||[])],ps=[...new Set(ids)].map(id=>by[id]).filter(x=>x&&x.poster).slice(0,5).map(x=>x.poster);
     const f=document.getElementById('tgFan');if(!f||ps.length<3)return;f.innerHTML=ps.map((p,i)=>'<img src="'+IMG+e(p)+'" alt="" style="'+fanAt(i,ps.length)+'">').join('')}).catch(()=>{});
   }
-  const copyLink=async()=>{try{T('Invite copied',{how:navigator.share&&matchMedia('(hover: none)').matches?'share sheet':'clipboard',empty:xs.length?'no':'yes'});if(navigator.share&&matchMedia('(hover: none)').matches)await navigator.share({title:l.name,text:'Join our watchlist “'+l.name+'”',url:link});else{await navigator.clipboard.writeText(link);A.toast('Invite link copied')}}catch(x){}};
+  // Feedback in the button itself: a check and "Link copied" for a moment, at the same width, then back.
+  const copied=b=>{if(!b){A.toast('Invite link copied');return}if(b._t)clearTimeout(b._t);else{b._html=b.innerHTML;b.style.minWidth=b.offsetWidth+'px'}
+   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Link copied';b.classList.add('tg-done');
+   b._t=setTimeout(()=>{b.innerHTML=b._html;b.classList.remove('tg-done');b.style.minWidth='';b._t=0},2000)};
+  const copyLink=async ev=>{const btn=ev&&ev.currentTarget;try{T('Invite copied',{how:navigator.share&&matchMedia('(hover: none)').matches?'share sheet':'clipboard',empty:xs.length?'no':'yes'});if(navigator.share&&matchMedia('(hover: none)').matches)await navigator.share({title:l.name,text:'Join our watchlist “'+l.name+'”',url:link});else{await navigator.clipboard.writeText(link);copied(btn)}}catch(x){}};
   document.getElementById('tgCopy').onclick=copyLink;const c2=document.getElementById('tgCopy2');if(c2)c2.onclick=copyLink;
   // ⋯ menu: Leave list (same menu style as the cards' ⋯ menu, from library.js).
   const more=document.getElementById('tgMore');
