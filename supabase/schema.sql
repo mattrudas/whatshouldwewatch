@@ -205,3 +205,18 @@ grant select, delete on public.list_members to authenticated;
 grant select, insert, delete on public.list_items to authenticated;
 revoke execute on function public.create_list(text), public.join_list(text), public.is_list_member(uuid), public.my_first_name() from public, anon;
 grant execute on function public.create_list(text), public.join_list(text), public.is_list_member(uuid), public.my_first_name() to authenticated;
+-- Invite previews: what an invite link shows before someone joins (list name, members' first names,
+-- how many titles, newest posters). Anyone holding a valid invite code can join anyway, so this is safe
+-- to show them. Returns null for a wrong code. Run once (safe to re-run).
+create or replace function public.list_preview(code text)
+returns json language sql security definer stable set search_path = public as $$
+  select json_build_object(
+    'name', l.name,
+    'members', (select coalesce(json_agg(m.name order by m.joined_at), '[]'::json) from list_members m where m.list_id = l.id and m.name is not null),
+    'count', (select count(*) from list_items i where i.list_id = l.id),
+    'posters', (select coalesce(json_agg(x.poster), '[]'::json) from (select poster from list_items i where i.list_id = l.id and poster is not null order by created_at desc limit 12) x)
+  )
+  from lists l where l.join_code = code
+$$;
+revoke execute on function public.list_preview(text) from public;
+grant execute on function public.list_preview(text) to anon, authenticated;
