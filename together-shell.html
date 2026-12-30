@@ -187,8 +187,12 @@ dialog.tgw::backdrop{background:rgba(8,8,10,.65);backdrop-filter:blur(6px);-webk
 .tg-lockc svg.lk{width:28px;height:28px;color:var(--dim)}.tg-lockc h2{font:500 22px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:10px 0 6px}.tg-lockc p{margin:0;color:var(--dim);font-size:15px;line-height:1.5}
 .tg-lockc .nsign{border:0;cursor:pointer;margin-top:20px;display:inline-flex;gap:10px}.tg-lockc .nsign svg{width:18px;height:18px}
 /* Empty list: centred prompt with a Get started button to the home page. */
-.tg-empty{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:440px;margin:clamp(48px,8vw,96px) auto 0}
-.tg-empty svg{width:32px;height:32px;color:var(--dim)}.tg-empty h2{font:500 24px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:14px 0 8px}
+.tg-empty{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:440px;margin:auto;padding:clamp(32px,5vw,64px) 0}
+/* The list page fills the space between header and footer, so the empty prompt sits in the middle of it. */
+main>.wrap{display:flex;flex-direction:column;min-height:100%}body>main{display:flex;flex-direction:column}body>main>.wrap{flex:1 0 auto;width:100%}#tg{flex:1 0 auto;display:flex;flex-direction:column}
+/* A fan of what's trending, above the prompt. */
+.tg-fan{position:relative;width:300px;height:190px;margin-bottom:20px}
+.tg-fan img,.tg-fan i{position:absolute;bottom:24px;left:calc(50% - 50px);width:100px;height:150px;object-fit:cover;border-radius:12px;background:#2b2b2b;box-shadow:0 18px 40px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.12);transform-origin:50% 60%}.tg-empty h2{font:500 24px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:14px 0 8px}
 .tg-empty p{margin:0;color:var(--dim);line-height:1.5}.tg-empty .nsign{margin-top:24px}
 </style>
 </head>
@@ -207,6 +211,8 @@ dialog.tgw::backdrop{background:rgba(8,8,10,.65);backdrop-filter:blur(6px);-webk
 (()=>{const IMG='https://image.tmdb.org/t/p/w342',box=document.getElementById('tg'),sub=document.getElementById('tgSub'),H=document.getElementById('tgH');
 const e=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const P=new URLSearchParams(location.search);let busy=false,shown=null;
+// Poster i of n in a fan: spread out from the middle, tilted, the middle one on top.
+const fanAt=(i,n)=>{const k=i-(n-1)/2;return 'transform:translateX('+(k*52)+'px) translateY('+(Math.abs(k)*8)+'px) rotate('+(k*7)+'deg);z-index:'+(10-Math.round(Math.abs(k)*2))};
 const go=q=>{document.querySelectorAll('dialog.tgw').forEach(x=>x.remove());history.replaceState(null,'','/together'+(q?'?'+q:''));shown=null;load()};
 // The invite welcome: list name, who's on it and a few of its posters (filled in by the server as window.__INV),
 // with one button: join (signed in) or continue with Google (signed out, then joined on the way back).
@@ -270,7 +276,11 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
   if(xs.length){box.innerHTML='<section class="day"><div class="wgrid">'+xs.map(x=>tile({id:x.title_id,t:x.title,poster:x.poster},'<span class="by">Added by '+e(x.added_by_name||'someone')+'</span><button type="button" class="tg-x" data-rm="'+e(x.title_id)+'">Remove</button>')).join('')+'</div></section>'}
   else{
    // Empty list: a short, centred prompt that sends them off to find something.
-   box.innerHTML='<section class="tg-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg><h2>Nothing on '+e(l.name)+' yet</h2><p>Find something to watch, then add it here from “Add to watchlist”. Send the invite link so friends can add theirs too.</p><a class="nsign" href="/">Get started</a></section>';
+   box.innerHTML='<section class="tg-empty"><div class="tg-fan" id="tgFan" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i style="'+fanAt(i,5)+'"></i>').join('')+'</div><h2>Nothing on '+e(l.name)+' yet</h2><p>Find something to watch, then add it here from “Add to watchlist”. Send the invite link so friends can add theirs too.</p><a class="nsign" href="/">Get started</a></section>';
+   // Fill the fan with today's trending posters (the grey cards stay if the catalog doesn't load).
+   fetch('/api/catalog').then(r=>r.ok?r.json():null).then(c=>{if(!c)return;const by={};for(const L of Object.values(c.services||{}))for(const x of [...(L.movie||[]),...(L.tv||[])])if(!by[x.id])by[x.id]=x;
+    const ids=[...(c.trending&&c.trending.movie||[]),...(c.trending&&c.trending.tv||[])],ps=[...new Set(ids)].map(id=>by[id]).filter(x=>x&&x.poster).slice(0,5).map(x=>x.poster);
+    const f=document.getElementById('tgFan');if(!f||ps.length<3)return;f.innerHTML=ps.map((p,i)=>'<img src="'+IMG+e(p)+'" alt="" style="'+fanAt(i,ps.length)+'">').join('')}).catch(()=>{});
   }
   document.getElementById('tgCopy').onclick=async()=>{try{if(navigator.share&&matchMedia('(hover: none)').matches)await navigator.share({title:l.name,text:'Join our watchlist “'+l.name+'”',url:link});else{await navigator.clipboard.writeText(link);A.toast('Invite link copied')}}catch(x){}};
   // ⋯ menu: Leave list (same menu style as the cards' ⋯ menu, from library.js).
