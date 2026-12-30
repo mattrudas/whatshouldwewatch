@@ -159,7 +159,7 @@ footer p{margin:0}
 .tg-x:hover{color:var(--ink)}
 .tg-tip{color:var(--dim);font-size:14px;margin-top:20px;max-width:620px}
 /* List page: the title on the left, Copy invite link and a ⋯ menu on the right. */
-.tg-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+.tg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
 .tg-acts{display:flex;align-items:center;gap:8px}.tg-acts:empty{display:none}
 .tg-b svg{width:18px;height:18px;flex:none}
 .tg-dots{width:44px;padding:0;justify-content:center}
@@ -186,12 +186,10 @@ dialog.tgw::backdrop{background:rgba(8,8,10,.65);backdrop-filter:blur(6px);-webk
 .tg-lockc{position:absolute;z-index:2;left:50%;top:clamp(40px,8vw,96px);transform:translateX(-50%);width:min(420px,calc(100% - 32px));padding:28px;border-radius:20px;background:rgba(37,37,37,.86);border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center}
 .tg-lockc svg.lk{width:28px;height:28px;color:var(--dim)}.tg-lockc h2{font:500 22px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:10px 0 6px}.tg-lockc p{margin:0;color:var(--dim);font-size:15px;line-height:1.5}
 .tg-lockc .nsign{border:0;cursor:pointer;margin-top:20px;display:inline-flex;gap:10px}.tg-lockc .nsign svg{width:18px;height:18px}
-/* Empty list: "Get started" with titles to add in one tap. */
-.tg-gs{margin-top:clamp(32px,4vw,48px)}.tg-gs h2{font-size:clamp(22px,2vw,28px);letter-spacing:-.01em;margin:0 0 6px}.tg-gs>p{color:var(--dim);margin:0 0 20px;max-width:560px}
-.tg-gs .day{margin-top:28px}.tg-gs .day h3{font:500 17px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:0 0 14px}
-.tg-add{display:inline-flex;align-items:center;gap:6px;margin-top:8px;height:34px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:500 13px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}
-.tg-add:hover{border-color:var(--dim);background:rgba(255,255,255,.05)}.tg-add svg{width:16px;height:16px}
-.tg-add[aria-pressed=true]{background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);border-color:transparent;color:#15171A}
+/* Empty list: centred prompt with a Get started button to the home page. */
+.tg-empty{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:440px;margin:clamp(48px,8vw,96px) auto 0}
+.tg-empty svg{width:32px;height:32px;color:var(--dim)}.tg-empty h2{font:500 24px/1.2 "Hanken Grotesk",system-ui,sans-serif;margin:14px 0 8px}
+.tg-empty p{margin:0;color:var(--dim);line-height:1.5}.tg-empty .nsign{margin-top:24px}
 </style>
 </head>
 <body>
@@ -271,21 +269,8 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
   const tile=(x,extra)=>'<div><a class="mt" href="/title?id='+e(x.id)+'"><div class="ph">'+(x.poster?'<img class="pst" src="'+IMG+e(x.poster)+'" alt="" loading="lazy">':'')+'</div><b>'+e(x.t)+'</b><small>'+(x.id.startsWith('tv/')?'Series':'Movie')+'</small></a>'+extra+'</div>';
   if(xs.length){box.innerHTML='<section class="day"><div class="wgrid">'+xs.map(x=>tile({id:x.title_id,t:x.title,poster:x.poster},'<span class="by">Added by '+e(x.added_by_name||'someone')+'</span><button type="button" class="tg-x" data-rm="'+e(x.title_id)+'">Remove</button>')).join('')+'</div></section>'}
   else{
-   // Empty list: a few titles to start with, from your own watchlist and what's trending, each one tap to add.
-   box.innerHTML='<section class="tg-gs"><h2>Get started</h2><p>Add a few titles to kick things off, then send the invite link so friends can add theirs.</p><div id="tgSug"><p class="tg-tip">Loading ideas…</p></div></section>';
-   const [mine,cat]=await Promise.all([A.sb.from('library').select('title_id,title,poster').eq('user_id',uid).eq('status','watchlist').order('updated_at',{ascending:false}).limit(8).then(r=>r.data||[],()=>[]),fetch('/api/catalog').then(r=>r.ok?r.json():null).catch(()=>null)]);
-   const by={};if(cat)for(const L of Object.values(cat.services||{}))for(const x of [...(L.movie||[]),...(L.tv||[])])if(!by[x.id])by[x.id]=x;
-   const seen=new Set(mine.map(m=>m.title_id));
-   const tr=cat&&cat.trending?[...(cat.trending.tv||[]),...(cat.trending.movie||[])].map(id=>by[id]).filter(x=>x&&x.poster&&!seen.has(x.id)).slice(0,8):[];
-   const sec=(h,list)=>list.length?'<section class="day"><h3>'+h+'</h3><div class="wgrid">'+list.map(x=>tile(x,'<button type="button" class="tg-add" aria-pressed="false" data-add="'+e(x.id)+'">'+plus+'Add to list</button>')).join('')+'</div></section>':'';
-   const mineX=mine.map(m=>({id:m.title_id,t:m.title,poster:m.poster}));
-   const all={};for(const x of [...mineX,...tr])all[x.id]=x;
-   const sg=document.getElementById('tgSug');sg.innerHTML=sec('From your watchlist',mineX)+sec('Trending now',tr)||'';
-   sg.querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{const x=all[b.dataset.add];if(!x)return;const on=b.getAttribute('aria-pressed')==='true';
-    const r=on?await A.sb.from('list_items').delete().eq('list_id',lid).eq('title_id',x.id):await A.sb.from('list_items').insert({list_id:lid,title_id:x.id,title:x.t.slice(0,160),poster:x.poster||null,added_by:uid,added_by_name:((s.user.user_metadata&&(s.user.user_metadata.full_name||s.user.user_metadata.name))||'').split(' ')[0]||null});
-    if(r.error)return A.toast('Couldn’t save that. Try again.','error');
-    b.setAttribute('aria-pressed',String(!on));b.innerHTML=on?plus+'Add to list':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Added';
-    A.toast(on?'Removed from '+l.name:'Added to '+l.name)});
+   // Empty list: a short, centred prompt that sends them off to find something.
+   box.innerHTML='<section class="tg-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg><h2>Nothing on '+e(l.name)+' yet</h2><p>Find something to watch, then add it here from “Add to watchlist”. Send the invite link so friends can add theirs too.</p><a class="nsign" href="/">Get started</a></section>';
   }
   document.getElementById('tgCopy').onclick=async()=>{try{if(navigator.share&&matchMedia('(hover: none)').matches)await navigator.share({title:l.name,text:'Join our watchlist “'+l.name+'”',url:link});else{await navigator.clipboard.writeText(link);A.toast('Invite link copied')}}catch(x){}};
   // ⋯ menu: Leave list (same menu style as the cards' ⋯ menu, from library.js).
