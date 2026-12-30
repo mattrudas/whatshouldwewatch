@@ -212,6 +212,7 @@ main>.wrap{display:flex;flex-direction:column;min-height:100%}body>main{display:
 (()=>{const IMG='https://image.tmdb.org/t/p/w342',box=document.getElementById('tg'),sub=document.getElementById('tgSub'),H=document.getElementById('tgH');
 const e=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const P=new URLSearchParams(location.search);let busy=false,shown=null;
+const T=(n,d)=>{try{window.WSTrack?window.WSTrack(n,d):window.va&&window.va('event',{name:n,data:d})}catch(x){}};
 // Poster i of n in a fan: spread out from the middle, tilted, the middle one on top.
 const fanAt=(i,n)=>{const k=i-(n-1)/2;return 'transform:translateX('+(k*52)+'px) translateY('+(Math.abs(k)*8)+'px) rotate('+(k*7)+'deg);z-index:'+(10-Math.round(Math.abs(k)*2))};
 const go=q=>{document.querySelectorAll('dialog.tgw').forEach(x=>x.remove());history.replaceState(null,'','/together'+(q?'?'+q:''));shown=null;load()};
@@ -231,7 +232,7 @@ function welcome(A,s,code){
  d.innerHTML='<button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="art">'+art+'</div><div class="bd"><div class="ey">You’re invited</div><h2 id="tgwH">'+e(I.name)+'</h2><p>'+e(who)+(I.count?' · '+I.count+' title'+(I.count===1?'':'s')+' so far':'')+(s?'. Join to add what you want to watch and see what everyone picked.':'. Sign in to join and add your picks. It’s free and takes a few seconds.')+'</p>'
   +(ms.length?'<div class="who">'+ms.slice(0,5).map((m,i)=>'<span style="background:'+C[i%C.length]+'" title="'+e(m)+'">'+e(m[0].toUpperCase())+'</span>').join('')+'</div>':'')
   +'<button type="button" class="go" autofocus>'+(s?'Join '+e(I.name):G+'Continue with Google')+'</button><button type="button" class="later" data-close>Not now</button><div class="n" role="status"></div></div>';
- document.body.appendChild(d);d.showModal();
+ document.body.appendChild(d);d.showModal();if(!welcome.seen){welcome.seen=1;T('Invite opened',{signedIn:s?'yes':'no'})}
  // Underneath: the list's posters, blurred, with a card that says how to get in (open the list to add to it).
  const tiles=[...ps0.map(p=>'<div class="ph"><img src="https://image.tmdb.org/t/p/w342'+e(p)+'" alt=""></div>'),...Array(Math.max(0,8-ps0.length)).fill('<div class="ph"></div>')].join('');
  const LK='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -244,7 +245,7 @@ function welcome(A,s,code){
    if(error){b.disabled=false;note.textContent='Couldn’t reach Google. Please try again.'}return}
   const {data,error}=await A.sb.rpc('join_list',{code});
   if(error||!data){b.disabled=false;note.textContent='That didn’t work. Ask for a new invite link.';return}
-  d.remove();A.toast('You joined '+I.name);go('list='+data)};
+  d.remove();A.toast('You joined '+I.name);T('Joined from invite',{how:'join button'});go('list='+data)};
 }
 async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session,uid=s?s.user.id:'',key=uid+location.search;if(key===shown)return;shown=key;busy=true;
  try{const Q=new URLSearchParams(location.search);
@@ -256,7 +257,7 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
    const {data:mine}=await A.sb.from('lists').select('id').eq('join_code',code).maybeSingle();if(mine){busy=false;return go('list='+mine.id)}
    // Just back from signing in through the invite: finish joining without another tap.
    let auto=false;try{auto=sessionStorage.getItem('wsww-join')===code;sessionStorage.removeItem('wsww-join')}catch(x){}
-   if(auto){const {data,error}=await A.sb.rpc('join_list',{code});if(!error&&data){A.toast('You joined '+((window.__INV&&window.__INV.name)||'the list'));busy=false;return go('list='+data)}}
+   if(auto){const {data,error}=await A.sb.rpc('join_list',{code});if(!error&&data){T('Joined from invite',{how:'after sign-in'});A.toast('You joined '+((window.__INV&&window.__INV.name)||'the list'));busy=false;return go('list='+data)}}
   }
   // The server fills in window.__INV; if it couldn't (or the page came from a cache), ask the database directly.
   if(!window.__INV){const r=await A.sb.rpc('list_preview',{code}).then(x=>x,()=>({}));if(r&&r.data&&r.data.name)window.__INV=r.data}
@@ -285,7 +286,7 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
     const ids=[...(c.trending&&c.trending.movie||[]),...(c.trending&&c.trending.tv||[])],ps=[...new Set(ids)].map(id=>by[id]).filter(x=>x&&x.poster).slice(0,5).map(x=>x.poster);
     const f=document.getElementById('tgFan');if(!f||ps.length<3)return;f.innerHTML=ps.map((p,i)=>'<img src="'+IMG+e(p)+'" alt="" style="'+fanAt(i,ps.length)+'">').join('')}).catch(()=>{});
   }
-  const copyLink=async()=>{try{if(navigator.share&&matchMedia('(hover: none)').matches)await navigator.share({title:l.name,text:'Join our watchlist “'+l.name+'”',url:link});else{await navigator.clipboard.writeText(link);A.toast('Invite link copied')}}catch(x){}};
+  const copyLink=async()=>{try{T('Invite copied',{how:navigator.share&&matchMedia('(hover: none)').matches?'share sheet':'clipboard',empty:xs.length?'no':'yes'});if(navigator.share&&matchMedia('(hover: none)').matches)await navigator.share({title:l.name,text:'Join our watchlist “'+l.name+'”',url:link});else{await navigator.clipboard.writeText(link);A.toast('Invite link copied')}}catch(x){}};
   document.getElementById('tgCopy').onclick=copyLink;const c2=document.getElementById('tgCopy2');if(c2)c2.onclick=copyLink;
   // ⋯ menu: Leave list (same menu style as the cards' ⋯ menu, from library.js).
   const more=document.getElementById('tgMore');

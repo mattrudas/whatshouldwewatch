@@ -64,6 +64,9 @@
   let uid, loading = null; // uid is undefined until the first load, so a signed-out (null) first load still runs
   const A = () => window.WSAuth;
   const changed = () => dispatchEvent(new Event('wslib'));
+  // Vercel Analytics custom events for shared lists (the funnel: list created -> invite copied -> invite opened -> joined -> titles added).
+  const track = (name, data) => { try { window.va && window.va('event', { name, data }) } catch (e) {} };
+  window.WSTrack = track;
   // Shared lists (/together) the user belongs to, and which titles each one has. Empty for almost everyone,
   // and then nothing about them shows.
   let groups = []; const gItems = new Map(); // list id -> Set of title ids
@@ -90,6 +93,7 @@
       : await a.sb.from('list_items').insert({ list_id: lid, title_id: id, title: (info.title || '').slice(0, 160), poster: info.poster || null, added_by: s.user.id, added_by_name: (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name) || '').split(' ')[0] || null });
     if (error) { had ? set.add(id) : set.delete(id); changed(); a.toast('Couldn’t save that. Please try again.', 'error'); return }
     a.toast(had ? `Removed from ${g.name}` : `Added to ${g.name}`);
+    if (!had) track('Added to shared list', { page: location.pathname.split('/')[1] || 'home' });
   }
   function load() {
     const a = A(); if (!a) return;
@@ -166,6 +170,7 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
         b.disabled = false; b.textContent = label;
         if (error || !id) { note.textContent = 'Couldn’t make the list. Please try again.'; return }
         ndlg._id = id; groups.push({ id, name: v.slice(0, 60) }); gItems.set(id, new Set()); changed();
+        track('List created', { page: location.pathname.split('/')[1] || 'home' });
         ndlg.close();
       });
     }
