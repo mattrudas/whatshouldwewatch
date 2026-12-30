@@ -162,7 +162,13 @@ footer p{margin:0}
 .tg-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}
 .tg-acts{display:flex;align-items:center;gap:8px}.tg-acts:empty{display:none}
 .tg-b svg{width:18px;height:18px;flex:none}
-.tg-b,.tg-ctas .nsign{justify-content:center}.tg-done svg{animation:tgPop .4s cubic-bezier(.2,.7,.2,1)}@keyframes tgPop{from{transform:scale(.6);opacity:0}}@media(prefers-reduced-motion:reduce){.tg-done svg{animation:none}}
+.tg-b,.tg-ctas .nsign{justify-content:center}
+.tg-who{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* Stacked member avatars: each overlaps the last, with a ring of the page colour around it. */
+.tg-avs{display:flex}.tg-avs .tg-av{width:32px;height:32px;font-size:13px;margin-left:-8px;box-shadow:0 0 0 2px var(--bg)}.tg-avs .tg-av:first-child{margin-left:0}
+.tg-av{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;color:#15171A;font:500 12px/1 "Hanken Grotesk",system-ui,sans-serif}
+/* Who added a title: their avatar on the poster's bottom-left corner. */
+.tg-by{position:absolute;left:8px;bottom:8px;display:flex;border-radius:50%;box-shadow:0 0 0 2px rgba(20,20,20,.85),0 4px 12px rgba(0,0,0,.4)}.tg-done svg{animation:tgPop .4s cubic-bezier(.2,.7,.2,1)}@keyframes tgPop{from{transform:scale(.6);opacity:0}}@media(prefers-reduced-motion:reduce){.tg-done svg{animation:none}}
 .tg-dots{width:44px;padding:0;justify-content:center}
 /* Invite welcome: a modal over the page when someone opens an invite link. */
 dialog.tgw{border:0;padding:0;border-radius:24px;background:#252525;color:#f5f5f5;width:min(440px,calc(100vw - 32px));overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:"Hanken Grotesk",system-ui,sans-serif}
@@ -213,6 +219,10 @@ main>.wrap{display:flex;flex-direction:column;min-height:100%}body>main{display:
 (()=>{const IMG='https://image.tmdb.org/t/p/w342',box=document.getElementById('tg'),sub=document.getElementById('tgSub'),H=document.getElementById('tgH');
 const e=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const P=new URLSearchParams(location.search);let busy=false,shown=null;
+// A member's avatar: their initial on a soft colour picked from their id, so each person keeps the same colour
+// in the header and on everything they add. (No profile photos yet.)
+const AVC=['#F4C7A8','#B9D7EA','#C9E4C5','#F2C6D0','#E4D3F5','#F5E1A4','#A8DCD1','#D9D9DE'];
+const AV=(id,name)=>{const n=String(name||'?').trim()||'?';let h=2166136261;for(const c of String(id||n)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return '<span class="tg-av" style="background:'+AVC[h%AVC.length]+'">'+e(n[0].toUpperCase())+'</span>'};
 const T=(n,d)=>{try{window.WSTrack?window.WSTrack(n,d):window.va&&window.va('event',{name:n,data:d})}catch(x){}};
 // Poster i of n in a fan: spread out from the middle, tilted, the middle one on top.
 const fanAt=(i,n)=>{const k=i-(n-1)/2;return 'transform:translateX('+(k*52)+'px) translateY('+(Math.abs(k)*8)+'px) rotate('+(k*7)+'deg);z-index:'+(10-Math.round(Math.abs(k)*2))};
@@ -267,18 +277,19 @@ async function load(){const A=window.WSAuth;if(!A||busy)return;const s=A.session
   box.innerHTML='<button type="button" class="nsign" style="border:0;cursor:pointer;margin-top:24px" id="tgIn">Sign in</button>';
   document.getElementById('tgIn').addEventListener('click',()=>A.prompt('watchlist'));return}
  const lid=Q.get('list');
- if(lid){const [L,M,I]=await Promise.all([A.sb.from('lists').select('id,name,join_code,created_by').eq('id',lid).maybeSingle(),A.sb.from('list_members').select('user_id,name').eq('list_id',lid),A.sb.from('list_items').select('title_id,title,poster,added_by_name,created_at').eq('list_id',lid).order('created_at',{ascending:false})]);
+ if(lid){const [L,M,I]=await Promise.all([A.sb.from('lists').select('id,name,join_code,created_by').eq('id',lid).maybeSingle(),A.sb.from('list_members').select('user_id,name').eq('list_id',lid),A.sb.from('list_items').select('title_id,title,poster,added_by,added_by_name,created_at').eq('list_id',lid).order('created_at',{ascending:false})]);
   if(!L.data){H.textContent='Together';sub.textContent='This list doesn’t exist, or you’re not on it.';box.innerHTML='<div class="tg-row"><a class="tg-b" href="/watchlist">See your lists</a></div>';return}
   const l=L.data,ms=M.data||[],xs=I.data||[];H.textContent=l.name;document.title=l.name+' | Together | Whatshouldwewatch.tv';
   document.getElementById('tgCrumb').textContent=' / '+l.name;
-  sub.textContent=ms.map(m=>m.user_id===uid?'You':(m.name||'Someone')).join(', ')+' · '+(xs.length?xs.length+' title'+(xs.length>1?'s':''):'nothing added yet');
+  const nm=m=>m.user_id===uid?'You':(m.name||'Someone');
+  sub.innerHTML='<span class="tg-avs" aria-hidden="true">'+ms.slice(0,5).map(m=>AV(m.user_id,m.name)).join('')+'</span><span>'+e(ms.map(nm).join(', ')+' · '+(xs.length?xs.length+' title'+(xs.length>1?'s':''):'nothing added yet'))+'</span>';sub.classList.add('tg-who');
   const link=location.origin+'/together?join='+l.join_code;
   const ICL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
   const ICD='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>';
   document.getElementById('tgActs').innerHTML='<button type="button" class="tg-b" id="tgCopy">'+ICL+'Copy invite link</button><button type="button" class="tg-b tg-dots" id="tgMore" aria-haspopup="menu" aria-expanded="false" aria-label="More options">'+ICD+'</button>';
   const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  const tile=(x,extra)=>'<div><a class="mt" href="/title?id='+e(x.id)+'"><div class="ph">'+(x.poster?'<img class="pst" src="'+IMG+e(x.poster)+'" alt="" loading="lazy">':'')+'</div><b>'+e(x.t)+'</b><small>'+(x.id.startsWith('tv/')?'Series':'Movie')+'</small></a>'+extra+'</div>';
-  if(xs.length){box.innerHTML='<section class="day"><div class="wgrid">'+xs.map(x=>tile({id:x.title_id,t:x.title,poster:x.poster},'<span class="by">Added by '+e(x.added_by_name||'someone')+'</span><button type="button" class="tg-x" data-rm="'+e(x.title_id)+'">Remove</button>')).join('')+'</div></section>'}
+  const tile=(x,extra)=>'<div><a class="mt" href="/title?id='+e(x.id)+'"><div class="ph">'+(x.poster?'<img class="pst" src="'+IMG+e(x.poster)+'" alt="" loading="lazy">':'')+(x.badge||'')+'</div><b>'+e(x.t)+'</b><small>'+(x.id.startsWith('tv/')?'Series':'Movie')+'</small></a>'+extra+'</div>';
+  if(xs.length){box.innerHTML='<section class="day"><div class="wgrid">'+xs.map(x=>{const who=x.added_by===uid?'You':(x.added_by_name||'Someone');return tile({id:x.title_id,t:x.title,poster:x.poster,badge:'<span class="tg-by" title="Added by '+e(who)+'">'+AV(x.added_by||x.added_by_name,x.added_by_name||who)+'</span>'},'<span class="by">Added by '+e(who)+'</span><button type="button" class="tg-x" data-rm="'+e(x.title_id)+'">Remove</button>')}).join('')+'</div></section>'}
   else{
    // Empty list: a short, centred prompt that sends them off to find something.
    box.innerHTML='<section class="tg-empty"><div class="tg-fan" id="tgFan" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i style="'+fanAt(i,5)+'"></i>').join('')+'</div><h2>Nothing on '+e(l.name)+' yet</h2><p>Find something to watch, then add it here from “Add to watchlist”. Send the invite link so friends can add theirs too.</p><div class="tg-ctas"><button type="button" class="nsign" id="tgCopy2">'+ICL+'Copy invite link</button><a class="tg-b" href="/">Start adding</a></div></section>';
