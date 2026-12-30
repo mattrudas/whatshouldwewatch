@@ -11,7 +11,7 @@
 // Needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY to write (cron) and SUPABASE_ANON_KEY to read (pages).
 // Without them the week pages simply show what TMDB's dates give, as before.
 import { readFileSync } from 'node:fs';
-import { tmdb, providerIds } from './_shared.js';
+import { tmdb, providerIds, genresOf } from './_shared.js';
 import { pool } from './_util.js';
 
 const SB = () => (process.env.SUPABASE_URL || '').replace(/\/$/, '');
@@ -91,7 +91,7 @@ export async function snapshot(token, services) {
     const firstDay = r.ok ? ((await r.json())[0] || {}).first_seen : null;
     if (!r.ok) { report[svc] = { error: `read ${r.status}` }; continue }
     const baseline = !firstDay || today < addDays(firstDay, BASELINE_DAYS);
-    const rows = [];
+    const rows = [], lib = [];
     let ok = true;
     for (const ty of ['movie', 'tv']) {
       const w = await walk(ty, ids[svc], token);
@@ -103,15 +103,23 @@ export async function snapshot(token, services) {
           t: x.title || x.name || '', y: date.slice(0, 4) || null, poster: x.poster_path || null, backdrop: x.backdrop_path || null,
           ov: (x.overview || '').slice(0, 400), pop: Math.round(x.popularity || 0), votes: x.vote_count || 0,
         });
+        // The full library, for search: refreshed every walk (genres, popularity, last day seen on the service).
+        lib.push({ svc, id: `${ty}/${x.id}`, ty, t: x.title || x.name || '', y: date.slice(0, 4) || null, poster: x.poster_path || null, backdrop: x.backdrop_path || null, g: genresOf(x), pop: Math.round(x.popularity || 0), votes: x.vote_count || 0, last_seen: today });
       }
     }
     // Insert, skipping titles already recorded for this service (their first_seen stays as it was).
     let added = 0, failed = 0;
     for (let i = 0; i < rows.length; i += 500) {
       const w = await sb('arrivals?on_conflict=svc,id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(rows.slice(i, i + 500)) });
-      if (w.ok) added += (await w.json()).length; else failed++;
+      if (w.ok) added += (await w.json()).length; else { failed++; if (!report._err) report._err = `arrivals ${w.status} ${(await w.text().catch(() => '')).slice(0, 160)}` }
     }
-    report[svc] = { seen: rows.length, added, baseline, ok: ok && !failed };
+    // Library: insert or refresh every title (unlike arrivals, existing rows are updated).
+    let libFailed = 0, libErr = '';
+    for (let i = 0; i < lib.length; i += 500) {
+      const w = await sb('catalog_titles?on_conflict=svc,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(lib.slice(i, i + 500)) });
+      if (!w.ok) { libFailed++; if (!libErr) libErr = `${w.status} ${(await w.text().catch(() => '')).slice(0, 160)}` }
+    }
+    report[svc] = { seen: rows.length, added, baseline, ok: ok && !failed, library: lib.length, ...(libFailed && { libraryError: libErr }) };
   }
   return report;
 }

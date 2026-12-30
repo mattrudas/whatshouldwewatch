@@ -220,3 +220,33 @@ returns json language sql security definer stable set search_path = public as $$
 $$;
 revoke execute on function public.list_preview(text) from public;
 grant execute on function public.list_preview(text) to anon, authenticated;
+-- Full streaming libraries, for search ("cozy mysteries on Hulu"): every title on each service's US subscription
+-- catalog, refreshed by the daily walk. last_seen is the last day the walk found it there, so search can leave out
+-- titles that have left. Public data: anyone can read it, only the server (service role key) writes it.
+-- Run once (safe to re-run).
+create table if not exists public.catalog_titles (
+  svc text not null,
+  id text not null,                     -- 'movie/123' or 'tv/456' (TMDB)
+  ty text not null,
+  t text not null,
+  y text,
+  poster text,
+  backdrop text,
+  g text[] not null default '{}',       -- the site's genres (Comedy, Thriller, Holiday, Korean…)
+  pop integer not null default 0,
+  votes integer not null default 0,
+  last_seen date not null,
+  primary key (svc, id)
+);
+create index if not exists catalog_titles_g on public.catalog_titles using gin (g);
+create index if not exists catalog_titles_rank on public.catalog_titles (last_seen, pop desc);
+
+alter table public.catalog_titles enable row level security;
+drop policy if exists "anyone can read catalog titles" on public.catalog_titles;
+create policy "anyone can read catalog titles" on public.catalog_titles for select using (true);
+grant select on public.catalog_titles to anon, authenticated;
+
+-- The daily walk writes with the service role key. Newer Supabase projects don't grant new tables to it by
+-- default, so grant both tables it writes explicitly.
+grant select, insert, update, delete on public.catalog_titles to service_role;
+grant select, insert, update, delete on public.arrivals to service_role;
