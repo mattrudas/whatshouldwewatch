@@ -206,14 +206,14 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     const anchor = out.querySelector('section[aria-label="Trending today"]') || out.querySelectorAll('section.row')[1] || out.querySelector('section.row');
     if (!anchor) return;
     if (!el) {
-      if (!document.getElementById('tgpCss')) { const st2 = document.createElement('style'); st2.id = 'tgpCss'; st2.textContent = `.tgp{max-width:calc(var(--max,1600px) + 2*var(--gut,64px));margin:4px auto 36px;padding:0 var(--gut,64px);box-sizing:border-box}
-.tgp-in{position:relative;display:flex;align-items:center;gap:28px;padding:22px 28px;border-radius:20px;background:linear-gradient(110deg,rgba(91,43,224,.16),rgba(255,255,255,.03) 45%,rgba(229,9,20,.08));border:1px solid rgba(255,255,255,.08)}
+      if (!document.getElementById('tgpCss')) { const st2 = document.createElement('style'); st2.id = 'tgpCss'; st2.textContent = `.tgp{max-width:calc(var(--max,1600px) + 2*var(--gut,64px));margin:clamp(40px,5vw,64px) auto 0;padding:0 0 0 var(--gut,64px);box-sizing:border-box}
+.tgp-in{position:relative;display:flex;align-items:center;gap:28px;padding:22px calc(var(--gut,64px) + 8px) 22px 28px;border-radius:20px 0 0 20px;border-right:0!important;background:linear-gradient(110deg,rgba(91,43,224,.16),rgba(255,255,255,.03) 45%,rgba(229,9,20,.08));border:1px solid rgba(255,255,255,.08)}
 .tgp-fan{position:relative;flex:none;width:112px;height:80px}.tgp-fan i{position:absolute;bottom:0;left:34px;width:44px;height:66px;border-radius:7px;background:#2b2b2b center/cover;box-shadow:0 8px 18px rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.14);transform-origin:50% 90%}
 .tgp-fan i:nth-child(1){transform:translateX(-30px) rotate(-10deg)}.tgp-fan i:nth-child(3){transform:translateX(30px) rotate(10deg)}.tgp-fan i:nth-child(2){z-index:2;transform:translateY(-6px)}
 .tgp-tx{flex:1;min-width:0}.tgp-tx b{display:block;font:500 20px/1.25 "Hanken Grotesk",system-ui,sans-serif;color:#f5f5f5}.tgp-tx span{display:block;margin-top:4px;color:#a3a3a3;font-size:15px;line-height:1.45}
 .tgp-go{flex:none;height:44px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.tgp-go:hover{filter:brightness(1.06)}
-.tgp-x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:0;background:none;color:#a3a3a3;cursor:pointer;display:grid;place-items:center}.tgp-x:hover{background:rgba(255,255,255,.06);color:#f5f5f5}.tgp-x svg{width:16px;height:16px}
-@media(max-width:720px){.tgp-in{flex-wrap:wrap;gap:16px;padding:20px}.tgp-fan{display:none}.tgp-tx{flex-basis:100%;padding-right:24px}.tgp-go{width:100%}}`; document.head.appendChild(st2) }
+.tgp-x{position:absolute;top:10px;right:calc(var(--gut,64px) - 18px);width:28px;height:28px;border-radius:50%;border:0;background:none;color:#a3a3a3;cursor:pointer;display:grid;place-items:center}.tgp-x:hover{background:rgba(255,255,255,.06);color:#f5f5f5}.tgp-x svg{width:16px;height:16px}
+@media(max-width:720px){.tgp{padding:0 var(--gut,20px)}.tgp-x{right:10px}.tgp-in{flex-wrap:wrap;gap:16px;padding:20px;border-radius:20px;border-right:1px solid rgba(255,255,255,.08)!important}.tgp-fan{display:none}.tgp-tx{flex-basis:100%;padding-right:24px}.tgp-go{width:100%}}`; document.head.appendChild(st2) }
       el = document.createElement('aside'); el.id = 'tgPromo'; el.className = 'tgp'; el.setAttribute('aria-label', 'Shared watchlists');
       el.innerHTML = '<div class="tgp-in"><div class="tgp-fan" aria-hidden="true"><i></i><i></i><i></i></div><div class="tgp-tx"><b>Movie night? Make a shared watchlist</b><span>Pick what to watch with friends. Everyone adds their picks, everyone sees the list.</span></div><button type="button" class="tgp-go">Make a shared list</button><button type="button" class="tgp-x" aria-label="Hide this">' + I.x + '</button></div>';
       el.querySelector('.tgp-x').onclick = () => { ls(PX, '1'); track('Shared list promo hidden', {}); el.remove() };
@@ -225,7 +225,7 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     }
     if (anchor.nextElementSibling !== el) anchor.after(el);
     // The fan: three posters from the row above, once they've loaded.
-    const imgs = [...anchor.querySelectorAll('img')].map(i => i.currentSrc || i.src).filter(x => /image\.tmdb\.org/.test(x)).slice(0, 3);
+    const imgs = [...anchor.querySelectorAll('img.art')].map(i => i.currentSrc || i.src).filter(x => /image\.tmdb\.org/.test(x)).slice(0, 3);
     el.querySelectorAll('.tgp-fan i').forEach((n, i) => { if (imgs[i] && !n.style.backgroundImage) n.style.backgroundImage = `url("${imgs[i]}")` });
   }
   { const out = document.getElementById('out'); if (out) { new MutationObserver(() => promo()).observe(out, { childList: true }); addEventListener('wsauth', () => setTimeout(promo, 0)); setTimeout(promo, 1500); setTimeout(promo, 4000) } }
