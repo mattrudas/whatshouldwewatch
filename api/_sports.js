@@ -104,8 +104,15 @@ export const team = c => ({
   // Team colours (ESPN gives bare hex), for the home page's sports hero.
   c: (c.team && /^[0-9a-f]{6}$/i.test(c.team.color || '') && '#' + c.team.color) || '',
   c2: (c.team && /^[0-9a-f]{6}$/i.test(c.team.alternateColor || '') && '#' + c.team.alternateColor) || '',
+  // AP Top 25 rank (college), 0 if unranked. ESPN uses 99 for unranked.
+  rk: (c.curatedRank && c.curatedRank.current > 0 && c.curatedRank.current <= 25) ? c.curatedRank.current : 0,
   score: c.score != null && c.score !== '' ? String(typeof c.score === 'object' ? c.score.displayValue ?? '' : c.score) : '',
 });
+
+// Which game pages ask to be indexed (and go in the sitemap): every league except the NHL, and college
+// basketball only when a ranked team plays. The rest stay live and linked, noindex, so Google judges the site by
+// the games people search for (bowls, the CFP, NFL, NBA, Top 25 college basketball), not a long tail of near-copies.
+export const indexable = g => g.lg !== 'NHL' && (!/college basketball/i.test(g.lg) || !!((g.home && g.home.rk) || (g.away && g.away.rk)));
 
 // National TV networks: broadcast plus the big national cable channels (not ESPNU, CBS Sports Network,
 // conference networks or streaming-only games). Used to keep college basketball to the games most people look for.

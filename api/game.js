@@ -1,6 +1,6 @@
 // /game/<slug> -> "How to watch Away vs Home": time, where it's streaming, venue, and SportsEvent structured data.
 // Games are only in the schedule until they finish; after that the page says so and asks not to be indexed.
-import { getGames, logos, SPORTS, SVC, endOf } from './_sports.js';
+import { getGames, logos, SPORTS, SVC, endOf, indexable } from './_sports.js';
 import { page, card, timeEl, esc } from './_layout.js';
 import { teamHref, TEAM_LEAGUES, leagueTeams } from './_teams.js';
 import { BASE, list } from './_util.js';
@@ -118,5 +118,5 @@ export default async function handler(req, res) {
 ${more.length ? `<section class="more"><h2 style="font-size:24px;margin-bottom:16px">More ${esc(sport.toLowerCase())} on streaming</h2><div class="grid">${more.map(x => card(x, L, { time: 'day' })).join('')}</div></section>` : ''}`;
 
   res.setHeader('Cache-Control', `public, s-maxage=${g.live ? 60 : 300}, stale-while-revalidate=600`);
-  res.status(200).send(page({ title, desc, canon, ld, body }));
+  res.status(200).send(page({ title, desc, canon, ld, body, ...(!indexable(g) && { robots: 'noindex, follow' }) }));
 }
