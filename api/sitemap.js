@@ -1,4 +1,4 @@
-import { getGames, SPORTS } from './_sports.js';
+import { getGames, SPORTS, indexable } from './_sports.js';
 import { KEYS, archiveWeeks, weekEnd } from './_week.js';
 import { TEAM_LEAGUES, leagueTeams } from './_teams.js';
 import { slugify, easternDay } from './_sports.js';
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     // longer: bowls, the playoff and NFL games are searched days ahead and draw the most search traffic, and a
     // page Google first sees three days out is too late to rank, so college football goes 14 days and the NFL 7.
     const LEAD = { 'college-football': 14, football: 7 };
-    for (const g of games) if (new Date(g.at).getTime() <= Date.now() + (LEAD[g.sp] || 3) * 864e5) urls.push([`${base}/game/${g.slug}`, null]);
+    for (const g of games) if (indexable(g) && new Date(g.at).getTime() <= Date.now() + (LEAD[g.sp] || 3) * 864e5) urls.push([`${base}/game/${g.slug}`, null]);
     // Team schedule pages, for leagues playing this week only: an off-season league's team pages are thin.
     // lastmod only on game days: a team's page changes when it plays (the score, then the next game), not daily.
     const today = easternDay(new Date());
