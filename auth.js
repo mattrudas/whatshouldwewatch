@@ -33,6 +33,19 @@
   let session = (await sb.auth.getSession()).data.session;
   let askServices = null, savedList = [];
   label(session);
+  // New account (made in the last 10 minutes, first time we see it in this browser): add ?welcome=1 to the URL
+  // so ad platforms can count the sign-up as a conversion, and send a "Signed up" event.
+  function welcome(s) {
+    const u = s && s.user; if (!u || !u.created_at) return;
+    const k = 'wsww-welcomed-' + u.id;
+    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1') } catch (e) { return }
+    if (Date.now() - new Date(u.created_at).getTime() > 10 * 60 * 1000) return;
+    const q = new URLSearchParams(location.search); q.set('welcome', '1');
+    history.replaceState(history.state, '', location.pathname + '?' + q + location.hash);
+    try { window.va && window.va('event', { name: 'Signed up', data: { page: location.pathname.split('/')[1] || 'home' } }) } catch (e) {}
+  }
+  welcome(session);
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN') welcome(s) });
 
 
   // Toast (every page): a small pill, bottom middle, for sign in, sign out and saved services.
