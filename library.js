@@ -20,6 +20,8 @@
     check: ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
     more: ico('<path d="M9 6l6 6-6 6"/>'),
     down2: ico('<path d="M6 9l6 6 6-6"/>'),
+    plus: ico('<path d="M12 5v14M5 12h14"/>'),
+    x: ico('<path d="M6 6l12 12M18 6 6 18"/>'),
     group: ico('<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5M17.5 14a5 5 0 0 1 3 5"/>'),
   };
   // [status, menu label, menu label when on, icon, icon when on]
@@ -53,7 +55,7 @@
 .wsm button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:11px 12px;border-radius:10px;cursor:pointer}
 .wsm button:hover,.wsm button:focus-visible{background:rgba(255,255,255,.07);outline:none}
 .wsm .sub-ar{display:flex;margin-left:auto;opacity:.6}.wsm .sub-ar svg{width:16px;height:16px}.wsm button[data-sub] .ck{margin-left:8px}
-.wss{z-index:61;width:230px}
+.wss{z-index:61;width:230px}.wsm .sep{height:1px;background:rgba(255,255,255,.08);margin:6px 0}
 .lib .lb .lb-ar{display:flex;margin:0 -4px 0 2px;padding:4px;border-radius:50%;opacity:.75}.lib .lb .lb-ar:hover{background:rgba(127,127,127,.2);opacity:1}.lib .lb .lb-ar svg{width:16px;height:16px}
 .wsm button svg{width:18px;height:18px;flex:none}.wsm button .ck{margin-left:auto;display:flex;opacity:0}.wsm button[aria-checked=true] .ck{opacity:1}
 @media(prefers-reduced-motion:reduce){.wsm,.wsk{transition:none}}`;
@@ -74,14 +76,18 @@
   // groups[i].at for shared lists; myAt for their own watchlist.
   let myAt = '';
   const stamp = () => new Date().toISOString();
+  // Signed in? (the "Add to a list" pop-up, with "New shared list", is for signed-in people.)
+  const signed = () => { const a = A(); return !!(a && a.session) };
+  let groupsReady = false;
   async function loadGroups(a, u) {
-    groups = []; gItems.clear();
+    groups = []; gItems.clear(); groupsReady = false;
     const { data } = await a.sb.from('list_members').select('list_id, joined_at, lists(name, created_at)').eq('user_id', u);
     groups = (data || []).filter(r => r.lists).map(r => ({ id: r.list_id, name: r.lists.name, at: r.joined_at || r.lists.created_at || '' }));
-    if (!groups.length) return;
+    if (!groups.length) { groupsReady = true; afterGroups(); changed(); return }
     const { data: it } = await a.sb.from('list_items').select('list_id,title_id,created_at').in('list_id', groups.map(g => g.id));
     for (const g of groups) gItems.set(g.id, new Set());
     for (const r of it || []) { if (!gItems.get(r.list_id)) continue; gItems.get(r.list_id).add(r.title_id); const g = groups.find(x => x.id === r.list_id); if (r.created_at > g.at) g.at = r.created_at }
+    groupsReady = true; afterGroups();
     changed();
   }
   async function toggleGroup(lid, id, info) {
@@ -181,6 +187,48 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     if (ndlg._edit) ndlg.querySelector('input').value = ndlg._edit.name || '';
     return new Promise(res => { ndlg._res = res; ndlg.showModal(); ndlg.querySelector('input').focus() });
   }
+  // ---- Home page: one card inviting people to make a shared watchlist ----
+  // Shown after "Trending today" to people signed out, or signed in with no shared lists yet; hidden once they're
+  // in a list or close it. Signed out, its button signs them in and opens "New shared list" on the way back.
+  const PX = 'wsww-promo-x', PN = 'wsww-newlist';
+  const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch (e) { return null } };
+  function afterGroups() {
+    let want = false; try { want = sessionStorage.getItem(PN) === '1'; if (want) sessionStorage.removeItem(PN) } catch (e) {}
+    if (want && signed()) newList().then(id => { if (id) location.href = '/together?list=' + encodeURIComponent(id) });
+    promo();
+  }
+  function promo() {
+    const out = document.getElementById('out'), q = new URLSearchParams(location.search);
+    if (!out || location.pathname !== '/' || q.has('q') || q.has('list')) return;
+    const a = A(), want = !!a && ls(PX) !== '1' && (!a.session || (groupsReady && !groups.length));
+    let el = document.getElementById('tgPromo');
+    if (!want) { if (el) el.remove(); return }
+    const anchor = out.querySelector('section[aria-label="Trending today"]') || out.querySelectorAll('section.row')[1] || out.querySelector('section.row');
+    if (!anchor) return;
+    if (!el) {
+      if (!document.getElementById('tgpCss')) { const st2 = document.createElement('style'); st2.id = 'tgpCss'; st2.textContent = `.tgp{max-width:calc(var(--max,1600px) + 2*var(--gut,64px));margin:4px auto 36px;padding:0 var(--gut,64px);box-sizing:border-box}
+.tgp-in{position:relative;display:flex;align-items:center;gap:28px;padding:22px 28px;border-radius:20px;background:linear-gradient(110deg,rgba(91,43,224,.16),rgba(255,255,255,.03) 45%,rgba(229,9,20,.08));border:1px solid rgba(255,255,255,.08)}
+.tgp-fan{position:relative;flex:none;width:112px;height:80px}.tgp-fan i{position:absolute;bottom:0;left:34px;width:44px;height:66px;border-radius:7px;background:#2b2b2b center/cover;box-shadow:0 8px 18px rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.14);transform-origin:50% 90%}
+.tgp-fan i:nth-child(1){transform:translateX(-30px) rotate(-10deg)}.tgp-fan i:nth-child(3){transform:translateX(30px) rotate(10deg)}.tgp-fan i:nth-child(2){z-index:2;transform:translateY(-6px)}
+.tgp-tx{flex:1;min-width:0}.tgp-tx b{display:block;font:500 20px/1.25 "Hanken Grotesk",system-ui,sans-serif;color:#f5f5f5}.tgp-tx span{display:block;margin-top:4px;color:#a3a3a3;font-size:15px;line-height:1.45}
+.tgp-go{flex:none;height:44px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#F4F5F7 0%,#AEB3BB 45%,#E6E8EB 70%,#9EA3AB 100%);color:#15171A;font:500 15px/1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.tgp-go:hover{filter:brightness(1.06)}
+.tgp-x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:0;background:none;color:#a3a3a3;cursor:pointer;display:grid;place-items:center}.tgp-x:hover{background:rgba(255,255,255,.06);color:#f5f5f5}.tgp-x svg{width:16px;height:16px}
+@media(max-width:720px){.tgp-in{flex-wrap:wrap;gap:16px;padding:20px}.tgp-fan{display:none}.tgp-tx{flex-basis:100%;padding-right:24px}.tgp-go{width:100%}}`; document.head.appendChild(st2) }
+      el = document.createElement('aside'); el.id = 'tgPromo'; el.className = 'tgp'; el.setAttribute('aria-label', 'Shared watchlists');
+      el.innerHTML = '<div class="tgp-in"><div class="tgp-fan" aria-hidden="true"><i></i><i></i><i></i></div><div class="tgp-tx"><b>Movie night? Make a shared watchlist</b><span>Pick what to watch with friends. Everyone adds their picks, everyone sees the list.</span></div><button type="button" class="tgp-go">Make a shared list</button><button type="button" class="tgp-x" aria-label="Hide this">' + I.x + '</button></div>';
+      el.querySelector('.tgp-x').onclick = () => { ls(PX, '1'); track('Shared list promo hidden', {}); el.remove() };
+      el.querySelector('.tgp-go').onclick = async () => {
+        const a2 = A(); track('Shared list promo clicked', { signedIn: a2 && a2.session ? 'yes' : 'no' });
+        if (!a2 || !a2.session) { try { sessionStorage.setItem(PN, '1') } catch (e) {} a2 && a2.prompt('watchlist'); return }
+        const id = await newList(); if (id) location.href = '/together?list=' + encodeURIComponent(id);
+      };
+    }
+    if (anchor.nextElementSibling !== el) anchor.after(el);
+    // The fan: three posters from the row above, once they've loaded.
+    const imgs = [...anchor.querySelectorAll('img')].map(i => i.currentSrc || i.src).filter(x => /image\.tmdb\.org/.test(x)).slice(0, 3);
+    el.querySelectorAll('.tgp-fan i').forEach((n, i) => { if (imgs[i] && !n.style.backgroundImage) n.style.backgroundImage = `url("${imgs[i]}")` });
+  }
+  { const out = document.getElementById('out'); if (out) { new MutationObserver(() => promo()).observe(out, { childList: true }); addEventListener('wsauth', () => setTimeout(promo, 0)); setTimeout(promo, 1500); setTimeout(promo, 4000) } }
   window.WSLib = { status: id => rows.get(id) || null, act, groups: () => groups, newList };
 
   // ---- Title page: buttons on the details row ----
@@ -213,8 +261,8 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     set1(box.querySelector('[data-a=watchlist]'), cur === 'watchlist', cur === 'watchlist' ? I.on : I.add, cur === 'watchlist' ? 'Saved to watchlist' : 'Add to watchlist', cur === 'watchlist' ? 'Saved' : 'Watchlist');
     // In a shared list: a small arrow on "Add to watchlist" opens the lists (hovering the button does too).
     const wb = box.querySelector('[data-a=watchlist]'); let ar = wb.querySelector('.lb-ar');
-    if (groups.length && !ar) { wb.insertAdjacentHTML('beforeend', `<span class="lb-ar" data-sub role="button" aria-label="Add to a list" aria-haspopup="menu">${I.down2}</span>`) }
-    else if (!groups.length && ar) ar.remove();
+    if (signed() && !ar) { wb.insertAdjacentHTML('beforeend', `<span class="lb-ar" data-sub role="button" aria-label="Add to a list" aria-haspopup="menu">${I.down2}</span>`) }
+    else if (!signed() && ar) ar.remove();
     set1(box.querySelector('[data-w]'), watched, cur === 'disliked' ? I.down : watched ? I.up : I.check, cur === 'loved' ? 'Watched: loved it' : cur === 'disliked' ? 'Watched: not for me' : 'Mark as watched', cur === 'loved' ? 'Loved it' : cur === 'disliked' ? 'Not for me' : 'Watched');
   }
   if (box) box.addEventListener('click', e => {
@@ -261,7 +309,7 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     if (!menuFor) return; const cur = rows.get(menuFor.id);
     menu.innerHTML = `<div class="hd"></div>` + ACTIONS.filter(([k]) => !menuFor.only || menuFor.only.includes(k)).map(([k, off, on, i]) => `<button type="button" role="menuitemcheckbox" aria-checked="${cur === k}" data-a="${k}">${i}<span>${menuFor.only ? (k === 'loved' ? 'Loved it' : 'Not for me') : cur === k ? on : off}</span><span class="ck">${I.check}</span></button>`).join('');
     // In a shared list: "Add to watchlist" gets an arrow, and hovering it (or tapping the arrow) opens the lists.
-    const wr = !menuFor.only && groups.length && menu.querySelector('[data-a=watchlist]');
+    const wr = !menuFor.only && signed() && menu.querySelector('[data-a=watchlist]');
     if (wr) { wr.setAttribute('data-sub', ''); wr.setAttribute('aria-haspopup', 'menu'); wr.insertAdjacentHTML('beforeend', `<span class="sub-ar" data-subtap>${I.more}</span>`) }
     if (subFor) drawSub();
     menu.querySelector('.hd').textContent = menuFor.hd || menuFor.info.title;
@@ -293,11 +341,13 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     // Their own watchlist and every shared list, the most recently changed first.
     const all = [{ id: '', name: 'Your watchlist', at: myAt, on: rows.get(subFor.id) === 'watchlist' }, ...groups.map(g => ({ ...g, on: !!(gItems.get(g.id) && gItems.get(g.id).has(subFor.id)) }))].sort((x, y) => (y.at || '').localeCompare(x.at || ''));
     sub.innerHTML = '<div class="hd">Add to a list</div>' + all.map(g => g.id ? `<button type="button" role="menuitemcheckbox" aria-checked="${g.on}" data-l="${g.id}">${I.group}<span></span><span class="ck">${I.check}</span></button>` : `<button type="button" role="menuitemcheckbox" aria-checked="${g.on}" data-mine>${I.add}<span>Your watchlist</span><span class="ck">${I.check}</span></button>`).join('');
+    // Last: make a new shared list with this title in it.
+    sub.insertAdjacentHTML('beforeend', `<div class="sep"></div><button type="button" role="menuitem" data-newl>${I.plus}<span>New shared list</span></button>`);
     groups.forEach(g => { const b = sub.querySelector(`[data-l="${g.id}"] span`); if (b) b.textContent = g.name });
   };
   function openSub(anchor, ctx, side) {
     clearTimeout(subT);
-    if (!groups.length || !ctx.id) return;
+    if (!signed() || !ctx.id) return;
     if (subFor && subFor.anchor === anchor) return;
     if (!document.body.contains(sub)) document.body.appendChild(sub);
     subFor = { anchor, ...ctx }; drawSub(); sub.hidden = false;
@@ -321,7 +371,7 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
   sub.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !(subFor && subFor.anchor.contains(e.relatedTarget))) closeSub(true) });
   menu.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !sub.contains(e.relatedTarget)) closeSub(true) });
   if (box) {
-    box.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const b = e.target.closest('[data-a=watchlist]'); if (b && groups.length) openSub(b, { id: tid, info: titleInfo() }, 'below') });
+    box.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const b = e.target.closest('[data-a=watchlist]'); if (b && signed()) openSub(b, { id: tid, info: titleInfo() }, 'below') });
     box.addEventListener('pointerout', e => { const b = e.target.closest('[data-a=watchlist]'); if (b && e.pointerType !== 'touch' && !b.contains(e.relatedTarget) && !sub.contains(e.relatedTarget)) closeSub(true) });
   }
   function openWatched(btn, o) {
@@ -343,6 +393,8 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     if (tap && menuFor) { e.preventDefault(); e.stopPropagation(); const r = tap.closest('[data-sub]'); subFor && subFor.anchor === r ? closeSub() : openSub(r, { id: menuFor.id, info: menuFor.info }, 'right'); return }
     const gl = e.target.closest('.wss [data-l]');
     if (gl && subFor) { const c = subFor; toggleGroup(gl.dataset.l, c.id, c.info); closeSub(); closeMenu(); return }
+    const nl = e.target.closest('.wss [data-newl]');
+    if (nl && subFor) { const c = subFor; closeSub(); closeMenu(); track('New list from pop-up', { page: location.pathname.split('/')[1] || 'home' }); newList().then(id => { if (id) toggleGroup(id, c.id, c.info) }); return }
     const gm = e.target.closest('.wss [data-mine]');
     if (gm && subFor) { const c = subFor; closeSub(); closeMenu(); act(c.id, 'watchlist', c.info, c.anchor && c.anchor.closest('#lib') ? 'title' : 'card'); return }
     if (subFor && !e.target.closest('.wss') && !e.target.closest('.lb-ar')) closeSub();
