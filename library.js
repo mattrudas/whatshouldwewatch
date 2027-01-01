@@ -59,8 +59,8 @@
 .lib .lb .lb-ar{display:flex;margin:0 -4px 0 2px;padding:4px;border-radius:50%;opacity:.75}.lib .lb .lb-ar:hover{background:rgba(127,127,127,.2);opacity:1}.lib .lb .lb-ar svg{width:16px;height:16px}
 .wsm button svg{width:18px;height:18px;flex:none}.wsm button .ck{margin-left:auto;display:flex;opacity:0}.wsm button[aria-checked=true] .ck{opacity:1}
 /* Press and hold on touch screens: the same menu as a sheet. The cards turn off the browser's own long-press link menu. */
-a.tile[data-t],a.mt[href^="/title?"]{-webkit-touch-callout:none}
-@media(hover:none){a.tile[data-t],a.mt[href^="/title?"]{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}}
+a.tile,a.mt,a.tile *,a.mt *{-webkit-touch-callout:none!important}
+@media(hover:none){a.tile,a.mt{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}}
 .wsm-bg{position:fixed;inset:0;z-index:59;background:rgba(8,8,10,.6);opacity:0;pointer-events:none;touch-action:none;transition:opacity .28s ease}
 .wsm-bg.open{opacity:1;pointer-events:auto}
 .wsm.sheet{top:auto;bottom:0;left:0;right:0;width:100%;max-width:520px;max-height:80vh;margin:0 auto;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px 8px calc(12px + env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:20px 20px 0 0;font-size:16px;opacity:1;transform:translateY(105%);transition:transform .28s cubic-bezier(.4,0,.2,1)}
@@ -286,7 +286,8 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
 
   // ---- Cards: ⋯ button on hover, then a menu ----
   const CARDS = 'a.tile[data-t], a.mt[href^="/title?"]';
-  const cardId = a => { const m = (a.getAttribute('href') || '').match(/[?&]id=((?:movie|tv)\/\d+)/); return m ? m[1] : '' };
+  let press = null; // the card being pressed: { a, x, y, t, t0, href, held }
+  const cardId = a => { const m = (a.getAttribute('href') || (press && press.a === a && press.href) || '').match(/[?&]id=((?:movie|tv)\/\d+)/); return m ? m[1] : '' };
   const cardInfo = a => {
     const img = a.querySelector('img.pst, .art img, img[src*="/t/p/w"]'), m = img && img.src.match(/\/t\/p\/w\d+(\/[^?#]+)/);
     const name = a.dataset.t || (a.querySelector('b, .ti') || {}).textContent || '';
@@ -348,20 +349,25 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
   }
   // Press and hold a card (touch only): the menu as a sheet. Moving the finger (scrolling) cancels it, and letting
   // go afterwards doesn't open the title.
-  let press = null; // { a, x, y, t, held }
-  const endPress = () => { if (press) clearTimeout(press.t); press = null };
+  // iOS shows its own link preview for anything with an href, sometimes even with -webkit-touch-callout off. So once a
+  // touch lasts longer than a quick tap, the card stops being a link until the finger lifts.
+  const endPress = () => { const p = press; if (!p) return; clearTimeout(p.t); clearTimeout(p.t0); if (p.href) p.a.setAttribute('href', p.href); press = null };
   const onMove = e => {
     if (!press) return;
     if (press.held) { if (e.cancelable) e.preventDefault(); return }
     const p = e.touches[0]; if (Math.hypot(p.clientX - press.x, p.clientY - press.y) > 10) endPress();
   };
-  const onEnd = e => { if (press && press.held && e.cancelable) e.preventDefault(); endPress() };
+  const onEnd = e => {
+    const p = press; endPress(); if (!p || !p.href || !e.cancelable) return;
+    e.preventDefault(); if (!p.held) p.a.click(); // a slow tap still opens the title
+  };
   document.addEventListener('touchstart', e => {
     endPress();
     const a = e.touches.length === 1 && e.target.closest && e.target.closest(CARDS); if (!a || !A()) return;
     const p = press = { a, x: e.touches[0].clientX, y: e.touches[0].clientY, held: false };
     const o = { passive: false };
     a.addEventListener('touchmove', onMove, o); a.addEventListener('touchend', onEnd, o); a.addEventListener('touchcancel', endPress);
+    p.t0 = setTimeout(() => { if (press !== p) return; p.href = a.getAttribute('href'); a.removeAttribute('href') }, 120);
     p.t = setTimeout(() => { if (press !== p || !a.isConnected) return; p.held = true; addKebab(a); openMenu(a, a.querySelector('.wsk'), true) }, 450);
   }, { passive: true });
   // The browser's own long-press menu and link drag would otherwise open on top.
