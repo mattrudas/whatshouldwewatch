@@ -188,7 +188,7 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     return new Promise(res => { ndlg._res = res; ndlg.showModal(); ndlg.querySelector('input').focus() });
   }
   // ---- Home page: one card inviting people to make a shared watchlist ----
-  // Shown after "Trending today" to people signed out, or signed in with no shared lists yet; hidden once they're
+  // Movies tab only (not TV or Sports). Shown after "Trending today" to people signed out, or signed in with no shared lists yet; hidden once they're
   // in a list or close it. Signed out, its button signs them in and opens "New shared list" on the way back.
   const PX = 'wsww-promo-x', PN = 'wsww-newlist';
   const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch (e) { return null } };
@@ -200,7 +200,8 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
   function promo() {
     const out = document.getElementById('out'), q = new URLSearchParams(location.search);
     if (!out || location.pathname !== '/' || q.has('q') || q.has('list')) return;
-    const a = A(), want = !!a && ls(PX) !== '1' && (!a.session || (groupsReady && !groups.length));
+    const a = A(), kd = document.getElementById('kind'),
+      want = !!a && !!kd && kd.value === 'movie' && ls(PX) !== '1' && (!a.session || (groupsReady && !groups.length));
     let el = document.getElementById('tgPromo');
     if (!want) { if (el) el.remove(); return }
     const anchor = out.querySelector('section[aria-label="Trending today"]') || out.querySelectorAll('section.row')[1] || out.querySelector('section.row');
