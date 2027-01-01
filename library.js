@@ -3,7 +3,7 @@
 //   opens a small menu (same style as the card menu) to pick "Loved it" or "Not for me".
 // - Cards (home rows, More like this, New this week, the watchlist page): a ⋯ button on hover opens a small
 //   menu, styled like the account menu, with the same three actions. Touch screens (phones, tablets) don't get
-//   the ⋯ button: the same actions are on the title page a tap away.
+//   the ⋯ button: pressing and holding a card opens the same menu as a sheet from the bottom of the screen.
 // Saved per account in Supabase: `library` holds each title's current status, and every change is also
 // appended to `library_events` (never edited), so recommendations can learn from the full history,
 // including things people later undo. Every change confirms with the site's toast (auth.js).
@@ -58,7 +58,17 @@
 .wss{z-index:61;width:230px}.wsm .sep{height:1px;background:rgba(255,255,255,.08);margin:6px 0}
 .lib .lb .lb-ar{display:flex;margin:0 -4px 0 2px;padding:4px;border-radius:50%;opacity:.75}.lib .lb .lb-ar:hover{background:rgba(127,127,127,.2);opacity:1}.lib .lb .lb-ar svg{width:16px;height:16px}
 .wsm button svg{width:18px;height:18px;flex:none}.wsm button .ck{margin-left:auto;display:flex;opacity:0}.wsm button[aria-checked=true] .ck{opacity:1}
-@media(prefers-reduced-motion:reduce){.wsm,.wsk{transition:none}}`;
+/* Press and hold on touch screens: the same menu as a sheet. The cards turn off the browser's own long-press link menu. */
+a.tile[data-t],a.mt[href^="/title?"]{-webkit-touch-callout:none}
+@media(hover:none){a.tile[data-t],a.mt[href^="/title?"]{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}}
+.wsm-bg{position:fixed;inset:0;z-index:59;background:rgba(8,8,10,.6);opacity:0;pointer-events:none;touch-action:none;transition:opacity .28s ease}
+.wsm-bg.open{opacity:1;pointer-events:auto}
+.wsm.sheet{top:auto;bottom:0;left:0;right:0;width:100%;max-width:520px;max-height:80vh;margin:0 auto;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px 8px calc(12px + env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:20px 20px 0 0;font-size:16px;opacity:1;transform:translateY(105%);transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.wsm.sheet::-webkit-scrollbar{display:none}
+.wsm.sheet.open{transform:none;transition:transform .42s cubic-bezier(.2,.7,.2,1)}
+.wsm.sheet .hd{padding:14px 12px 16px}.wsm.sheet button{min-height:52px;gap:12px;padding:0 12px}.wsm.sheet button svg{width:20px;height:20px}
+.wsm.sheet .sub-ar{align-self:stretch;align-items:center;justify-content:center;width:52px;margin-right:-12px}
+@media(prefers-reduced-motion:reduce){.wsm,.wsk,.wsm-bg,.wsm.sheet,.wsm.sheet.open{transition:none}}`;
   document.head.appendChild(st);
 
   // ---- Data ----
@@ -299,10 +309,11 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
 
   const menu = document.createElement('div');
   menu.className = 'wsm'; menu.setAttribute('role', 'menu'); menu.hidden = true;
-  let menuFor = null; // { a, btn, id, info }
+  let menuFor = null; // { a, btn, id, info, sheet }
+  const bg = document.createElement('div'); bg.className = 'wsm-bg'; // dims the page behind the sheet
   const closeMenu = f => {
     closeSub(); if (!menuFor) return; const b = menuFor.btn; menuFor = null;
-    menu.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
+    menu.classList.remove('open'); bg.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
     setTimeout(() => { if (!menu.classList.contains('open')) menu.hidden = true }, 280);
     if (f) b.focus();
   };
@@ -315,15 +326,18 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     if (subFor) drawSub();
     menu.querySelector('.hd').textContent = menuFor.hd || menuFor.info.title;
   };
-  async function openMenu(a, btn) {
+  async function openMenu(a, btn, sheet) {
     if (!document.body.contains(menu)) document.body.appendChild(menu);
     const info = cardInfo(a);
-    menuFor = { a, btn, id: cardId(a), info }; menu.style.transformOrigin = ''; drawMenu();
+    menuFor = { a, btn, id: cardId(a), info, sheet }; menu.style.cssText = ''; menu.classList.toggle('sheet', !!sheet); drawMenu();
     menu.hidden = false;
-    const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
-    menu.style.top = (r.bottom + 8 + h > innerHeight - 12 ? Math.max(12, r.top - 8 - h) : r.bottom + 8) + 'px';
-    menu.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12)) + 'px';
-    requestAnimationFrame(() => menu.classList.add('open'));
+    if (sheet) { if (!bg.isConnected) document.body.appendChild(bg); void bg.offsetWidth }
+    else {
+      const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+      menu.style.top = (r.bottom + 8 + h > innerHeight - 12 ? Math.max(12, r.top - 8 - h) : r.bottom + 8) + 'px';
+      menu.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12)) + 'px';
+    }
+    requestAnimationFrame(() => { if (!menuFor) return; menu.classList.add('open'); if (sheet) bg.classList.add('open') });
     btn.setAttribute('aria-expanded', 'true');
     const first = menu.querySelector('[role=menuitemcheckbox]'); first && first.focus({ preventScroll: true });
     // Home cards without a TMDB id yet: look it up (and the poster) before saving.
@@ -332,6 +346,29 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
       try { const j = await fetch(`/api/tmdb?title=${encodeURIComponent(info.title)}&type=${ty}`).then(r => r.ok ? r.json() : null); if (j && j.id && menuFor && menuFor.a === a) { menuFor.id = j.id; if (!info.poster) info.poster = j.poster; drawMenu() } } catch (e) {}
     }
   }
+  // Press and hold a card (touch only): the menu as a sheet. Moving the finger (scrolling) cancels it, and letting
+  // go afterwards doesn't open the title.
+  let press = null; // { a, x, y, t, held }
+  const endPress = () => { if (press) clearTimeout(press.t); press = null };
+  const onMove = e => {
+    if (!press) return;
+    if (press.held) { if (e.cancelable) e.preventDefault(); return }
+    const p = e.touches[0]; if (Math.hypot(p.clientX - press.x, p.clientY - press.y) > 10) endPress();
+  };
+  const onEnd = e => { if (press && press.held && e.cancelable) e.preventDefault(); endPress() };
+  document.addEventListener('touchstart', e => {
+    endPress();
+    const a = e.touches.length === 1 && e.target.closest && e.target.closest(CARDS); if (!a || !A()) return;
+    const p = press = { a, x: e.touches[0].clientX, y: e.touches[0].clientY, held: false };
+    const o = { passive: false };
+    a.addEventListener('touchmove', onMove, o); a.addEventListener('touchend', onEnd, o); a.addEventListener('touchcancel', endPress);
+    p.t = setTimeout(() => { if (press !== p || !a.isConnected) return; p.held = true; addKebab(a); openMenu(a, a.querySelector('.wsk'), true) }, 450);
+  }, { passive: true });
+  // The browser's own long-press menu and link drag would otherwise open on top.
+  ['contextmenu', 'dragstart'].forEach(t => document.addEventListener(t, e => { if (press && press.a.contains(e.target)) e.preventDefault() }));
+  // The page behind the sheet stays put.
+  bg.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
   // Title page: "Mark as watched" -> Loved it / Not for me.
   // ---- Shared lists pop-up: beside the menu's "Add to watchlist" row, or under the title page's button ----
   const sub = document.createElement('div');
@@ -351,7 +388,9 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     if (!signed() || !ctx.id) return;
     if (subFor && subFor.anchor === anchor) return;
     if (!document.body.contains(sub)) document.body.appendChild(sub);
-    subFor = { anchor, ...ctx }; drawSub(); sub.hidden = false;
+    subFor = { anchor, ...ctx }; drawSub(); sub.style.cssText = '';
+    const sheet = !!(menuFor && menuFor.sheet); sub.classList.toggle('sheet', sheet); sub.hidden = false;
+    if (sheet) { void sub.offsetWidth; requestAnimationFrame(() => sub.classList.add('open')); return }
     const r = anchor.getBoundingClientRect(), w = sub.offsetWidth, hh = sub.offsetHeight;
     if (side === 'below') { sub.style.top = Math.min(r.bottom + 8, innerHeight - hh - 12) + 'px'; sub.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + 'px'; sub.style.transformOrigin = 'top left' }
     else { const right = r.right + 6 + w < innerWidth - 12; sub.style.left = (right ? r.right + 6 : Math.max(12, r.left - 6 - w)) + 'px'; sub.style.top = Math.max(12, Math.min(r.top - 6, innerHeight - hh - 12)) + 'px'; sub.style.transformOrigin = right ? 'top left' : 'top right' }
@@ -377,7 +416,7 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
   }
   function openWatched(btn, o) {
     if (!document.body.contains(menu)) document.body.appendChild(menu);
-    menuFor = { a: null, btn, id: tid, info: titleInfo(), only: ['loved', 'disliked'], hd: 'How was it?', src: 'title', ...o }; drawMenu();
+    menuFor = { a: null, btn, id: tid, info: titleInfo(), only: ['loved', 'disliked'], hd: 'How was it?', src: 'title', ...o }; menu.style.cssText = ''; menu.classList.remove('sheet'); drawMenu();
     menu.hidden = false;
     const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
     menu.style.top = (r.bottom + 8 + h > innerHeight - 12 ? Math.max(12, r.top - 8 - h) : r.bottom + 8) + 'px';
@@ -412,7 +451,7 @@ dialog.wsn::backdrop{background:rgba(8,8,10,.6);backdrop-filter:blur(4px);-webki
     else if (e.key === 'ArrowUp') { e.preventDefault(); its[Math.max(0, i - 1)].focus() }
     else if (e.key === 'Tab') closeMenu();
   });
-  addEventListener('scroll', () => { closeMenu(); closeSub() }, { passive: true, capture: true });
+  addEventListener('scroll', () => { if (menuFor && menuFor.sheet) return; closeMenu(); closeSub() }, { passive: true, capture: true });
 
   addEventListener('wslib', () => { drawBox(); drawMenu(); drawSub() });
   addEventListener('wsauth', () => { load(); drawBox() });
